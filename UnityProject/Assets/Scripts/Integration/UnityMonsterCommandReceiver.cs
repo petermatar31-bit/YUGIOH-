@@ -135,8 +135,9 @@ namespace YugiohRealisticDuel
             ActorBinding binding;
             string actorKey = string.IsNullOrWhiteSpace(command.actorId)
                 ? command.monsterId : command.actorId;
+            bool hasInstanceId = !string.IsNullOrWhiteSpace(command.actorId);
             if (!actorMap.TryGetValue(actorKey, out binding) &&
-                !actorMap.TryGetValue(command.monsterId, out binding))
+                (hasInstanceId || !actorMap.TryGetValue(command.monsterId, out binding)))
                 return Reject("No registered actor for actorId/monsterId: " + actorKey);
 
             // Commit sequence only after envelope and actor validation succeed.
@@ -148,8 +149,6 @@ namespace YugiohRealisticDuel
                 if (spawner != null && !string.IsNullOrWhiteSpace(command.actorId))
                     spawner.Despawn(command.actorId);
                 actorMap.Remove(actorKey);
-                if (actorKey != command.monsterId)
-                    actorMap.Remove(command.monsterId);
                 return true;
             }
 
