@@ -39,13 +39,14 @@ namespace YugiohRealisticDuel
         public sealed class ActorBinding
         {
             public string monsterId;
-            public Transform actorRoot;\n            public Animator animator;
+            public Transform actorRoot;
+            public Animator animator;
         }
 
         [SerializeField] private ActorBinding[] actors = Array.Empty<ActorBinding>();
         [SerializeField] private bool logAcceptedCommands;
 
-        private readonly Dictionary<string, Animator> actorMap =
+        private readonly Dictionary<string, ActorBinding> actorMap =
             new Dictionary<string, Animator>(StringComparer.Ordinal);
         private long lastSequence;
 
@@ -110,13 +111,19 @@ namespace YugiohRealisticDuel
             if (!AllowedActions.Contains(command.action))
                 return Reject("Unsupported action.");
 
-            Animator animator;
-            if (!actorMap.TryGetValue(command.monsterId, out animator) || animator == null)
+            ActorBinding binding;
+            if (!actorMap.TryGetValue(command.monsterId, out binding))
                 return Reject("No registered actor for monsterId: " + command.monsterId);
 
             // Commit sequence only after envelope and actor validation succeed.
             lastSequence = command.sequence;
-            if (binding.animator != null)\n                DispatchAnimation(binding.animator, command);\n            else if (binding.actorRoot != null)\n            {\n                UnityPrototypeMonsterActor prototypeActor = binding.actorRoot.GetComponent<UnityPrototypeMonsterActor>();\n                if (prototypeActor != null) prototypeActor.PlayAction(command.action);\n            }
+            if (binding.animator != null)
+                DispatchAnimation(binding.animator, command);
+            else if (binding.actorRoot != null)
+            {
+                UnityPrototypeMonsterActor prototypeActor = binding.actorRoot.GetComponent<UnityPrototypeMonsterActor>();
+                if (prototypeActor != null) prototypeActor.PlayAction(command.action);
+            }
             if (logAcceptedCommands)
                 Debug.Log("Accepted presentation command " + command.sequence +
                           ": " + command.monsterId + " / " + command.action, this);
