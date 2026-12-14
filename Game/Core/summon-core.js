@@ -36,14 +36,28 @@ function tributeRequirement(card) {
 }
 
 function monsterCards(player) {
-  return player.field.filter((card) =>
-    (card.card_type ?? card.type) === "monster" &&
-    String(card.zone ?? "").startsWith("monster_")
-  );
+  return player.field.filter((card) => (card.card_type ?? card.type) === "monster");
 }
 
 function freeMonsterZone(player) {
-  const occupied = new Set(monsterCards(player).map((card) => Number(String(card.zone).slice(8))));
+  const cards = monsterCards(player);
+  if (cards.length >= MONSTER_ZONE_COUNT) return null;
+  const occupied = new Set(
+    cards
+      .map((card) => String(card.zone ?? ""))
+      .filter((zone) => /^monster_[1-5]$/.test(zone))
+      .map((zone) => Number(zone.slice(8)))
+  );
+  // Older prototype fixtures may have monsters without an explicit zone.
+  // Reserve the first available slots for those cards.
+  for (const card of cards.filter((entry) => !/^monster_[1-5]$/.test(String(entry.zone ?? "")))) {
+    for (let slot = 1; slot <= MONSTER_ZONE_COUNT; slot += 1) {
+      if (!occupied.has(slot)) {
+        occupied.add(slot);
+        break;
+      }
+    }
+  }
   for (let slot = 1; slot <= MONSTER_ZONE_COUNT; slot += 1) {
     if (!occupied.has(slot)) return `monster_${slot}`;
   }
