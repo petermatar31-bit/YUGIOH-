@@ -80,6 +80,8 @@ function render(){
   $(prefix+"DeckCount").textContent=player.deck.length;$(prefix+"ExtraCount").textContent=(player.extraDeck||[]).length;$(prefix+"GyCount").textContent=player.graveyard.length;$(prefix+"BanishedCount").textContent=player.banished.length;$(prefix+"HandCount").textContent=player.hand.length+" cards";
   const fs=player.field.find(c=>c.zone==="field_spell");zoneCard(prefix+"FieldSpell",fs,"spell");
  };
+ const buildZoneSlots=(rowId,prefix,kind)=>{const row=$(rowId);row.innerHTML="";for(let i=1;i<=5;i++){const el=document.createElement("div");el.className="zone "+(kind==="monster"?"monster-zone":"spell-zone")+" empty";el.id=prefix+kind.charAt(0).toUpperCase()+kind.slice(1)+i;el.innerHTML="<span class='zone-name'>"+(kind==="monster"?"Monster ":"Spell/Trap ")+i+"</span><span class='zone-card'>Empty</span>";row.appendChild(el);}};
+ buildZoneSlots("cpuMonsterRow","cpu","monster");buildZoneSlots("cpuSpellRow","cpu","spell");buildZoneSlots("youMonsterRow","you","monster");buildZoneSlots("youSpellRow","you","spell");
  drawZones(cpu(),"cpu");drawZones(me(),"you");
  const emzCards=state.players.flatMap(p=>p.field).filter(c=>c.zone==="extra_monster_1"||c.zone==="extra_monster_2");
  zoneCard("emz1",emzCards.find(c=>c.zone==="extra_monster_1"),"monster");zoneCard("emz2",emzCards.find(c=>c.zone==="extra_monster_2"),"monster");
