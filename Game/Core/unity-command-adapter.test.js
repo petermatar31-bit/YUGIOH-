@@ -6,6 +6,7 @@ test("encodes a presentation command with a versioned envelope", () => {
   const adapter = createUnityCommandAdapter();
   const encoded = adapter.encodeCommand({
     monsterId: "dark-magician-placeholder",
+    actorId: "player-a-card-17",
     action: "summon",
     animation: "summon_intro",
     payload: { zone: "A-M1", playerId: "player-a" }
@@ -17,6 +18,7 @@ test("encodes a presentation command with a versioned envelope", () => {
     sequence: 1,
     kind: "monster_command",
     monsterId: "dark-magician-placeholder",
+    actorId: "player-a-card-17",
     action: "summon",
     animation: "summon_intro",
     vfxProfile: null,
@@ -51,4 +53,19 @@ test("rejects invalid commands and sequence settings", () => {
   const adapter = createUnityCommandAdapter();
   assert.throws(() => adapter.encodeCommand({ action: "summon" }), /monsterId/);
   assert.throws(() => adapter.encodeCommand({ monsterId: "m1", action: "teleport" }), /Unsupported/);
+});
+
+test("defaults actorId to monster profile ID for older callers", () => {
+  const adapter = createUnityCommandAdapter();
+  const encoded = adapter.encodeCommand({ monsterId: "test-monster", action: "idle" });
+  assert.equal(encoded.actorId, "test-monster");
+});
+
+test("rejects a blank actor instance ID", () => {
+  const adapter = createUnityCommandAdapter();
+  assert.throws(() => adapter.encodeCommand({
+    monsterId: "test-monster",
+    actorId: " ",
+    action: "idle"
+  }), /actorId/);
 });
