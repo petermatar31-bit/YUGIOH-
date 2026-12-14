@@ -94,3 +94,20 @@ Use transitions with sensible exit times and interruption rules. If a model uses
 8. Confirm the receiver still treats every animation as presentation only; the JavaScript rules core remains authoritative.
 
 This binding is an import/inspection foundation, not a model importer, rig generator, animation creator, or tested Unity build.
+
+## Per-card actor spawning
+
+`UnityMonsterActorSpawner` provides a prefab-based path for creating separate scene actors when different duel card instances summon the same or different monster profiles.
+
+### Scene setup
+
+1. Add `UnityMonsterActorSpawner` to the same GameObject as `UnityMonsterCommandReceiver`.
+2. Assign the receiver reference and an optional parent transform.
+3. Add one `MonsterPrefabEntry` for each supported `monsterId`, assigning an original or properly licensed prefab with its model hierarchy and Animator.
+4. Add all scene-authored `ZoneAnchorEntry` records. Each entry pairs an exact player ID and zone ID with a Transform anchor.
+5. Ensure each prefab's actor root can accept `UnityMonsterZoneMovement`; the spawner adds it if absent.
+6. Send summon commands with a unique `actorId`, registered `monsterId`, `playerId`, and `zone`.
+
+The spawner creates at most one active actor per card-instance ID and registers that actor with the command receiver. Repeated summon commands for the same instance reuse the actor. Unknown monster profiles or zone pairs do not cause arbitrary asset loading or arbitrary positioning. `Despawn(actorId)` is available for scene lifecycle management; the rules/UI host must call it only after the authoritative game state says the instance should no longer be presented.
+
+This is an integration component, not a supplied prefab library. No production monster prefab, model, rig, or animation controller is included. The Unity Editor scene still needs Inspector configuration and runtime validation.
