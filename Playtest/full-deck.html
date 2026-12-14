@@ -27,7 +27,7 @@
 <section class="section"><b>YOUR HAND</b> <small id="handCount"></small><div id="hand" class="hand"></div></section>
 <section class="section"><div id="actions"><button id="summon" class="primary">Normal Summon Selected</button><button id="activateSpell">Activate Spell</button><button id="setTrap">Set Trap</button><button id="activateFieldSpell">Activate Field Spell</button><button id="extraSummon">Special Summon Extra Deck</button><button id="sendToGY">Send Selected to GY</button><button id="banishCard">Banish Selected</button><button id="recoverGY">Recover Top GY Card</button><button id="recoverBanished">Recover Banished Card</button><button id="attack">Attack Selected CPU Monster</button><button id="next">Next Phase</button><button id="end">End Turn</button><button id="draw">Draw 1 (test)</button><button id="reset">Restart Duel</button></div></section>
 <section class="section"><div id="log" aria-live="polite">Preparing two shuffled 40-card decks and dealing five cards each…</div></section>
-<p class="muted">Full-deck foundation test. All cards are original generic test cards. Monster summoning and basic battle use the prototype rules modules. Generic Spell effects and face-down Trap setting are playable; Trap response windows, full official rulings, Extra Deck mechanics and complete AI strategy remain under development.</p>
+<p class="muted">Full-deck prototype. Generic test cards support Normal Summons, basic battles, Spell activation, Trap setting, Field Spell placement, Graveyard/Banished movement and recovery, plus a clearly labeled Extra Deck zone test. Trap response windows, official Extra Deck procedures, full TCG rulings and complete AI strategy remain under development.</p>
 </main>
 <script type="module">
 import { createDuelState } from "../Game/Core/duel-core.js";
@@ -72,7 +72,7 @@ function render(){
  me().hand.forEach(card=>{
   const b=document.createElement("button");b.className="card"+(selected===card.id?" selected":"");
   b.innerHTML="<b>"+card.name+"</b><span class='tag'>"+card.card_type+"</span><small>"+(card.card_type==="monster"?"Level "+card.level+" · "+card.atk+"/"+card.def:card.description)+"</small>";
-  b.onclick=()=>{selected=card.id;say(card.name+" selected. "+(card.card_type==="monster"?"You can Normal Summon it during Main Phase if the field and summon allowance permit.":"Spell/Trap card selected. Its action system is the next development stage."));render();};
+  b.onclick=()=>{selected=card.id;selectedLocation="hand";say(card.name+" selected. "+(card.card_type==="monster"?"You can Normal Summon it during Main Phase if the field and summon allowance permit.":"Spell/Trap card selected. Its action system is the next development stage."));render();};
   $("hand").appendChild(b);
  });
  const zoneCard=(id,card,kind,ownerId=null)=>{const el=$(id);if(!el)return;el.classList.toggle("empty",!card);el.classList.toggle("monster-zone",kind==="monster");el.classList.toggle("spell-zone",kind==="spell"||kind==="trap");el.classList.toggle("selected-zone",!!card&&selected===card.id);const label=el.querySelector(".zone-card");if(label)label.textContent=card?(card.position==="set"?"Face-down card":card.name+(kind==="monster"?" · "+(card.currentAtk??card.atk)+"/"+(card.currentDef??card.def):"")):"Empty";el.onclick=card&&ownerId==="player"?()=>{selected=card.id;selectedLocation="field";say(card.name+" selected on your field. Choose a field action.");render();}:null;};
@@ -86,7 +86,7 @@ function render(){
  const buildZoneSlots=(rowId,prefix,kind)=>{const row=$(rowId);row.innerHTML="";for(let i=1;i<=5;i++){const el=document.createElement("div");el.className="zone "+(kind==="monster"?"monster-zone":"spell-zone")+" empty";el.id=prefix+kind.charAt(0).toUpperCase()+kind.slice(1)+i;el.innerHTML="<span class='zone-name'>"+(kind==="monster"?"Monster ":"Spell/Trap ")+i+"</span><span class='zone-card'>Empty</span>";row.appendChild(el);}};
  buildZoneSlots("cpuMonsterRow","cpu","monster");buildZoneSlots("cpuSpellRow","cpu","spell");buildZoneSlots("youMonsterRow","you","monster");buildZoneSlots("youSpellRow","you","spell");
  drawZones(cpu(),"cpu");drawZones(me(),"you");
- const emzCards=state.players.flatMap(p=>p.field).filter(c=>c.zone==="extra_monster_1"||c.zone==="extra_monster_2");
+ const emzCards=state.players.flatMap(p=>p.field.map(c=>({...c,ownerId:p.id}))).filter(c=>c.zone==="extra_monster_1"||c.zone==="extra_monster_2");
  zoneCard("emz1",emzCards.find(c=>c.zone==="extra_monster_1"),"monster",emzCards.find(c=>c.zone==="extra_monster_1")?.ownerId);zoneCard("emz2",emzCards.find(c=>c.zone==="extra_monster_2"),"monster",emzCards.find(c=>c.zone==="extra_monster_2")?.ownerId);
  document.querySelectorAll(".phase").forEach((el,i)=>el.classList.toggle("active",i===phaseIndex));
  const picked=me().hand.find(c=>c.id===selected);
