@@ -28,7 +28,8 @@ export function createDuelPresentationBridge({ registry, cardCatalog }) {
       if (!event || typeof event.type !== "string") return [];
       const commands = [];
 
-      if (event.type === "MONSTER_SUMMONED" &&\n          !["SET_MONSTER", "TRIBUTE_SET"].includes(event.summonType)) {
+      if (event.type === "MONSTER_SUMMONED" &&
+          !["SET_MONSTER", "TRIBUTE_SET"].includes(event.summonType)) {
         const command = emit(event.cardId, "summon", {
           summonType: event.summonType,
           zone: event.zone,
