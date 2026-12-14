@@ -58,3 +58,34 @@ test("fails clearly when Unity WebGL is not ready", async () => {
     /Unity WebGL is not ready/
   );
 });
+
+test("sends summon then authoritative despawn for the same card actor in order", async () => {
+  const sent = [];
+  const runtime = createUnityDuelPresentationRuntime({
+    getUnityInstance: () => ({ SendMessage: (...args) => sent.push(args) }),
+    cardCatalog: { "dark-magician-card": "dark-magician-placeholder" },
+    profiles: [{ ...profile, animation_set: { summon: "Summon" } }]
+  });
+
+  const summoned = await runtime.handleEvent({
+    type: "MONSTER_SUMMONED",
+    cardId: "dark-magician-card",
+    summonType: "NORMAL",
+    zone: "MONSTER_1",
+    playerId: "player-1"
+  });
+  const removed = await runtime.handleEvent({
+    type: "MONSTER_REMOVED",
+    cardId: "dark-magician-card",
+    reason: "sent_to_graveyard"
+  });
+
+  assert.equal(summoned.commands[0].action, "summon");
+  assert.equal(removed.commands[0].action, "despawn");
+  assert.equal(sent.length, 2);
+  const summonEnvelope = JSON.parse(sent[0][2]);
+  const despawnEnvelope = JSON.parse(sent[1][2]);
+  assert.equal(summonEnvelope.actorId, "dark-magician-card");
+  assert.equal(despawnEnvelope.actorId, "dark-magician-card");
+  assert.equal(despawnEnvelope.sequence, summonEnvelope.sequence + 1);
+});
