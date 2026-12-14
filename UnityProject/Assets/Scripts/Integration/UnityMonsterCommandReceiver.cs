@@ -39,7 +39,7 @@ namespace YugiohRealisticDuel
         public sealed class ActorBinding
         {
             public string monsterId;
-            public Animator animator;
+            public Transform actorRoot;\n            public Animator animator;
         }
 
         [SerializeField] private ActorBinding[] actors = Array.Empty<ActorBinding>();
@@ -60,12 +60,12 @@ namespace YugiohRealisticDuel
             foreach (ActorBinding binding in actors)
             {
                 if (binding == null || string.IsNullOrWhiteSpace(binding.monsterId) ||
-                    binding.animator == null)
+                    binding.actorRoot == null && binding.animator == null)
                     continue;
 
                 // First valid registration wins; duplicate IDs are ignored.
                 if (!actorMap.ContainsKey(binding.monsterId))
-                    actorMap.Add(binding.monsterId, binding.animator);
+                    actorMap.Add(binding.monsterId, binding);
             }
         }
 
@@ -116,11 +116,25 @@ namespace YugiohRealisticDuel
 
             // Commit sequence only after envelope and actor validation succeed.
             lastSequence = command.sequence;
-            DispatchAnimation(animator, command);
+            if (binding.animator != null)\n                DispatchAnimation(binding.animator, command);\n            else if (binding.actorRoot != null)\n            {\n                UnityPrototypeMonsterActor prototypeActor = binding.actorRoot.GetComponent<UnityPrototypeMonsterActor>();\n                if (prototypeActor != null) prototypeActor.PlayAction(command.action);\n            }
             if (logAcceptedCommands)
                 Debug.Log("Accepted presentation command " + command.sequence +
                           ": " + command.monsterId + " / " + command.action, this);
             return true;
+        }
+
+        /// <summary>Registers a scene actor without requiring an Animator Controller.</summary>
+        public void RegisterActor(string monsterId, Transform actorRoot, Animator animator = null)
+        {
+            if (string.IsNullOrWhiteSpace(monsterId) || (actorRoot == null && animator == null))
+                throw new ArgumentException("A monster ID and actor reference are required.");
+
+            actorMap[monsterId] = new ActorBinding
+            {
+                monsterId = monsterId,
+                actorRoot = actorRoot,
+                animator = animator
+            };
         }
 
         private static void DispatchAnimation(Animator animator, CommandEnvelope command)
