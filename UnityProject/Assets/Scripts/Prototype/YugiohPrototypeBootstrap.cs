@@ -38,10 +38,6 @@ namespace YugiohRealisticDuel
                 placeholderMonster.rotation = Quaternion.Euler(0f, move > 0 ? 90f : 270f, 0f);
                 status = "Placeholder movement demonstration";
             }
-            else
-            {
-                placeholderMonster.position = monsterHome + Vector3.up * (Mathf.Sin(Time.time * 1.5f) * 0.06f);
-            }
             if (Input.GetKeyDown(KeyCode.Alpha1)) SetCameraMode(0);
             if (Input.GetKeyDown(KeyCode.Alpha2)) SetCameraMode(1);
             if (Input.GetKeyDown(KeyCode.Alpha3)) SetCameraMode(2);
