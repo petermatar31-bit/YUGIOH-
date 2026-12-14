@@ -85,7 +85,13 @@ export function resolveBattle(state, attack) {
     }
     const damage = attackOf(attacker);
     opponent.lifePoints = Math.max(0, opponent.lifePoints - damage);
-    const result = { type: "DIRECT_ATTACK", damage, damagedPlayerId: opponent.id };
+    const result = {
+      type: "DIRECT_ATTACK",
+      damage,
+      damagedPlayerId: opponent.id,
+      attackerCardId: attacker.id,
+      targetCardId: null
+    };
     state.eventLog.push({ eventType: "BATTLE_RESOLVED", ...result });
     return result;
   }
@@ -128,6 +134,11 @@ export function resolveBattle(state, attack) {
     throw new Error("Unknown battle position.");
   }
 
+  result = {
+    ...result,
+    attackerCardId: attacker.id,
+    targetCardId: target.id
+  };
   state.eventLog.push({ eventType: "BATTLE_RESOLVED", ...result });
   return result;
 }
