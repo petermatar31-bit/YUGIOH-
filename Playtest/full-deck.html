@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#080d1b"><title>Yu-Gi-Oh Realistic Duel — Full Deck Test</title>
+<style>
+:root{color-scheme:dark;--gold:#d7b56d;--cyan:#62d9ee;--panel:#111a2b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#263654,#080d18 70%);color:#eef4ff;font:14px system-ui}header{position:sticky;top:0;background:#050a14ee;padding:12px;display:flex;justify-content:space-between;gap:8px;z-index:3;border-bottom:1px solid #ffffff25}h1{font-size:15px;color:var(--gold);margin:0}small,.muted{color:#9eacc4}main{max-width:900px;margin:auto;padding:12px}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#111a2b;border:1px solid #ffffff25;border-radius:10px;padding:8px 11px}.stat b{color:var(--gold)}#board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.side{background:#101a2b;border:1px solid #ffffff26;border-radius:14px;padding:10px;min-height:130px}.side h2{font-size:12px;color:var(--cyan);margin:0 0 8px}.field{display:flex;gap:6px;flex-wrap:wrap}.unit{border:1px solid #d7b56d88;background:linear-gradient(145deg,#423c55,#172337);border-radius:8px;padding:8px;min-width:100px;flex:1}.unit b{display:block;color:#ffe2a0}.hand{display:flex;gap:8px;overflow-x:auto;padding:9px 1px 14px}.card{min-width:122px;max-width:145px;text-align:left;background:linear-gradient(145deg,#463b2a,#172033);border:1px solid #ffffff40;border-radius:10px;padding:9px;color:white}.card.selected{outline:2px solid var(--cyan);transform:translateY(-3px)}.card b{display:block;color:#ffe2a0;margin-bottom:5px}.card small{display:block;margin-top:5px}.section{margin-top:12px;background:#080e1b;border:1px solid #ffffff1e;border-radius:12px;padding:10px}button{background:linear-gradient(145deg,#263b58,#142238);border:1px solid #ffffff35;border-radius:10px;color:white;padding:11px;font-weight:700;min-height:42px}button.primary{background:linear-gradient(145deg,#8c6a2e,#59411d);border-color:#e8c77b}button:disabled{opacity:.35}#actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#log{min-height:62px;color:#cbd8ee;font-size:12px;line-height:1.5}.tag{font-size:10px;color:var(--cyan);text-transform:uppercase}#phases{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.phase{padding:5px 9px;border:1px solid #ffffff25;border-radius:20px;color:#9eacc4;font-size:11px}.phase.active{border-color:var(--gold);color:#ffe2a0;background:#8c6a2e44}@media(min-width:650px){#actions{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
+<main>
+<div class="stats"><div class="stat">Your Deck <b id="deckYou">40</b></div><div class="stat">Your Graveyard <b id="gyYou">0</b></div><div class="stat">CPU Deck <b id="deckCpu">40</b></div><div class="stat">CPU Graveyard <b id="gyCpu">0</b></div><div class="stat">Turn <b id="turn">1 · YOU</b></div></div>
+<div id="phases"><span class="phase active" data-p="DRAW">DRAW</span><span class="phase" data-p="STANDBY">STANDBY</span><span class="phase" data-p="MAIN1">MAIN 1</span><span class="phase" data-p="BATTLE">BATTLE</span><span class="phase" data-p="MAIN2">MAIN 2</span><span class="phase" data-p="END">END</span></div>
+<div id="board"><section class="side"><h2>CPU FIELD</h2><div id="cpuField" class="field"></div></section><section class="side"><h2>YOUR FIELD</h2><div id="youField" class="field"></div></section></div>
+<section class="section"><b>YOUR HAND</b> <small id="handCount"></small><div id="hand" class="hand"></div></section>
+<section class="section"><div id="actions"><button id="summon" class="primary">Normal Summon Selected</button><button id="attack">Attack Selected CPU Monster</button><button id="next">Next Phase</button><button id="end">End Turn</button><button id="draw">Draw 1 (test)</button><button id="reset">Restart Duel</button></div></section>
+<section class="section"><div id="log" aria-live="polite">Preparing two shuffled 40-card decks and dealing five cards each…</div></section>
+<p class="muted">Full-deck foundation test. All cards are original generic test cards. Monster summoning and basic battle are connected to the prototype rules modules. Spell/Trap effects, full official rulings, Extra Deck mechanics and complete AI strategy are still under development.</p>
+</main>
+<script type="module">
+import { createDuelState } from "../Game/Core/duel-core.js";
+import { prepareDuelDecks, drawCards } from "../Game/Core/deck-core.js";
+import { normalSummon } from "../Game/Core/summon-core.js";
+import { declareAttack, resolveBattle, resetBattleFlags } from "../Game/Core/battle-core.js";
+const $=id=>document.getElementById(id);
+const monsterDefs=[
+ ["Vanguard Squire",4,1500,1200],["Ironclad Guardian",4,1700,1400],["Stormwing Scout",3,1200,900],["Runic Apprentice",4,1400,1600],
+ ["Crystal Stag",4,1600,1000],["Ember Knight",4,1800,800],["Moonlit Archer",3,1300,1100],["Abyssal Sentinel",4,1500,1800],
+ ["Thunder Drake",5,1900,1500],["Ancient Colossus",7,2500,2100],["Dawn Paladin",6,2200,1900],["Shadow Beast",4,1600,1300]
+];
+function makeDeck(prefix){
+ const cards=[];
+ for(let i=0;i<24;i++){const d=monsterDefs[i%monsterDefs.length];cards.push({id:prefix+"-m"+i,name:d[0],type:"monster",card_type:"monster",level:d[1],atk:d[2],def:d[3],currentAtk:d[2],currentDef:d[3],position:"attack"});}
+ for(let i=0;i<10;i++)cards.push({id:prefix+"-s"+i,name:["Recovery Spell","Power Surge","Mystic Barrier","Quick Study","Field Repair"][i%5],type:"spell",card_type:"spell",description:"Generic test spell — effect system pending."});
+ for(let i=0;i<6;i++)cards.push({id:prefix+"-t"+i,name:["Counter Signal","Guardian Trap","Hidden Snare"][i%3],type:"trap",card_type:"trap",description:"Generic test trap — effect system pending."});
+ return {main:cards,extra:[],side:[]};
+}
+let state,selected=null,phaseIndex=0,normalUsed=false,turnOwner="player",turnNumber=1;
+const phases=["DRAW","STANDBY","MAIN1","BATTLE","MAIN2","END"];
+const me=()=>state.players.find(p=>p.id==="player"),cpu=()=>state.players.find(p=>p.id==="cpu");
+function say(s){$("log").textContent=s;}
+function setup(){
+ const p={id:"player",lifePoints:8000,decks:makeDeck("p")},c={id:"cpu",lifePoints:8000,decks:makeDeck("c")};
+ prepareDuelDecks(p,c);
+ state=createDuelState({players:[p,c],turnPlayerId:"player",phase:"DRAW"});
+ selected=null;phaseIndex=0;normalUsed=false;turnOwner="player";turnNumber=1;
+ say("Both decks shuffled. You and CPU each received 5 cards. Select a card in your hand to inspect it.");
+ render();
+}
+function render(){
+ $("lpYou").textContent=me().lifePoints;$("lpCpu").textContent=cpu().lifePoints;
+ $("deckYou").textContent=me().deck.length;$("deckCpu").textContent=cpu().deck.length;
+ $("gyYou").textContent=me().graveyard.length;$("gyCpu").textContent=cpu().graveyard.length;
+ $("turn").textContent=turnNumber+" · "+(turnOwner==="player"?"YOU":"CPU");
+ $("handCount").textContent="("+me().hand.length+" cards)";
+ $("hand").innerHTML="";
+ me().hand.forEach(card=>{
+  const b=document.createElement("button");b.className="card"+(selected===card.id?" selected":"");
+  b.innerHTML="<b>"+card.name+"</b><span class='tag'>"+card.card_type+"</span><small>"+(card.card_type==="monster"?"Level "+card.level+" · "+card.atk+"/"+card.def:card.description)+"</small>";
+  b.onclick=()=>{selected=card.id;say(card.name+" selected. "+(card.card_type==="monster"?"You can Normal Summon it during Main Phase if the field and summon allowance permit.":"Spell/Trap card selected. Its action system is the next development stage."));render();};
+  $("hand").appendChild(b);
+ });
+ const fieldHTML=cards=>cards.filter(c=>c.card_type==="monster").map(c=>"<div class='unit'><b>"+c.name+"</b><span class='tag'>"+c.position+"</span><small>ATK "+c.currentAtk+" · DEF "+c.currentDef+"</small></div>").join("")||"<small class='muted'>No monsters</small>";
+ $("youField").innerHTML=fieldHTML(me().field);$("cpuField").innerHTML=fieldHTML(cpu().field);
+ document.querySelectorAll(".phase").forEach((el,i)=>el.classList.toggle("active",i===phaseIndex));
+ const picked=me().hand.find(c=>c.id===selected);
+ $("summon").disabled=turnOwner!=="player"||!picked||picked.card_type!=="monster"||!["MAIN1","MAIN2"].includes(state.phase)||normalUsed||me().field.filter(c=>c.card_type==="monster").length>=5;
+ $("attack").disabled=turnOwner!=="player"||state.phase!=="BATTLE"||!me().field.some(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn)||!cpu().field.some(c=>c.card_type==="monster");
+ $("next").disabled=turnOwner!=="player"||phaseIndex>=phases.length-1;
+ $("end").disabled=turnOwner!=="player";
+ $("draw").disabled=turnOwner!=="player";
+}
+$("summon").onclick=()=>{
+ try{const ev=normalSummon(state,{playerId:"player",cardId:selected});selected=null;normalUsed=true;say(ev.summonType+": "+ev.cardId+" placed in "+ev.zone+".");render();}
+ catch(e){say("Summon rejected: "+e.message);}
+};
+$("attack").onclick=()=>{
+ try{const attacker=me().field.find(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);const target=cpu().field.find(c=>c.card_type==="monster");const a=declareAttack(state,{attackerControllerId:"player",attackerCardId:attacker.id,targetCardId:target.id});const r=resolveBattle(state,a);say("Battle: "+r.type.replaceAll("_"," ")+"." );render();}
+ catch(e){say("Attack rejected: "+e.message);}
+};
+$("next").onclick=()=>{
+ phaseIndex++;state.phase=phases[phaseIndex];
+ if(state.phase==="DRAW"){const r=drawCards(me(),1);if(r.deckOut)say("Deck-out: no card available to draw.");else say("Draw Phase: you drew 1 card.");}
+ else say(state.phase+" phase started.");
+ render();
+};
+$("draw").onclick=()=>{const r=drawCards(me(),1);say(r.drawn?"Test draw: 1 card drawn.":"Your deck is empty.");render();};
+$("end").onclick=()=>{
+ if(turnOwner!=="player")return;
+ turnOwner="cpu";turnNumber++;state.turnPlayerId="cpu";state.phase="DRAW";phaseIndex=0;normalUsed=false;resetBattleFlags(state);
+ const d=drawCards(cpu(),1);
+ let note=d.drawn?"CPU drew 1 card. ":"CPU deck is empty. ";
+ const candidate=cpu().hand.find(c=>c.card_type==="monster"&&c.level<=4);
+ if(candidate&&cpu().field.filter(c=>c.card_type==="monster").length<5){
+  try{const ev=normalSummon(state,{playerId:"cpu",cardId:candidate.id});note+="CPU Normal Summoned "+candidate.name+" to "+ev.zone+".";}catch(e){note+="CPU could not summon: "+e.message;}
+ }
+ turnOwner="player";turnNumber++;state.turnPlayerId="player";state.phase="DRAW";phaseIndex=0;normalUsed=false;resetBattleFlags(state);
+ const ownDraw=drawCards(me(),1);note+=" Your turn: "+(ownDraw.drawn?"you drew 1 card.":"your deck is empty.");
+ say(note);render();
+};
+$("reset").onclick=setup;
+setup();
+</script></body></html>
