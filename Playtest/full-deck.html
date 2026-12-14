@@ -76,7 +76,7 @@ function render(){
  const drawZones=(player,prefix)=>{
   const monsters=player.field.filter(c=>c.card_type==="monster");
   const spells=player.field.filter(c=>c.card_type==="spell"||c.card_type==="trap");
-  for(let i=1;i<=5;i++){const m=monsters.find(c=>c.zone==="monster_"+i)||monsters[i-1]||null;zoneCard(prefix+"Monster"+i,m,"monster");const st=spells.find(c=>c.zone==="spell_trap_"+i)||spells[i-1]||null;zoneCard(prefix+"Spell"+i,st,st?.card_type);}
+  const legacyMonsters=monsters.filter(c=>!/^monster_[1-5]$/.test(String(c.zone||"")));const legacySpells=spells.filter(c=>!/^spell_trap_[1-5]$/.test(String(c.zone||"")));for(let i=1;i<=5;i++){const m=monsters.find(c=>c.zone==="monster_"+i)||legacyMonsters[i-1]||null;zoneCard(prefix+"Monster"+i,m,"monster");const st=spells.find(c=>c.zone==="spell_trap_"+i)||legacySpells[i-1]||null;zoneCard(prefix+"Spell"+i,st,st?.card_type);}
   $(prefix+"DeckCount").textContent=player.deck.length;$(prefix+"ExtraCount").textContent=(player.extraDeck||[]).length;$(prefix+"GyCount").textContent=player.graveyard.length;$(prefix+"BanishedCount").textContent=player.banished.length;$(prefix+"HandCount").textContent=player.hand.length+" cards";
   const fs=player.field.find(c=>c.zone==="field_spell");zoneCard(prefix+"FieldSpell",fs,"spell");
  };
