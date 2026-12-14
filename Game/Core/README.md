@@ -1,0 +1,31 @@
+# Playable Core Prototype
+
+This folder contains the first engine-independent gameplay systems.
+
+## Files
+- `duel-core.js` — duel state, effect handler registry, initial generic effect handlers, activation queue, prototype chain resolution, and turn advance.
+- `duel-core.test.js` — automated tests for the initial core behavior.
+- `monster-presentation.js` — renderer-independent actor controller that maps monster actions to animation/VFX/audio profile data.
+
+## Run the tests
+Requires Node.js 18 or newer:
+
+```sh
+npm test
+```
+
+## Current prototype features
+- Two-player duel state.
+- Deck, hand, field, graveyard, and banished zones.
+- Initial generic handlers: draw, gain/change Life Points, destroy a field card, and modify a monster's ATK/DEF.
+- Effect activation and a basic last-in-first-out chain queue.
+- A once-per-turn activation flag.
+- Turn advance.
+- Monster presentation commands for idle, movement, summon, attack, reactions, victory, defeat, and destruction.
+
+## Important limitations
+This is not yet a complete official Yu-Gi-Oh! TCG rules engine and is not yet a complete playable 3D game. The current chain implementation is a deliberately simplified prototype. It does not yet implement the full priority/timing framework, costs, full target legality and revalidation, activation/effect negation, simultaneous trigger ordering, all summoning procedures, battle rules, or authoritative card rulings.
+
+The monster controller emits commands for a future renderer; it does not itself render models or animations. A graphics engine adapter and original or properly licensed assets are still required.
+
+Never mark a card as fully supported merely because its effect data exists. Implement and test each effect and its interactions before claiming rules coverage.
