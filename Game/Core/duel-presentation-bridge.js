@@ -45,7 +45,7 @@ export function createDuelPresentationBridge({ registry, cardCatalog }) {
         if (command) commands.push(command);
       }
 
-      if (event.type === "BATTLE_RESOLVED") {
+      if (event.eventType === "BATTLE_RESOLVED" || event.type === "BATTLE_RESOLVED") {
         const destroyedIds = [
           ...(event.destroyedCardId ? [event.destroyedCardId] : []),
           ...(event.destroyedCardIds ?? [])
