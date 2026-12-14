@@ -117,6 +117,20 @@ namespace YugiohRealisticDuel
             if (!AllowedActions.Contains(command.action))
                 return Reject("Unsupported action.");
 
+            if (command.action == "summon" && command.payload != null &&
+                !string.IsNullOrWhiteSpace(command.actorId) &&
+                !string.IsNullOrWhiteSpace(command.payload.playerId) &&
+                !string.IsNullOrWhiteSpace(command.payload.zone))
+            {
+                UnityMonsterActorSpawner spawner =
+                    GetComponent<UnityMonsterActorSpawner>();
+                if (spawner != null)
+                {
+                    spawner.SpawnOrGet(command.actorId, command.monsterId,
+                        command.payload.playerId, command.payload.zone);
+                }
+            }
+
             ActorBinding binding;
             string actorKey = string.IsNullOrWhiteSpace(command.actorId)
                 ? command.monsterId : command.actorId;
