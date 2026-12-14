@@ -33,6 +33,7 @@ export function createDuelState({ players, turnPlayerId, phase = "MAIN1" }) {
     chain: [],
     eventLog: [],
     usedEffectsThisTurn: [],
+    normalSummonUsedByPlayer: Object.fromEntries(players.map((player) => [player.id, false])),
   };
 }
 
@@ -200,5 +201,6 @@ export function advanceTurn(state, nextPlayerId) {
   state.turnNumber += 1;
   state.phase = "DRAW";
   state.usedEffectsThisTurn = [];
+  state.normalSummonUsedByPlayer[nextPlayerId] = false;
   state.eventLog.push({ type: "TURN_STARTED", playerId: nextPlayerId, turnNumber: state.turnNumber });
 }
