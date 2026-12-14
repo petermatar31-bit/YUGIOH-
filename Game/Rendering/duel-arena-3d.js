@@ -51,7 +51,7 @@ export async function createDuelArenaRenderer(field) {
    if(!zone.id)continue;
    const pad=padGroups.get(zone.id)||makePad(zone.id),r=zone.getBoundingClientRect();
    const w=Math.max(.48,zone.clientWidth*scale*.94),h=Math.max(.36,zone.clientHeight*scale*.9);
-   pad.children[0].scale.set(w,h,1);pad.children[1].scale.set(w,h,1);
+   pad.children[0].scale.set(w,1,h);pad.children[1].scale.set(w,1,h);
    pad.position.set((r.left+r.width/2-rect.left-W/2)*scale,.015,(r.top+r.height/2-rect.top-H/2)*scale);
   }
   for(const [id,p] of padGroups)if(!zones.some(z=>z.id===id)){scene.remove(p);p.traverse(o=>{o.geometry?.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});padGroups.delete(id);}
