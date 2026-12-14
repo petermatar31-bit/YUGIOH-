@@ -152,3 +152,20 @@ test("authoritative monster removal emits despawn for the exact card instance", 
   assert.equal(commands[0].actorId, "card_1");
   assert.equal(commands[0].payload.reason, "sent_to_graveyard");
 });
+
+test("authoritative monster zone movement emits a walk command to the new anchor", () => {
+  const bridge = setup();
+  const commands = bridge.handleEvent({
+    type: "MONSTER_MOVED",
+    cardId: "card_1",
+    playerId: "p2",
+    zone: "monster_4",
+    reason: "effect_reposition"
+  });
+  assert.equal(commands.length, 1);
+  assert.equal(commands[0].action, "walk");
+  assert.equal(commands[0].actorId, "card_1");
+  assert.equal(commands[0].payload.playerId, "p2");
+  assert.equal(commands[0].payload.zone, "monster_4");
+  assert.equal(commands[0].payload.movementReason, "effect_reposition");
+});

@@ -160,7 +160,8 @@ namespace YugiohRealisticDuel
                 if (modelBinding != null) targetAnimator = modelBinding.Animator;
             }
 
-            if (!actorPlacedBySpawner && binding.actorRoot != null && command.action == "summon" &&
+            if (!actorPlacedBySpawner && binding.actorRoot != null &&
+                (command.action == "summon" || command.action == "walk") &&
                 command.payload != null && !string.IsNullOrWhiteSpace(command.payload.zone) &&
                 !string.IsNullOrWhiteSpace(command.payload.playerId))
             {
