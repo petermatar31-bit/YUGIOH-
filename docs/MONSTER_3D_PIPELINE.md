@@ -140,3 +140,12 @@ The zone movement component now supports an in-place `TurnToZone(playerId, zoneI
 For predictable results, orient each zone anchor in the Unity scene so its forward direction represents the intended monster facing. The existing optional arena-center facing behavior remains available for zone movement. Turn requests with unknown zone keys are ignored by the movement component; no arbitrary rotation values are accepted from command JSON.
 
 This is source-level integration only. The rotation coroutine and Animator turn trigger have not yet been tested together in Unity.
+
+
+## Target-facing attack presentation
+
+For an attack command with a known `targetCardId`, the Unity receiver now resolves that ID against its registered actor instances and asks the attacker's zone movement component to rotate toward the target actor before dispatching the attack animation trigger. Rotation is in place and uses the target actor's scene transform; command JSON cannot supply an arbitrary target position or rotation.
+
+If the target instance is not registered or has no actor root, the receiver skips this facing adjustment and still dispatches the attack animation. Direct attacks without a monster target also keep their existing presentation path. This is visual behavior only and does not select targets or determine whether an attack is legal.
+
+This source-level change has not yet been compiled or exercised in the Unity Editor.
