@@ -33,7 +33,7 @@ function duelWithDarkMagician() {
         level: 7,
         attack: 2500,
         defense: 2100
-      }] },
+      }], field: [\n        { id: "tribute-a", card_type: "monster", level: 4, zone: "monster_1" },\n        { id: "tribute-b", card_type: "monster", level: 4, zone: "monster_2" }\n      ] },
       { id: "p2" }
     ],
     turnPlayerId: "p1",
@@ -46,7 +46,7 @@ test("real Normal Summon result produces one presentation summon command", async
   const event = normalSummon(state, {
     playerId: "p1",
     cardId: "dm-instance-01",
-    tributeIds: []
+    tributeIds: ["tribute-a", "tribute-b"]
   });
   const sent = [];
   const runtime = runtimeFor(sent);
