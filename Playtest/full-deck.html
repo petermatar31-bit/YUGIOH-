@@ -87,6 +87,56 @@ h1{color:#8deeff;text-shadow:0 0 12px #22cfff88;letter-spacing:.04em}
 .zone.monster-zone:not(.empty) .zone-card{position:relative;z-index:4;padding-top:62px;color:#efffff;text-shadow:0 0 7px #2deaff,0 1px 3px #001}
 .duel-field.three-monsters-ready .zone.monster-zone:not(.empty) .zone-card:before,.duel-field.three-monsters-ready .zone.monster-zone:not(.empty) .zone-card:after{display:none}
 .monster-3d-overlay{z-index:3!important}
+
+/* MOBILE VIEWPORT FIT FIX — keep the complete duel mat inside the device width */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{min-width:0}
+main{width:100%;max-width:900px;min-width:0;margin:0 auto;padding:clamp(5px,2vw,12px)}
+header{width:100%;min-width:0;align-items:center;flex-wrap:wrap;padding:8px clamp(8px,2vw,12px)}
+header>div:first-child{min-width:0;flex:1 1 150px}
+header h1{font-size:clamp(12px,3.5vw,15px);overflow-wrap:anywhere}
+.stats{gap:5px;flex:0 1 auto}
+.stat{padding:6px 8px;font-size:clamp(11px,3vw,14px)}
+#board{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+.section,.field-side,.duel-field,.emz-wrap{width:100%;max-width:100%;min-width:0}
+.duel-field{display:flex;flex-direction:column;overflow:hidden;padding:clamp(4px,1.4vw,8px);gap:5px;border-radius:22px}
+.field-side{padding:clamp(4px,1.3vw,8px);margin:3px 0;border-radius:10px}
+.field-side h2{margin-bottom:5px;font-size:10px}
+.zone-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(2px,.8vw,5px);width:100%;min-width:0}
+.zone-row.utility-row{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0}
+.zone-row.emz{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,190px);min-width:0}
+.zone{width:100%;min-width:0;min-height:clamp(43px,13vw,72px);aspect-ratio:1/1;padding:2px;border-radius:7px;gap:2px}
+.zone .zone-name{font-size:clamp(5px,1.65vw,8px);line-height:1.05;letter-spacing:0;overflow-wrap:anywhere}
+.zone .zone-card{font-size:clamp(6px,1.8vw,9px);line-height:1.05;overflow-wrap:anywhere;word-break:break-word}
+.zone.utility{min-height:clamp(42px,12vw,66px);aspect-ratio:1/1}
+.zone-row-label{font-size:clamp(7px,1.9vw,9px);margin:3px 0 2px}
+.emz-wrap{padding:5px;border-radius:9px}
+.emz-title{font-size:8px;margin-bottom:4px}
+#hand{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#actions button{min-width:0;padding:8px 5px;font-size:clamp(10px,2.6vw,12px);line-height:1.2;overflow-wrap:anywhere}
+#phases{gap:4px}
+.phase{padding:4px 7px;font-size:10px}
+.monster-3d-overlay{max-width:100%;height:100%}
+@media(max-width:380px){
+ main{padding:4px}
+ header{padding:7px}
+ .stats{flex:1 1 100%;justify-content:flex-end}
+ .duel-field{padding:3px;gap:3px;border-radius:15px}
+ .field-side{padding:3px}
+ .zone-row{gap:2px}
+ .zone{min-height:40px;padding:1px;border-radius:5px}
+ .zone .zone-name{font-size:5px}
+ .zone .zone-card{font-size:6px}
+ .zone-row-label{font-size:7px}
+ .emz-wrap{padding:3px}
+ #actions button{font-size:10px;min-height:42px}
+}
+@media(min-width:521px){
+ .duel-field{overflow:hidden}
+ .zone-row{min-width:0}
+}
+
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
