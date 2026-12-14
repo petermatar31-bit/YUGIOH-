@@ -25,6 +25,8 @@ export async function createMonsterPresenceRenderer(field) {
     const key=new THREE.DirectionalLight(0xffffff,2.4); key.position.set(2,4,5); scene.add(key);
     const rim=new THREE.PointLight(0x27dfff,1.8,8); rim.position.set(-2,1,2); scene.add(rim);
     const root=new THREE.Group(); scene.add(root);
+    const camera=new THREE.PerspectiveCamera(34,1,.1,30);
+    camera.position.set(0,1.5,3.5); camera.lookAt(0,.62,0);
     const tint=hashColor(name);
     const skin=material(tint), dark=material(tint.clone().multiplyScalar(.42),.35), glow=new THREE.MeshBasicMaterial({color:0x8cf6ff});
     const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.55,3,7),skin); torso.position.y=.62; root.add(torso);
@@ -48,7 +50,7 @@ export async function createMonsterPresenceRenderer(field) {
     const aura=new THREE.Mesh(new THREE.TorusGeometry(.46,.018,4,28),new THREE.MeshBasicMaterial({color:0x45eaff,transparent:true,opacity:.8}));
     aura.rotation.x=Math.PI/2; aura.position.y=-.02; root.add(aura);
     root.scale.setScalar(.78);
-    return {scene,root,wings,aura,name,phase:Math.random()*6.28};
+    return {scene,root,wings,aura,camera,name,phase:(name.length%11)*.47};
   }
   function sync() {
     const occupied=[...field.querySelectorAll(".zone.monster-zone:not(.empty)")];
@@ -75,6 +77,7 @@ export async function createMonsterPresenceRenderer(field) {
     sync();
     const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;
     renderer.setScissorTest(true);
+    renderer.setViewport(0,0,w,h); renderer.setScissor(0,0,w,h);
     renderer.clear();
     for(const zone of field.querySelectorAll(".zone.monster-zone:not(.empty)")) {
       const id=zone.dataset.monsterId || zone.id, model=scenes.get(id); if(!model)continue;
@@ -82,8 +85,7 @@ export async function createMonsterPresenceRenderer(field) {
       const x=r.left-f.left,y=r.top-f.top,vw=r.width,vh=r.height;
       if(vw<4||vh<4)continue;
       renderer.setViewport(x,h-y-vh,vw,vh); renderer.setScissor(x,h-y-vh,vw,vh);
-      const camera=new THREE.PerspectiveCamera(34,vw/vh,.1,30);
-      camera.position.set(0,1.5,3.5); camera.lookAt(0,.62,0);
+      const camera=model.camera; camera.aspect=vw/vh; camera.updateProjectionMatrix();
       const t=clock.getElapsedTime()+model.phase;
       model.root.position.y=.05+Math.sin(t*1.5)*.045;
       model.root.rotation.y=Math.sin(t*.42)*.16;
