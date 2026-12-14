@@ -117,11 +117,20 @@ namespace YugiohRealisticDuel
 
             // Commit sequence only after envelope and actor validation succeed.
             lastSequence = command.sequence;
-            if (binding.animator != null)
-                DispatchAnimation(binding.animator, command);
+            Animator targetAnimator = binding.animator;
+            if (targetAnimator == null && binding.actorRoot != null)
+            {
+                UnityMonsterModelBinding modelBinding =
+                    binding.actorRoot.GetComponent<UnityMonsterModelBinding>();
+                if (modelBinding != null) targetAnimator = modelBinding.Animator;
+            }
+
+            if (targetAnimator != null)
+                DispatchAnimation(targetAnimator, command);
             else if (binding.actorRoot != null)
             {
-                UnityPrototypeMonsterActor prototypeActor = binding.actorRoot.GetComponent<UnityPrototypeMonsterActor>();
+                UnityPrototypeMonsterActor prototypeActor =
+                    binding.actorRoot.GetComponent<UnityPrototypeMonsterActor>();
                 if (prototypeActor != null) prototypeActor.PlayAction(command.action);
             }
             if (logAcceptedCommands)
