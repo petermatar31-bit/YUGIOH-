@@ -77,8 +77,9 @@ export function specialSummonExtraDeckPrototype(state, { playerId, cardId, canSp
   const card = player.extraDeck.find((entry) => entry.id === cardId);
   if (!card || !isMonster(card)) throw new Error("Select a monster in your Extra Deck.");
   if (!canSpecialSummon({ state, playerId, card: structuredClone(card) })) throw new Error("The prototype summon rule rejected this summon.");
-  const zone = freeZone(player, "extra_monster_", 2);
-  if (!zone) throw new Error("Both Extra Monster Zones are occupied.");
+  const occupiedExtraZones = new Set(state.players.flatMap((participant) => participant.field.map((entry) => entry.zone)).filter((zone) => /^extra_monster_[1-2]$/.test(String(zone))));
+  const zone = ["extra_monster_1", "extra_monster_2"].find((candidate) => !occupiedExtraZones.has(candidate));
+  if (!zone) throw new Error("Both shared Extra Monster Zones are occupied.");
   player.extraDeck = player.extraDeck.filter((entry) => entry.id !== cardId);
   player.field.push({ ...card, ownerId: playerId, zone, position: "attack", face_up: true, hasAttackedThisTurn: false });
   state.eventLog.push({ type: "MONSTER_SUMMONED", summonType: "EXTRA_DECK_TEST_SUMMON", playerId, cardId, zone, fromZone: "extraDeck" });
