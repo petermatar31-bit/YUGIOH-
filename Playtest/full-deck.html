@@ -91,7 +91,8 @@ $("end").onclick=()=>{
  turnOwner="cpu";turnNumber++;state.turnPlayerId="cpu";state.phase="DRAW";phaseIndex=0;normalUsed=false;resetBattleFlags(state);
  const d=drawCards(cpu(),1);
  let note=d.drawn?"CPU drew 1 card. ":"CPU deck is empty. ";
- state.phase="MAIN1";\n const candidate=cpu().hand.find(c=>c.card_type==="monster"&&c.level<=4);
+ state.phase="MAIN1";
+ const candidate=cpu().hand.find(c=>c.card_type==="monster"&&c.level<=4);
  if(candidate&&cpu().field.filter(c=>c.card_type==="monster").length<5){
   try{const ev=normalSummon(state,{playerId:"cpu",cardId:candidate.id});note+="CPU Normal Summoned "+candidate.name+" to "+ev.zone+".";}catch(e){note+="CPU could not summon: "+e.message;}
  }
