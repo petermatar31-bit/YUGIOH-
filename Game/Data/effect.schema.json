@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Duel Effect Definition",
+  "description": "Data contract for reusable, rules-validated card effects. Effect execution must be handled by audited engine code, never arbitrary scripts embedded in card data.",
+  "type": "object",
+  "required": [
+    "id",
+    "category",
+    "timing",
+    "operation",
+    "implementation_status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "activation",
+        "trigger",
+        "ignition",
+        "quick",
+        "continuous",
+        "replacement",
+        "summon_procedure",
+        "battle",
+        "restriction",
+        "modifier"
+      ]
+    },
+    "timing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "costs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "operation": {
+      "type": "object",
+      "required": [
+        "handler_id"
+      ],
+      "properties": {
+        "handler_id": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "once_per": {
+      "type": "string",
+      "enum": [
+        "none",
+        "turn",
+        "duel",
+        "copy",
+        "custom"
+      ]
+    },
+    "chainable": {
+      "type": "boolean"
+    },
+    "implementation_status": {
+      "type": "string",
+      "enum": [
+        "placeholder",
+        "specified",
+        "implemented",
+        "tested",
+        "verified"
+      ]
+    },
+    "rules_notes": {
+      "type": "string"
+    },
+    "source_notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
