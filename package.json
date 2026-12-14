@@ -1,0 +1,8 @@
+{
+  "name": "yugioh-realistic-duel-core",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test Game/Core/duel-core.test.js"
+  }
+}
