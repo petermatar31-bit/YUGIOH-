@@ -20,7 +20,7 @@ export function createDuelPresentationBridge({ registry, cardCatalog }) {
 
   function emit(cardId, action, payload = {}) {
     const actor = actorForCard(cardId);
-    return actor ? actor.command(action, payload) : null;
+    return actor ? { ...actor.command(action, payload), actorId: cardId } : null;
   }
 
   return {

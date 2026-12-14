@@ -26,12 +26,18 @@ export function createUnityCommandAdapter({ startSequence = 1 } = {}) {
       throw new Error(`Unsupported presentation action: ${command.action}`);
     }
 
+    const actorId = command.actorId ?? command.monsterId;
+    if (typeof actorId !== "string" || !actorId.trim()) {
+      throw new Error("command.actorId must be a non-empty string when provided.");
+    }
+
     const envelope = {
       protocol: "yugioh-unity",
       protocolVersion: 1,
       sequence: nextSequence++,
       kind: "monster_command",
       monsterId: command.monsterId,
+      actorId,
       action: command.action,
       animation: command.animation ?? null,
       vfxProfile: command.vfxProfile ?? null,

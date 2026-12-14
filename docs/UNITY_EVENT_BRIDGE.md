@@ -62,6 +62,7 @@ One command is one JSON object:
   "sequence": 1,
   "kind": "monster_command",
   "monsterId": "dark-magician-placeholder",
+  "actorId": "player-a-card-17",
   "action": "summon",
   "animation": "summon_intro",
   "vfxProfile": null,
@@ -147,3 +148,12 @@ The Unity receiver now forwards a summon command's `playerId` and `zone` to `Uni
 The prototype bootstrap registers five anchors for each player using IDs `monster_1` through `monster_5`. A summon command moves the registered actor to the matching anchor and turns it toward the arena center. Unknown or unregistered zone IDs are ignored by the movement component.
 
 This is a visual placement prototype. It does not reserve zones, validate summon legality, or move cards in the rules state; those remain responsibilities of the JavaScript duel core. The current bootstrap has one placeholder actor, so multiple simultaneous monster instances still require per-card actor registration and a production scene setup.
+
+
+## Per-card actor identity
+
+Presentation commands now carry both `monsterId` (the shared monster/model profile) and `actorId` (the unique duel card instance). The bridge uses the source card instance ID as `actorId`; the adapter defaults it to `monsterId` only for older callers.
+
+Unity can register multiple actors that share one monster profile by using the overload `RegisterActor(actorId, monsterId, actorRoot, animator)`. The receiver resolves the unique actor ID first and retains a profile-ID fallback for older protocol callers. This lets two copies of the same monster use separate transforms and Animators without confusing their presentation commands.
+
+The prototype bootstrap still registers only one placeholder actor. A production scene must instantiate or author one actor root per active monster card, register each unique card-instance ID, and give each actor its own zone movement component. This change establishes identity and routing; it does not yet implement a production actor prefab pool or a full five-monster scene.

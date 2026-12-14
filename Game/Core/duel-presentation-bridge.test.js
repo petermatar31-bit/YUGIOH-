@@ -108,3 +108,34 @@ test("resolved battle sends destruction and survivor reaction from authoritative
   assert.equal(commands[0].monsterId, "test-warrior");
   assert.equal(commands[1].payload.opponentCardId, "attacker");
 });
+
+test("two cards using the same monster profile receive independent actor IDs", () => {
+  const registry = createMonsterPresentationRegistry();
+  registry.register({
+    monster_id: "shared-profile",
+    profile_status: "placeholder",
+    asset_rights: "original",
+    animation_set: { summon: "Summon" }
+  });
+  const bridge = createDuelPresentationBridge({
+    registry,
+    cardCatalog: { card_alpha: "shared-profile", card_beta: "shared-profile" }
+  });
+
+  const first = bridge.handleEvent({
+    type: "MONSTER_SUMMONED",
+    cardId: "card_alpha",
+    playerId: "p1",
+    zone: "monster_1"
+  })[0];
+  const second = bridge.handleEvent({
+    type: "MONSTER_SUMMONED",
+    cardId: "card_beta",
+    playerId: "p2",
+    zone: "monster_3"
+  })[0];
+
+  assert.equal(first.monsterId, second.monsterId);
+  assert.equal(first.actorId, "card_alpha");
+  assert.equal(second.actorId, "card_beta");
+});
