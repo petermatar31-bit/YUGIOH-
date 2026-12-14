@@ -55,3 +55,42 @@ The full card pool may contain many monsters. Use shared rigs, reusable animatio
 
 ## Rights and provenance
 Only use original or properly licensed models, textures, animations, effects, voices, and music. Record creator, source, license, permitted use, and attribution requirements for every external asset. Do not extract assets from Yu-Gi-Oh! games or anime.
+
+
+## Unity model import and binding contract
+
+The Unity prototype uses an Inspector-assigned model hierarchy. Runtime command JSON must never contain a prefab path, asset-bundle path, URL, or arbitrary clip reference.
+
+### Scene hierarchy
+
+Use this separation when replacing the primitive actor:
+
+- `MonsterActorRoot`: stable field position and orientation; register this root against the monster presentation ID.
+- `VisualRoot`: imported model hierarchy beneath the actor root; mesh, materials, skeleton, and rig live here.
+- `Animator`: assigned to the imported rig and driven by a reviewed Animator Controller.
+- `UnityMonsterModelBinding`: attach to the actor root; assign Visual Root and Animator in the Inspector.
+
+The binding component supports a configurable target height (4 metres for the first prototype profile), optional uniform visual scaling, and a basic renderer/Animator validation check. Keep model pivot and feet placement aligned so scaling does not move the actor's field anchor unexpectedly.
+
+### Animator contract
+
+Create trigger parameters matching the profile animation keys:
+
+- `Idle`, `Walk`, `Turn`, `Summon`
+- `Attack_A`, `Attack_B`
+- `DamageReaction`, `Victory`, `Defeat`, `Destruction`
+
+Use transitions with sensible exit times and interruption rules. If a model uses different clip names, map those names in its presentation profile and keep the Animator Controller parameters consistent with the receiver's allow-listed dispatch. Test every trigger in the Unity Editor before connecting it to duel events.
+
+### Import and validation checklist
+
+1. Import only an original or properly licensed model and record its provenance and permitted use.
+2. Set the rig type appropriate to the character; do not force non-humanoid creatures into a humanoid rig.
+3. Assign the visual hierarchy and Animator in the Inspector.
+4. Confirm the model faces the agreed forward axis and its feet rest at the actor anchor.
+5. Fit the visual hierarchy to the target height and inspect its bounds in the arena.
+6. Verify all required Animator triggers exist and play the intended clips.
+7. Check material count, texture sizes, mesh complexity, shadow cost, and LOD transitions on target Android hardware.
+8. Confirm the receiver still treats every animation as presentation only; the JavaScript rules core remains authoritative.
+
+This binding is an import/inspection foundation, not a model importer, rig generator, animation creator, or tested Unity build.
