@@ -89,3 +89,15 @@ A task is complete only when the relevant files exist and the feature has been t
 - [ ] Implement Flip, Ritual, Fusion, Synchro, Xyz, Link, and Pendulum procedures.
 - [ ] Add Extra Monster Zones and linked-zone legality.
 - [ ] Connect summon events to 3D summon animations and arena placement.
+
+
+## Advanced summoning framework
+- [x] Add Extra Deck to player duel state.
+- [x] Add trusted, method-specific procedure registry for Ritual, Fusion, Synchro, Xyz, Link, and Pendulum.
+- [x] Validate selected materials and their source zones before committing a summon.
+- [x] Support material destinations: Graveyard, banished, face-up Extra Deck, and Xyz overlay materials.
+- [x] Add automated tests for framework behavior and material movement.
+- [ ] Implement authoritative method-specific material rules and card-specific summon restrictions.
+- [ ] Implement Link arrows, Extra Monster Zones, and linked Main Monster Zone legality.
+- [ ] Implement Pendulum scales and simultaneous Pendulum Summon selection limits.
+- [ ] Connect each advanced summon event to dedicated 3D summon sequences and VFX.
