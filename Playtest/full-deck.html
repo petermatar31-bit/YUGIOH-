@@ -81,6 +81,12 @@ h1{color:#8deeff;text-shadow:0 0 12px #22cfff88;letter-spacing:.04em}
 .zone.monster-zone:not(.empty) .zone-card:before{content:'';position:absolute;z-index:-1;left:50%;top:20px;width:27px;height:35px;transform:translate(-50%,-50%);clip-path:polygon(50% 0,67% 16%,83% 13%,100% 38%,78% 48%,88% 100%,60% 82%,50% 100%,40% 82%,12% 100%,22% 48%,0 38%,17% 13%,33% 16%);background:linear-gradient(90deg,#83f8ff,#efffff 45%,#35b9e9);filter:drop-shadow(0 0 8px #42eaff);animation:monster-idle-float 2.8s ease-in-out infinite}
 .zone.monster-zone:not(.empty) .zone-card:after{content:'';position:absolute;left:50%;top:20px;width:46px;height:46px;border-radius:50%;background:#31dcff55;transform:translate(-50%,-50%);z-index:-2;animation:monster-idle-glow 2.8s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.zone.monster-zone:not(.empty),.zone.monster-zone:not(.empty) .zone-card:before,.zone.monster-zone:not(.empty) .zone-card:after{animation:none}}
+
+/* 3D MODEL LAYER: render above zone plates while keeping names and touch targets visible */
+.zone.monster-zone:not(.empty){background:transparent!important;position:relative;z-index:2}
+.zone.monster-zone:not(.empty) .zone-card{position:relative;z-index:4;padding-top:62px;color:#efffff;text-shadow:0 0 7px #2deaff,0 1px 3px #001}
+.duel-field.three-monsters-ready .zone.monster-zone:not(.empty) .zone-card:before,.duel-field.three-monsters-ready .zone.monster-zone:not(.empty) .zone-card:after{display:none}
+.monster-3d-overlay{z-index:3!important}
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
@@ -111,7 +117,9 @@ import { normalSummon } from "../Game/Core/summon-core.js";
 import { activateFieldSpell, moveFieldCard, recoverTopCard, setSpellTrap, specialSummonExtraDeckPrototype } from "../Game/Core/zone-core.js";
 import { declareAttack, resolveBattle, resetBattleFlags } from "../Game/Core/battle-core.js";
 import { activateTrapAgainstAttack } from "../Game/Core/trap-core.js";
+import { createMonsterPresenceRenderer } from "../Game/Rendering/monster-presence.js";
 const $=id=>document.getElementById(id);
+let monsterRenderer=null;
 const monsterDefs=[
  ["Vanguard Squire",4,1500,1200],["Ironclad Guardian",4,1700,1400],["Stormwing Scout",3,1200,900],["Runic Apprentice",4,1400,1600],
  ["Crystal Stag",4,1600,1000],["Ember Knight",4,1800,800],["Moonlit Archer",3,1300,1100],["Abyssal Sentinel",4,1500,1800],
@@ -151,7 +159,7 @@ function render(){
   b.onclick=()=>{selected=card.id;selectedLocation="hand";say(card.name+" selected. "+(card.card_type==="monster"?"You can Normal Summon it during Main Phase if the field and summon allowance permit.":"Spell/Trap card selected. Its action system is the next development stage."));render();};
   $("hand").appendChild(b);
  });
- const zoneCard=(id,card,kind,ownerId=null)=>{const el=$(id);if(!el)return;el.classList.toggle("empty",!card);el.classList.toggle("monster-zone",kind==="monster");el.classList.toggle("spell-zone",kind==="spell"||kind==="trap");el.classList.toggle("selected-zone",!!card&&(selected===card.id||selectedTargetId===card.id));const label=el.querySelector(".zone-card");if(label)label.textContent=card?(card.position==="set"?"Face-down card":card.name+(kind==="monster"?" · "+(card.currentAtk??card.atk)+"/"+(card.currentDef??card.def):"")):"Empty";el.onclick=card&&kind==="monster"&&ownerId==="cpu"&&turnOwner==="player"&&state.phase==="BATTLE"?()=>{selectedTargetId=card.id;say("Attack target selected: "+card.name+". Now choose your attacking monster and press Attack.");render();}:card&&ownerId==="player"?()=>{selected=card.id;selectedLocation="field";say(card.name+" selected on your field. Choose a field action.");render();}:null;};
+ const zoneCard=(id,card,kind,ownerId=null)=>{const el=$(id);if(!el)return;el.dataset.monsterId=card&&kind==="monster"?card.id:"";el.classList.toggle("empty",!card);el.classList.toggle("monster-zone",kind==="monster");el.classList.toggle("spell-zone",kind==="spell"||kind==="trap");el.classList.toggle("selected-zone",!!card&&(selected===card.id||selectedTargetId===card.id));const label=el.querySelector(".zone-card");if(label)label.textContent=card?(card.position==="set"?"Face-down card":card.name+(kind==="monster"?" · "+(card.currentAtk??card.atk)+"/"+(card.currentDef??card.def):"")):"Empty";el.onclick=card&&kind==="monster"&&ownerId==="cpu"&&turnOwner==="player"&&state.phase==="BATTLE"?()=>{selectedTargetId=card.id;say("Attack target selected: "+card.name+". Now choose your attacking monster and press Attack.");render();}:card&&ownerId==="player"?()=>{selected=card.id;selectedLocation="field";say(card.name+" selected on your field. Choose a field action.");render();}:null;};
  const drawZones=(player,prefix)=>{
   const monsters=player.field.filter(c=>c.card_type==="monster");
   const spells=player.field.filter(c=>(c.card_type==="spell"||c.card_type==="trap")&&c.zone!=="field_spell");
@@ -182,6 +190,7 @@ function render(){
  $("next").disabled=turnOwner!=="player"||phaseIndex>=phases.length-1;
  $("end").disabled=turnOwner!=="player";
  $("draw").disabled=turnOwner!=="player";
+ monsterRenderer?.sync();
 }
 $("summon").onclick=()=>{
  try{const ev=normalSummon(state,{playerId:"player",cardId:selected});selected=null;normalUsed=true;say(ev.summonType+": "+ev.cardId+" placed in "+ev.zone+".");render();}
@@ -305,4 +314,5 @@ $("allowCpuAttack").onclick=()=>{
 };
 $("reset").onclick=setup;
 setup();
+createMonsterPresenceRenderer(document.querySelector(".duel-field")).then(renderer=>{monsterRenderer=renderer;renderer.sync();}).catch(error=>{console.warn("3D monster renderer unavailable; retaining hologram fallback.",error);});
 </script></body></html>
