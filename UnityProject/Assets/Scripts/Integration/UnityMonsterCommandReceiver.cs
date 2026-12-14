@@ -54,7 +54,7 @@ namespace YugiohRealisticDuel
 
         private static readonly HashSet<string> AllowedActions = new HashSet<string>(
             new[] { "idle", "walk", "turn", "summon", "attack",
-                    "damage_reaction", "victory", "defeat", "destruction" },
+                    "damage_reaction", "victory", "defeat", "destruction", "despawn" },
             StringComparer.Ordinal);
 
         private void Awake()
