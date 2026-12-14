@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Monster Presentation Profile",
+  "description": "Per-monster 3D presentation metadata. Models, animations, effects, and audio must be original or properly licensed.",
+  "type": "object",
+  "required": [
+    "monster_id",
+    "profile_status",
+    "asset_rights"
+  ],
+  "properties": {
+    "monster_id": {
+      "type": "string"
+    },
+    "profile_status": {
+      "type": "string",
+      "enum": [
+        "placeholder",
+        "blocked_out",
+        "rigged",
+        "animated",
+        "integrated",
+        "tested"
+      ]
+    },
+    "asset_rights": {
+      "type": "string",
+      "enum": [
+        "original",
+        "licensed",
+        "not_cleared",
+        "unknown"
+      ]
+    },
+    "model_key": {
+      "type": "string"
+    },
+    "rig_key": {
+      "type": "string"
+    },
+    "animation_set": {
+      "type": "object",
+      "properties": {
+        "idle": {
+          "type": "string"
+        },
+        "walk": {
+          "type": "string"
+        },
+        "turn": {
+          "type": "string"
+        },
+        "summon": {
+          "type": "string"
+        },
+        "attack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "damage_reaction": {
+          "type": "string"
+        },
+        "victory": {
+          "type": "string"
+        },
+        "defeat": {
+          "type": "string"
+        },
+        "destruction": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vfx_profile": {
+      "type": "string"
+    },
+    "audio_profile": {
+      "type": "string"
+    },
+    "elemental_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scale_profile": {
+      "type": "string"
+    },
+    "mobile_lod_profile": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
