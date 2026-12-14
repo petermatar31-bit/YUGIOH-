@@ -75,6 +75,37 @@ $("summon").onclick=()=>{
  try{const ev=normalSummon(state,{playerId:"player",cardId:selected});selected=null;normalUsed=true;say(ev.summonType+": "+ev.cardId+" placed in "+ev.zone+".");render();}
  catch(e){say("Summon rejected: "+e.message);}
 };
+
+$("activateSpell").onclick=()=>{
+ const i=me().hand.findIndex(c=>c.id===selected);
+ if(i<0)return;
+ const card=me().hand[i];
+ if(card.card_type!=="spell"||!["MAIN1","MAIN2"].includes(state.phase))return;
+ let message="";
+ if(card.name==="Quick Study"){
+  const r=drawCards(me(),1);
+  message=r.drawn?"Quick Study: drew 1 card.":"Quick Study: deck is empty.";
+ }else if(card.name==="Power Surge"){
+  const target=me().field.find(c=>c.card_type==="monster");
+  if(!target){say("Power Surge needs one of your monsters on the field.");return;}
+  target.currentAtk=(target.currentAtk??target.atk)+500;
+  message=target.name+" gained 500 ATK.";
+ }else if(card.name==="Mystic Barrier"){
+  me().lifePoints+=1000;message="Mystic Barrier: gained 1000 LP.";
+ }else{
+  me().lifePoints+=500;message=card.name+": gained 500 LP.";
+ }
+ me().hand.splice(i,1);me().graveyard.push(card);selected=null;
+ say(message+" Spell sent to the Graveyard.");render();
+};
+$("setTrap").onclick=()=>{
+ const i=me().hand.findIndex(c=>c.id===selected);
+ if(i<0)return;
+ const card=me().hand[i];
+ if(card.card_type!=="trap"||!["MAIN1","MAIN2"].includes(state.phase))return;
+ me().hand.splice(i,1);card.position="set";me().field.push(card);selected=null;
+ say(card.name+" was Set face-down. Trap activation windows are not implemented yet.");render();
+};
 $("attack").onclick=()=>{
  try{const attacker=me().field.find(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);const target=cpu().field.find(c=>c.card_type==="monster");const a=declareAttack(state,{attackerControllerId:"player",attackerCardId:attacker.id,targetCardId:target.id});const r=resolveBattle(state,a);say("Battle: "+r.type.replaceAll("_"," ")+"." );render();}
  catch(e){say("Attack rejected: "+e.message);}
