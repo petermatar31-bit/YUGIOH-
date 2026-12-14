@@ -251,6 +251,7 @@ header h1{font-size:clamp(12px,3.5vw,15px);overflow-wrap:anywhere}
  #playerSide .zone-row:last-child .zone.utility{height:clamp(25px,4vh,32px)}
 }
 
+#chainPanel[hidden]{display:none}#chainPanel{border-color:#68eaff;box-shadow:0 0 18px #28dfff33}#chainLinks{display:flex;gap:6px;flex-wrap:wrap}#chainLinks .unit{min-width:120px;font-size:11px}#chainStatus{margin:8px 0;font-size:12px}
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
@@ -271,11 +272,13 @@ header h1{font-size:clamp(12px,3.5vw,15px);overflow-wrap:anywhere}
 </section></div></section>
 <section class="section"><b>YOUR HAND</b> <small id="handCount"></small><div id="hand" class="hand"></div></section>
 <section class="section"><div id="actions"><button id="summon" class="primary">Normal Summon Selected</button><button id="activateSpell">Activate Spell</button><button id="setTrap">Set Trap</button><button id="activateFieldSpell">Activate Field Spell</button><button id="extraSummon">Special Summon Extra Deck</button><button id="sendToGY">Send Selected to GY</button><button id="banishCard">Banish Selected</button><button id="recoverGY">Recover Top GY Card</button><button id="recoverBanished">Recover Banished Card</button><button id="attack">Attack Selected CPU Monster</button><button id="respondTrap" class="primary">Activate Trap vs CPU Attack</button><button id="allowCpuAttack">Allow CPU Attack</button><button id="next">Next Phase</button><button id="end">End Turn</button><button id="draw">Draw 1 (test)</button><button id="reset">Restart Duel</button></div></section>
+<section class="section" id="chainPanel" hidden><b>CHAIN RESPONSE</b><div id="chainStatus" class="muted">No chain is open.</div><div id="chainLinks" class="backrow"></div><div class="backrow"><button id="chainTrap">Chain a Set Trap (Speed 2)</button><button id="chainPass" class="primary">Pass / Resolve</button></div></section>
 <section class="section"><div id="log" aria-live="polite">Preparing two shuffled 40-card decks and dealing five cards each…</div></section>
 <p class="muted">Full-deck prototype. Generic test cards support Normal Summons, basic battles, Spell activation, Trap setting, Field Spell placement, Graveyard/Banished movement and recovery, plus a clearly labeled Extra Deck zone test. The CPU now declares a basic Battle Phase attack and pauses for your Set Trap response. Trap timing is still a prototype; official Extra Deck procedures, full TCG rulings and complete AI strategy remain under development.</p>
 </main>
 <script type="module">
-import { createDuelState } from "../Game/Core/duel-core.js";
+import { createDuelState, createDefaultEffectRegistry } from "../Game/Core/duel-core.js";
+import { createChainWindow, canRespondToChain, addChainResponse, passChainPriority, resolveChainWindow } from "../Game/Core/chain-window-core.js";
 import { prepareDuelDecks, drawCards } from "../Game/Core/deck-core.js";
 import { normalSummon } from "../Game/Core/summon-core.js";
 import { activateFieldSpell, moveFieldCard, recoverTopCard, setSpellTrap, specialSummonExtraDeckPrototype } from "../Game/Core/zone-core.js";
@@ -301,6 +304,7 @@ function makeDeck(prefix){
  return {main:cards,extra,side:[]};
 }
 let state,selected=null,selectedLocation="hand",selectedTargetId=null,phaseIndex=0,normalUsed=false,turnOwner="player",turnNumber=1,pendingCpuAttack=null,phaseSequenceToken=0,firstPlayerTurn=true;
+const effectRegistry=createDefaultEffectRegistry();
 const phases=["DRAW","STANDBY","MAIN1","BATTLE","MAIN2","END"];
 const me=()=>state.players.find(p=>p.id==="player"),cpu=()=>state.players.find(p=>p.id==="cpu");
 function say(s){$("log").textContent=s;}
@@ -371,34 +375,75 @@ function render(){
  $("next").disabled=turnOwner!=="player"||phaseIndex>=phases.length-1;
  $("end").disabled=turnOwner!=="player";
  $("draw").disabled=turnOwner!=="player";
+ if(state.chainWindow?.status==="open"){
+  ["summon","activateSpell","activateFieldSpell","setTrap","extraSummon","sendToGY","banishCard","recoverGY","recoverBanished","attack","next","end","draw"].forEach(id=>$(id).disabled=true);
+ }
  monsterRenderer?.sync();
+ renderChainPanel();
 }
 $("summon").onclick=()=>{
  try{const ev=normalSummon(state,{playerId:"player",cardId:selected});selected=null;normalUsed=true;say(ev.summonType+": "+ev.cardId+" placed in "+ev.zone+".");render();}
  catch(e){say("Summon rejected: "+e.message);}
 };
 
+function renderChainPanel(){
+ const panel=$("chainPanel"),window=state?.chainWindow;
+ const open=window?.status==="open";
+ panel.hidden=!open;
+ if(!open){$("chainStatus").textContent="No chain is open."; $("chainLinks").innerHTML=""; $("chainTrap").disabled=true; $("chainPass").disabled=true; return;}
+ $("chainStatus").textContent=window.priorityPlayerId==="player"?"Your response window: chain a Set Trap or pass.":"Waiting for opponent response.";
+ $("chainLinks").innerHTML=state.chain.map((link,index)=>"<div class='unit'><b>Chain Link "+(index+1)+"</b>"+link.effectId+" · Speed "+link.spellSpeed+"</div>").join("");
+ const trap=me().field.find(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
+ const candidate=trap?{effectId:"trap-"+trap.id,controllerId:"player",spellSpeed:2,handlerId:"gain_life_points",parameters:{amount:500}}:null;
+ $("chainTrap").disabled=window.priorityPlayerId!=="player"||!candidate||!canRespondToChain(state,candidate);
+ $("chainPass").disabled=window.priorityPlayerId!=="player";
+}
+function resolveOpenChain(){
+ const results=resolveChainWindow(state,effectRegistry);
+ say("Chain resolved in reverse order: "+results.map(x=>x.effectId).join(" → ")+".");
+ render();
+}
 $("activateSpell").onclick=()=>{
  const i=me().hand.findIndex(c=>c.id===selected);
  if(i<0)return;
  const card=me().hand[i];
  if(card.card_type!=="spell"||!["MAIN1","MAIN2"].includes(state.phase))return;
- let message="";
- if(card.name==="Quick Study"){
-  const r=drawCards(me(),1);
-  message=r.drawn?"Quick Study: drew 1 card.":"Quick Study: deck is empty.";
- }else if(card.name==="Power Surge"){
+ let handlerId="gain_life_points",parameters={amount:500},effectId="spell-"+card.id;
+ if(card.name==="Quick Study"){handlerId="draw";parameters={amount:1};}
+ else if(card.name==="Mystic Barrier"){parameters={amount:1000};}
+ else if(card.name==="Power Surge"){
   const target=me().field.find(c=>c.card_type==="monster");
   if(!target){say("Power Surge needs one of your monsters on the field.");return;}
-  target.currentAtk=(target.currentAtk??target.atk)+500;
-  message=target.name+" gained 500 ATK.";
- }else if(card.name==="Mystic Barrier"){
-  me().lifePoints+=1000;message="Mystic Barrier: gained 1000 LP.";
- }else{
-  me().lifePoints+=500;message=card.name+": gained 500 LP.";
+  handlerId="modify_monster_stats";parameters={cardId:target.id,atk:500,def:0};
  }
- me().hand.splice(i,1);me().graveyard.push(card);selected=null;
- say(message+" Spell sent to the Graveyard.");render();
+ me().hand.splice(i,1);me().graveyard.push(card);selected=null;selectedLocation="hand";
+ try{
+  createChainWindow(state,{effectId,controllerId:"player",spellSpeed:1,handlerId,parameters});
+  passChainPriority(state,"cpu");
+  say(card.name+" activated as Chain Link 1. CPU passed. You may chain a Set Trap or pass.");
+  render();
+ }catch(e){say("Spell activation rejected: "+e.message);render();}
+};
+$("chainTrap").onclick=()=>{
+ const trap=me().field.find(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
+ if(!trap)return;
+ const link={effectId:"trap-"+trap.id,controllerId:"player",spellSpeed:2,handlerId:"gain_life_points",parameters:{amount:500}};
+ try{
+  addChainResponse(state,link);
+  me().field=me().field.filter(c=>c.id!==trap.id);
+  me().graveyard.push({...trap,position:"face_up",face_up:true});
+  passChainPriority(state,"cpu");
+  say(trap.name+" activated as a response (Chain Link "+state.chain.length+"). CPU passed. Pass to resolve or chain another eligible card.");
+  render();
+ }catch(e){say("Trap chain rejected: "+e.message);render();}
+};
+$("chainPass").onclick=()=>{
+ try{
+  passChainPriority(state,"player");
+  if(state.chainWindow.status==="open")passChainPriority(state,"cpu");
+  if(state.chainWindow.status==="ready_to_resolve")resolveOpenChain();
+  else {say("CPU passed. You have the next response window.");render();}
+ }catch(e){say("Chain response error: "+e.message);render();}
 };
 $("activateFieldSpell").onclick=()=>{try{const card=me().hand.find(c=>c.id===selected);if(!card)return;const r=activateFieldSpell(state,{playerId:"player",cardId:card.id});selected=null;selectedLocation="hand";say(card.name+" activated in the Field Spell Zone."+ (r.replacedCardId?" Previous Field Spell sent to the Graveyard.":""));render();}catch(e){say("Field Spell rejected: "+e.message);}};
 $("extraSummon").onclick=()=>{try{const card=me().extraDeck[0];if(!card)throw new Error("Your Extra Deck is empty.");const r=specialSummonExtraDeckPrototype(state,{playerId:"player",cardId:card.id,canSpecialSummon:({card:c})=>c.prototypeExtraSummon===true});say(card.name+" prototype-summoned to "+r.zone+". This is a zone test, not its official summon procedure.");render();}catch(e){say("Extra Deck summon rejected: "+e.message);}};
@@ -412,7 +457,7 @@ $("setTrap").onclick=()=>{
  const card=me().hand[i];
  if(card.card_type!=="trap"||!["MAIN1","MAIN2"].includes(state.phase))return;
  setSpellTrap(state,{playerId:"player",cardId:card.id});selected=null;selectedLocation="hand";
- say(card.name+" was Set face-down in your Spell & Trap Zone. It can respond to a CPU attack on its turn.");render();
+ say(card.name+" was Set face-down in your Spell & Trap Zone. It can respond to an attack or an eligible Spell chain in this prototype.");render();
 };
 $("attack").onclick=()=>{
  try{
