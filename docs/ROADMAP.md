@@ -101,3 +101,14 @@ A task is complete only when the relevant files exist and the feature has been t
 - [ ] Implement Link arrows, Extra Monster Zones, and linked Main Monster Zone legality.
 - [ ] Implement Pendulum scales and simultaneous Pendulum Summon selection limits.
 - [ ] Connect each advanced summon event to dedicated 3D summon sequences and VFX.
+
+
+## Arena and rendering architecture
+- [x] Specify symmetrical arena composition, duelists, field anchors, and monster actor presentation.
+- [x] Specify camera modes and touch-first cinematic controls.
+- [x] Define Android graphics tiers and on-device profiling requirements.
+- [x] Define engine-neutral renderer responsibilities and rules/presentation boundary.
+- [ ] Build the same minimal arena scene in candidate engines.
+- [ ] Select the engine based on measured Android performance and practical development workflow.
+- [ ] Implement the first real renderer adapter and connect it to validated presentation events.
+- [ ] Verify that animation skip/failure cannot change duel state.
