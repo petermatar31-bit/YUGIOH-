@@ -1,0 +1,65 @@
+import { createMonsterActor } from "./monster-presentation.js";
+
+/**
+ * Converts rules-engine events into renderer-ready monster presentation
+ * commands. The bridge never changes duel state or decides rules legality.
+ *
+ * cardCatalog maps duel card IDs to monster presentation profile IDs.
+ */
+export function createDuelPresentationBridge({ registry, cardCatalog }) {
+  const actors = new Map();
+
+  function actorForCard(cardId) {
+    const monsterId = cardCatalog[cardId];
+    if (!monsterId) return null;
+    if (!actors.has(cardId)) {
+      actors.set(cardId, createMonsterActor(monsterId, registry));
+    }
+    return actors.get(cardId);
+  }
+
+  function emit(cardId, action, payload = {}) {
+    const actor = actorForCard(cardId);
+    return actor ? actor.command(action, payload) : null;
+  }
+
+  return {
+    handleEvent(event) {
+      if (!event || typeof event.type !== "string") return [];
+      const commands = [];
+
+      if (event.type === "MONSTER_SUMMONED") {
+        const command = emit(event.cardId, "summon", {
+          summonType: event.summonType,
+          zone: event.zone,
+          playerId: event.playerId
+        });
+        if (command) commands.push(command);
+      }
+
+      if (event.type === "ATTACK_DECLARED") {
+        const command = emit(event.attackerCardId, "attack", {
+          targetCardId: event.targetCardId,
+          attackerControllerId: event.attackerControllerId
+        });
+        if (command) commands.push(command);
+      }
+
+      if (event.type === "BATTLE_RESOLVED") {
+        const destroyedIds = [
+          ...(event.destroyedCardId ? [event.destroyedCardId] : []),
+          ...(event.destroyedCardIds ?? [])
+        ];
+        for (const cardId of destroyedIds) {
+          const command = emit(cardId, "destruction", {
+            battleResult: event.type,
+            result: event
+          });
+          if (command) commands.push(command);
+        }
+      }
+
+      return commands;
+    }
+  };
+}
