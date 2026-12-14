@@ -21,6 +21,56 @@ body{background:radial-gradient(ellipse at 50% 48%,#3b2717 0,#17131a 58%,#080b13
 @media(max-width:520px){.duel-field{padding:7px}.field-side{padding:5px;margin:4px 0}.zone-row{min-width:0;gap:3px}.zone{min-height:64px;padding:3px}.zone-row.utility-row{min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}.zone-row.emz{min-width:0}}
 
 #hand{padding:12px 3px 16px;gap:10px}.card{position:relative;flex:0 0 148px;min-width:148px;max-width:148px;min-height:232px;padding:7px;text-align:left;color:#21170f;border:3px solid #d6b16e;border-radius:9px;background:linear-gradient(145deg,#e5c58d,#a77a42 45%,#4a2c1a);box-shadow:0 5px 12px #0009,inset 0 0 0 2px #49301d;display:flex;flex-direction:column;gap:5px;overflow:hidden;font-family:Georgia,serif}.card:before{content:'';position:absolute;inset:5px;border:1px solid #5b3c20;pointer-events:none}.card b{position:relative;color:#25170d;font:bold 13px Georgia;line-height:1.15;min-height:29px;margin:0;padding:2px 3px}.card .card-stars{height:13px;color:#a83b20;letter-spacing:2px;font:12px system-ui;text-align:right}.card .card-art{height:92px;flex:0 0 92px;border:3px ridge #d8bb81;background:radial-gradient(ellipse at 50% 48%,#f5d58a55,transparent 48%),linear-gradient(135deg,#4a2b50,#172e47 50%,#9a552a);box-shadow:inset 0 0 18px #000b;position:relative;overflow:hidden}.card .card-art:before{content:'';position:absolute;width:48%;height:75%;left:26%;bottom:-10%;background:linear-gradient(90deg,#171b2c,#9a795b 48%,#25203a);filter:drop-shadow(0 0 8px #f3d18a88);clip-path:polygon(35% 0,65% 0,85% 22%,100% 55%,76% 63%,70% 100%,30% 100%,24% 63%,0 55%,15% 22%)}.card .card-type{font:bold 9px system-ui;color:#372519;text-transform:uppercase;border-bottom:1px solid #654421;padding:2px}.card .card-desc{font:9px/1.25 system-ui;color:#2a2119;min-height:31px;max-height:38px;overflow:hidden}.card .card-stats{font:bold 9px system-ui;color:#20170f;text-align:right;margin-top:auto}.card.spell{background:linear-gradient(145deg,#70c7c4,#237d83 55%,#153c4d);border-color:#8ce9e1}.card.spell .card-art{background:linear-gradient(135deg,#0c6971,#132d4a,#42a6a0)}.card.trap{background:linear-gradient(145deg,#c58c9e,#75445e 55%,#3c253e);border-color:#e8b0c4}.card.trap .card-art{background:linear-gradient(135deg,#602d50,#251d3d,#a44f76)}.card.selected{outline:3px solid #5cecff;transform:translateY(-7px);box-shadow:0 8px 22px #40d8ff55}@media(max-width:520px){.card{flex-basis:142px;min-width:142px;max-width:142px;min-height:224px}}
+
+/* VIDEO-INSPIRED HOLOGRAPHIC ARENA PASS */
+:root{--gold:#a9f8ff;--cyan:#45dfff;--panel:#0b2035}
+body{background:radial-gradient(ellipse at 50% 45%,#174b49 0,#071d2d 42%,#030812 78%);font-family:system-ui,sans-serif}
+header{background:linear-gradient(180deg,#06111fee,#030914f7);border-bottom:1px solid #49dfff66}
+h1{color:#8deeff;text-shadow:0 0 12px #22cfff88;letter-spacing:.04em}
+.stats .stat{background:linear-gradient(145deg,#102d43,#071321);border:1px solid #55dfff77;box-shadow:inset 0 0 14px #24cfff18,0 0 10px #16a8d522}
+.stats .stat b{color:#a5f5ff}
+.section{background:linear-gradient(145deg,#081827,#040b16);border:1px solid #4adfff55;box-shadow:0 12px 30px #0009}
+.section>b{color:#9defff;font-family:system-ui,sans-serif;letter-spacing:.08em}
+.duel-field{display:flex;flex-direction:column;gap:7px;position:relative;isolation:isolate;padding:clamp(7px,2vw,16px);border:2px solid #71f3ff;border-radius:48% 48% 18px 18px / 13% 13% 18px 18px;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#1b8a7955 0 12%,transparent 55%),repeating-radial-gradient(ellipse at 50% 50%,transparent 0 28px,#74e9ff22 29px 31px,#061b2b44 32px 34px),linear-gradient(135deg,#0a5d55,#123c56 45%,#062439 75%,#0b6b58);box-shadow:inset 0 0 0 5px #06111c,inset 0 0 48px #2eeaff55,0 0 28px #22dfff44}
+.duel-field:before{content:'';position:absolute;z-index:-1;inset:4%;border:2px solid #9ff8ff66;border-radius:50%;box-shadow:0 0 0 12px #4adfff12,0 0 0 25px #4adfff0c, inset 0 0 50px #50eaff1b;pointer-events:none}
+.field-side{position:relative;background:linear-gradient(135deg,#071a2a99,#04101eaa);border:1px solid #6deeff77;border-radius:13px;padding:8px;box-shadow:inset 0 0 22px #18cfff18,0 0 12px #0bdcff22}
+.field-side h2{color:#a5f6ff;font:700 11px system-ui;letter-spacing:.14em;text-shadow:0 0 8px #20cfff88}
+.zone-row-label{color:#8befff;font:700 9px system-ui;letter-spacing:.12em;text-shadow:0 0 8px #21cfff88}
+.zone-row{grid-template-columns:repeat(5,minmax(0,1fr));min-width:0;gap:clamp(3px,1vw,8px)}
+.zone{position:relative;min-width:0;min-height:clamp(54px,11vw,100px);aspect-ratio:1.05;border:2px solid #6cecff;border-radius:15px;background:linear-gradient(145deg,#1c5d7b,#0a2946 60%,#061a30);box-shadow:inset 0 0 0 3px #4bdcff22,inset 0 0 18px #2bcfff44,0 0 10px #31dfff55;overflow:hidden}
+.zone:before{content:'';position:absolute;inset:5px;border:1px solid #b4faff77;border-radius:10px;box-shadow:inset 0 0 12px #47dfff55;pointer-events:none}
+.zone:after{content:'';position:absolute;inset:10px;border:1px solid #50dfff44;border-radius:8px;pointer-events:none}
+.zone .zone-name{font:700 clamp(6px,1.3vw,9px) system-ui;color:#b8f8ff;text-shadow:0 0 6px #22dfff;z-index:1}
+.zone .zone-card{font:700 clamp(7px,1.5vw,10px) system-ui;color:#fff;text-shadow:0 1px 4px #001;z-index:1;overflow-wrap:anywhere}
+.zone.monster-zone{background:linear-gradient(145deg,#287b91,#0a3856 65%,#061d35);border-color:#7ff7ff;box-shadow:inset 0 0 18px #43eaff66,0 0 13px #30dfff77}
+.zone.spell-zone{background:linear-gradient(145deg,#1b766d,#073b4a 65%,#061b2a);border-color:#71eecf;box-shadow:inset 0 0 18px #3bffc866,0 0 10px #39e9c855}
+.zone.utility{aspect-ratio:.8;background:linear-gradient(145deg,#172d45,#071526);border-color:#6cecff}
+.zone.utility:before{inset:7px;border-radius:50%;background:repeating-radial-gradient(ellipse at 50% 50%,#1a9cba 0 2px,#061629 3px 6px,#39dfff 7px 8px);opacity:.32}
+.zone.utility .zone-name,.zone.utility .zone-card{position:relative}
+.zone.empty .zone-card{color:#79aebc}
+.zone.selected-zone{outline:3px solid #f9fdff;box-shadow:0 0 20px #4deaff, inset 0 0 20px #4deaff}
+.emz-wrap{position:relative;border:1px solid #74edff88;border-radius:14px;background:linear-gradient(90deg,#061727dd,#0c3547dd,#061727dd);padding:8px;box-shadow:inset 0 0 22px #23dfff22}
+.emz-title{text-align:center;color:#a5f8ff;font:bold 9px system-ui;letter-spacing:.18em;text-shadow:0 0 8px #2bdfff}
+.zone-row.emz{max-width:210px;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.zone-row.utility-row{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0}
+#phases{justify-content:center} .phase{background:#071a2b;border-color:#35cce766;color:#8cbacb;font-family:system-ui}.phase.active{background:linear-gradient(145deg,#087b98,#073a5b);border-color:#9df7ff;color:#fff;box-shadow:0 0 12px #28dfff88}
+#hand{background:linear-gradient(180deg,#071a2a,#030b15);border:1px solid #3fdfff55;border-radius:12px}
+.card{background:linear-gradient(145deg,#e4d8a8,#9c8b62 50%,#302b25);border:2px solid #a8f7ff;box-shadow:0 0 12px #25cfff33,0 5px 12px #000b}
+.card.spell{background:linear-gradient(145deg,#80d8c5,#176e77 60%,#102d3d);border-color:#63f5d6}.card.trap{background:linear-gradient(145deg,#d6a1b8,#73415f 60%,#281b37);border-color:#eaa5d2}
+#actions button{background:linear-gradient(145deg,#123a56,#071a2b);border:1px solid #55dfff88;box-shadow:inset 0 0 12px #21cfff18;color:#e9fcff}#actions button.primary{background:linear-gradient(145deg,#087d9b,#06435e);border-color:#9bf6ff}
+@media(max-width:520px){.duel-field{padding:5px;border-radius:24% 24% 12px 12px / 5% 5% 12px 12px;gap:5px}.field-side{padding:5px;margin:2px 0}.zone-row{min-width:0;gap:3px}.zone{min-height:48px;aspect-ratio:1;padding:2px;border-radius:9px}.zone:before{inset:3px;border-radius:6px}.zone:after{inset:6px;border-radius:5px}.zone .zone-name{font-size:6px}.zone .zone-card{font-size:7px}.zone-row.utility-row{min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}.zone-row.emz{min-width:0}.emz-wrap{padding:5px}.card{flex-basis:125px;min-width:125px;max-width:125px;min-height:205px}}
+
+/* CARD FRONT LAYOUT AND DUELIST HUD */
+.card{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:5px;padding:9px 8px 7px;min-height:218px;border-radius:8px;text-align:left;overflow:hidden;color:#1b1a18;background:linear-gradient(145deg,#e8d6a4,#a88a58 48%,#443b2d)}
+.card:after{content:'';position:absolute;z-index:0;top:53px;left:9px;right:9px;height:91px;border:3px ridge #c8d8d5;background:radial-gradient(circle at 50% 35%,#fff7b955,transparent 28%),linear-gradient(145deg,#193e57,#286b79 48%,#7c563b);box-shadow:inset 0 0 16px #000b}
+.card b{position:relative;z-index:1;font:bold 12px system-ui;color:#18202a;min-height:30px;line-height:1.15;text-shadow:0 1px #fff8}
+.card .tag{display:block;position:relative;z-index:1;margin-top:94px;color:#16465a;font:700 9px system-ui;text-transform:uppercase}
+.card small{display:block;position:relative;z-index:1;color:#24242a;font:9px/1.25 system-ui;max-height:40px;overflow:hidden}
+.card.monster:after{background:radial-gradient(ellipse at 50% 70%,#e7c85a55,transparent 45%),linear-gradient(145deg,#452c54,#1b4b68 50%,#946038)}
+.card.spell:after{background:radial-gradient(circle,#b7ffe755,transparent 45%),linear-gradient(145deg,#0a6971,#132d4a,#42a6a0)}
+.card.trap:after{background:radial-gradient(circle,#f1c2d155,transparent 45%),linear-gradient(145deg,#602d50,#251d3d,#a44f76)}
+#cpuSide h2:before,#playerSide h2:before{display:inline-grid;place-items:center;width:25px;height:25px;margin-right:7px;border-radius:50%;border:2px solid #a5f8ff;background:radial-gradient(circle at 35% 30%,#d8ffff,#1495bb 45%,#06192c 75%);color:#041827;font:900 8px system-ui;box-shadow:0 0 12px #25dfff88;vertical-align:middle}
+#cpuSide h2:before{content:'CPU'}#playerSide h2:before{content:'YOU'}
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
