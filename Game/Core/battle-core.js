@@ -86,7 +86,7 @@ export function resolveBattle(state, attack) {
     const damage = attackOf(attacker);
     opponent.lifePoints = Math.max(0, opponent.lifePoints - damage);
     const result = { type: "DIRECT_ATTACK", damage, damagedPlayerId: opponent.id };
-    state.eventLog.push({ type: "BATTLE_RESOLVED", ...result });
+    state.eventLog.push({ eventType: "BATTLE_RESOLVED", ...result });
     return result;
   }
 
