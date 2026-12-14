@@ -54,7 +54,7 @@ namespace YugiohRealisticDuel
 
         private static readonly HashSet<string> AllowedActions = new HashSet<string>(
             new[] { "idle", "walk", "turn", "summon", "attack",
-                    "damage_reaction", "victory", "defeat", "destruction" },
+                    "damage_reaction", "victory", "defeat", "destruction", "despawn" },
             StringComparer.Ordinal);
 
         private void Awake()
@@ -135,12 +135,23 @@ namespace YugiohRealisticDuel
             ActorBinding binding;
             string actorKey = string.IsNullOrWhiteSpace(command.actorId)
                 ? command.monsterId : command.actorId;
+            bool hasInstanceId = !string.IsNullOrWhiteSpace(command.actorId);
             if (!actorMap.TryGetValue(actorKey, out binding) &&
-                !actorMap.TryGetValue(command.monsterId, out binding))
+                (hasInstanceId || !actorMap.TryGetValue(command.monsterId, out binding)))
                 return Reject("No registered actor for actorId/monsterId: " + actorKey);
 
             // Commit sequence only after envelope and actor validation succeed.
             lastSequence = command.sequence;
+
+            if (command.action == "despawn")
+            {
+                UnityMonsterActorSpawner spawner = GetComponent<UnityMonsterActorSpawner>();
+                if (spawner != null && !string.IsNullOrWhiteSpace(command.actorId))
+                    spawner.Despawn(command.actorId);
+                actorMap.Remove(actorKey);
+                return true;
+            }
+
             Animator targetAnimator = binding.animator;
             if (targetAnimator == null && binding.actorRoot != null)
             {

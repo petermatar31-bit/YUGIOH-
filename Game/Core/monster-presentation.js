@@ -7,7 +7,7 @@
  */
 
 const ALLOWED_ACTIONS = new Set([
-  "idle", "walk", "turn", "summon", "attack", "damage_reaction", "victory", "defeat", "destruction"
+  "idle", "walk", "turn", "summon", "attack", "damage_reaction", "victory", "defeat", "destruction", "despawn"
 ]);
 
 export function createMonsterPresentationRegistry() {
