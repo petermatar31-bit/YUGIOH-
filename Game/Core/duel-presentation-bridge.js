@@ -38,6 +38,14 @@ export function createDuelPresentationBridge({ registry, cardCatalog }) {
         if (command) commands.push(command);
       }
 
+      if (event.type === "MONSTER_REMOVED" && event.cardId) {
+        const command = emit(event.cardId, "despawn", {
+          reason: event.reason ?? "authoritative_removal"
+        });
+        if (command) commands.push(command);
+        actors.delete(event.cardId);
+      }
+
       if (event.type === "ATTACK_DECLARED") {
         const command = emit(event.attackerCardId, "attack", {
           targetCardId: event.targetCardId,
