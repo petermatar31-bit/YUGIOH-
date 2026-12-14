@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080d1b">
+<title>Yu-Gi-Oh Realistic Duel — Phone Playtest</title>
+<style>
+:root{color-scheme:dark;--gold:#d7b56d;--cyan:#62d9ee;--red:#ef7180;--panel:#111a2b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#263654 0,#0b1222 52%,#050811 100%);color:#eef4ff;font:14px system-ui,Arial;min-height:100vh}
+header{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ffffff20;background:#050a14cc;position:sticky;top:0;z-index:5}
+h1{font-size:15px;letter-spacing:.12em;margin:0;color:var(--gold)}small{color:#9eacc4}
+#hud{display:flex;gap:8px;align-items:center}.lp{padding:7px 10px;border:1px solid #ffffff26;border-radius:10px;background:#101a2c;font-weight:800}.lp b{color:var(--gold)}
+main{max-width:900px;margin:auto;padding:12px}
+#scene{height:min(64vh,540px);min-height:390px;position:relative;perspective:900px;overflow:hidden;border:1px solid #ffffff25;border-radius:18px;background:linear-gradient(#101d33,#182943 45%,#111c2b);box-shadow:0 18px 60px #0009}
+#scene:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#6ca3c51c,transparent 60%),linear-gradient(90deg,transparent 49.8%,#ffffff12 50%,transparent 50.2%)}
+#arena{position:absolute;left:7%;right:7%;top:13%;bottom:10%;transform:rotateX(56deg) scale(1.08);transform-style:preserve-3d;background:repeating-linear-gradient(90deg,#173b42 0 19.8%,#315d60 20% 20.3%),repeating-linear-gradient(0deg,transparent 0 19.7%,#c5d9b622 20% 20.4%);border:3px solid #9cb7a8;border-radius:8px;box-shadow:0 25px 45px #000b}
+.zone{position:absolute;width:18%;height:28%;border:2px solid #d6c28c88;background:#ffffff0b;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#ffffff80;font-size:10px}
+.enemy{top:8%}.friendly{bottom:8%}.z1{left:2%}.z2{left:21%}.z3{left:40%}.z4{left:59%}.z5{left:78%}
+#monsters{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.monster{position:absolute;width:100px;height:170px;left:50%;top:43%;transform:translate(-50%,-50%);transform-style:preserve-3d;transition:left .7s,top .7s,transform .7s;filter:drop-shadow(0 14px 9px #000b)}
+.body{position:absolute;left:27px;top:42px;width:48px;height:90px;background:linear-gradient(100deg,#241d49,#7264a7 45%,#1a173b);clip-path:polygon(50% 0,85% 12%,100% 78%,72% 100%,28% 100%,0 78%,15% 12%);border:1px solid #d7caff}
+.head{position:absolute;left:39px;top:12px;width:25px;height:35px;background:linear-gradient(90deg,#bca5ef,#5c4d91);clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%)}
+.staff{position:absolute;left:76px;top:30px;width:5px;height:130px;background:linear-gradient(#e9d18b,#785a2d);transform:rotate(10deg);border-radius:4px}.orb{position:absolute;left:72px;top:21px;width:15px;height:15px;border-radius:50%;background:#9defff;box-shadow:0 0 18px #62d9ee}
+.wing{position:absolute;left:7px;top:64px;width:25px;height:70px;background:#51417e;clip-path:polygon(100% 0,20% 35%,0 100%,100% 70%)}.wing.right{left:68px;transform:scaleX(-1)}
+.label{position:absolute;top:100%;width:150px;left:50%;transform:translateX(-50%);text-align:center;font-size:11px;color:#f8e6b8;text-shadow:0 2px 5px #000}
+#enemyActor{top:29%;left:50%;transform:translate(-50%,-50%) scale(.55) rotateY(180deg);opacity:.82}
+#playerActor{top:60%;left:50%;transform:translate(-50%,-50%) scale(.82)}
+#scene.cinematic #playerActor{transform:translate(-50%,-50%) scale(1.12)}
+#scene.firstperson #playerActor{left:50%;top:50%;transform:translate(-50%,-50%) scale(1.7)}
+#scene.firstperson #arena{opacity:.25}
+#flash{position:absolute;inset:0;pointer-events:none;background:#9befff;opacity:0}
+#log{height:82px;overflow:auto;margin:10px 0;padding:10px 12px;background:#080e1b;border:1px solid #ffffff1e;border-radius:12px;color:#cbd8ee;font-size:12px}
+#controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button{border:1px solid #ffffff30;border-radius:12px;padding:12px 10px;color:#fff;background:linear-gradient(145deg,#263b58,#142238);font-weight:700;font-size:13px;min-height:46px}
+button.primary{background:linear-gradient(145deg,#8c6a2e,#59411d);border-color:#e8c77b;color:#fff6df}
+button:disabled{opacity:.35}
+#hand{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+.card{min-width:116px;border:1px solid var(--gold);border-radius:10px;padding:9px;background:linear-gradient(150deg,#5b472c,#1b1b25);font-size:12px}
+.card b{display:block;margin-bottom:5px;color:#ffe2a0}.card span{color:#d8dbea}
+footer{padding:14px;color:#93a1b9;font-size:11px;text-align:center}
+@media(min-width:650px){#controls{grid-template-columns:repeat(4,1fr)}#scene{height:520px}}
+</style></head>
+<body>
+<header><div><h1>REALISTIC DUEL</h1><small>PHONE PLAYTEST · VISUAL + GAMEPLAY</small></div><div id="hud"><div class="lp">YOU <b id="lp1">8000</b></div><div class="lp">CPU <b id="lp2">8000</b></div></div></header>
+<main>
+<div id="scene"><div id="arena">
+<div class="zone enemy z1">CPU 1</div><div class="zone enemy z2">CPU 2</div><div class="zone enemy z3">CPU 3</div><div class="zone enemy z4">CPU 4</div><div class="zone enemy z5">CPU 5</div>
+<div class="zone friendly z1">YOUR 1</div><div class="zone friendly z2">YOUR 2</div><div class="zone friendly z3">YOUR 3</div><div class="zone friendly z4">YOUR 4</div><div class="zone friendly z5">YOUR 5</div></div>
+<div id="monsters">
+<div id="enemyActor" class="monster"><div class="head"></div><div class="body"></div><div class="wing"></div><div class="wing right"></div><div class="label">CPU TRAINING MONSTER</div></div>
+<div id="playerActor" class="monster"><div class="head"></div><div class="body"></div><div class="wing"></div><div class="wing right"></div><div class="staff"></div><div class="orb"></div><div class="label" id="actorLabel">DARK MAGICIAN · PLACEHOLDER</div></div></div><div id="flash"></div></div>
+<div id="log" aria-live="polite">Playtest ready. This build combines a 3D-style arena preview with the repository's JavaScript summon and battle prototype.</div>
+<h3 style="font-size:13px;color:#d7b56d;margin:12px 2px 4px">YOUR HAND</h3><div id="hand"></div>
+<div id="controls">
+<button class="primary" id="summon">Tribute Summon Dark Magician</button>
+<button id="battle">Enter Battle Phase</button>
+<button id="attack">Attack CPU Monster</button>
+<button id="direct">Direct Attack (when clear)</button>
+<button id="camera">Camera: Tactical</button>
+<button id="reset">Reset Duel</button>
+</div>
+<footer>Prototype rules only — not complete official TCG rules. Monster artwork is an original CSS placeholder, not the finished 3D character. Best-effort mobile preview; full Unity 3D build is separate.</footer>
+</main>
+<script type="module">
+import { createDuelState } from "../Game/Core/duel-core.js";
+import { normalSummon } from "../Game/Core/summon-core.js";
+import { declareAttack, resolveBattle } from "../Game/Core/battle-core.js";
+const $=id=>document.getElementById(id);
+let state, camera=0, attack;
+function card(id,name,level,atk,def){return {id,name,type:"monster",card_type:"monster",level,atk,def,currentAtk:atk,currentDef:def,position:"attack",face_up:true};}
+function reset(){
+ const p1={id:"player",lifePoints:8000,hand:[card("dark-magician","Dark Magician",7,2500,2100)],field:[{...card("tribute-a","Training Adept A",4,1000,1000),zone:"monster_1"},{...card("tribute-b","Training Adept B",4,1200,900),zone:"monster_2"}],deck:[],graveyard:[],banished:[],extraDeck:[]};
+ const p2={id:"cpu",lifePoints:8000,hand:[],field:[{...card("cpu-guard","CPU Training Monster",4,1800,1500),zone:"monster_3"}],deck:[],graveyard:[],banished:[],extraDeck:[]};
+ state=createDuelState({players:[p1,p2],turnPlayerId:"player",phase:"MAIN1"});
+ state.normalSummonUsedByPlayer.player=false;attack=null;
+ $("playerActor").style.left="50%";$("playerActor").style.top="60%";$("playerActor").style.transform="translate(-50%,-50%) scale(.82)";
+ $("enemyActor").style.display="block";$("actorLabel").textContent="DARK MAGICIAN · PLACEHOLDER";
+ log("Duel reset. Two training monsters are on your field so you can test a Level 7 Tribute Summon.");
+ render();
+}
+function log(s){$("log").textContent=s;}
+function me(){return state.players[0]}function cpu(){return state.players[1]}
+function render(){
+ $("lp1").textContent=me().lifePoints;$("lp2").textContent=cpu().lifePoints;
+ $("hand").innerHTML=me().hand.map(c=>'<div class="card"><b>'+c.name+'</b><span>LV '+c.level+' · ATK '+c.atk+' / DEF '+c.def+'</span></div>').join("")||'<small>Hand empty</small>';
+ $("summon").disabled=!me().hand.some(c=>c.id==="dark-magician")||state.phase!=="MAIN1"||state.normalSummonUsedByPlayer.player;
+ $("battle").disabled=state.phase!=="MAIN1";
+ $("attack").disabled=state.phase!=="BATTLE"||!me().field.some(c=>c.type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn)||!cpu().field.some(c=>c.type==="monster");
+ $("direct").disabled=state.phase!=="BATTLE"||cpu().field.some(c=>c.type==="monster")||!me().field.some(c=>c.type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);
+}
+$("summon").onclick=()=>{
+ try{const ev=normalSummon(state,{playerId:"player",cardId:"dark-magician",tributeIds:["tribute-a","tribute-b"]});$("actorLabel").textContent="DARK MAGICIAN · 2500 ATK";$("playerActor").style.left="50%";$("playerActor").style.top="54%";log("TRIBUTE SUMMON successful: Dark Magician enters "+ev.zone+". Two training monsters were tributed.");render();}
+ catch(e){log("Summon rejected: "+e.message);}
+};
+$("battle").onclick=()=>{state.phase="BATTLE";log("Battle Phase started. Select the CPU monster as your attack target.");render();};
+function doAttack(targetId){
+ try{attack=declareAttack(state,{attackerControllerId:"player",attackerCardId:"dark-magician",targetCardId:targetId});$("playerActor").style.left="50%";$("playerActor").style.transform="translate(-50%,-50%) scale(.9) rotateY(180deg)";$("flash").animate([{opacity:0},{opacity:.8},{opacity:0}],{duration:650});const result=resolveBattle(state,attack);if(result.destroyedCardId||result.destroyedCardIds){$("enemyActor").style.display="none";}log("Attack resolved: "+result.type+(result.damage?" · "+result.damage+" damage":"")+". CPU LP: "+cpu().lifePoints+".");render();}
+ catch(e){log("Attack rejected: "+e.message);}
+}
+$("attack").onclick=()=>{const target=cpu().field.find(c=>c.type==="monster");if(target)doAttack(target.id);};
+$("direct").onclick=()=>doAttack(null);
+$("camera").onclick=()=>{camera=(camera+1)%3;const names=["Tactical","Cinematic","First Person"];$("scene").className=["","cinematic","firstperson"][camera];$("camera").textContent="Camera: "+names[camera];};
+$("reset").onclick=reset;
+reset();
+</script></body></html>
