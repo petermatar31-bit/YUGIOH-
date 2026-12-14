@@ -375,6 +375,9 @@ function render(){
  $("next").disabled=turnOwner!=="player"||phaseIndex>=phases.length-1;
  $("end").disabled=turnOwner!=="player";
  $("draw").disabled=turnOwner!=="player";
+ if(state.chainWindow?.status==="open"){
+  ["summon","activateSpell","activateFieldSpell","setTrap","extraSummon","sendToGY","banishCard","recoverGY","recoverBanished","attack","next","end","draw"].forEach(id=>$(id).disabled=true);
+ }
  monsterRenderer?.sync();
  renderChainPanel();
 }
@@ -454,7 +457,7 @@ $("setTrap").onclick=()=>{
  const card=me().hand[i];
  if(card.card_type!=="trap"||!["MAIN1","MAIN2"].includes(state.phase))return;
  setSpellTrap(state,{playerId:"player",cardId:card.id});selected=null;selectedLocation="hand";
- say(card.name+" was Set face-down in your Spell & Trap Zone. It can respond to a CPU attack on its turn.");render();
+ say(card.name+" was Set face-down in your Spell & Trap Zone. It can respond to an attack or an eligible Spell chain in this prototype.");render();
 };
 $("attack").onclick=()=>{
  try{
