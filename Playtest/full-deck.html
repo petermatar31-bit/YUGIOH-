@@ -207,6 +207,50 @@ header h1{font-size:clamp(12px,3.5vw,15px);overflow-wrap:anywhere}
 .monster-3d-overlay{z-index:3!important}
 .duel-field .field-side h2,.duel-field .zone-row-label,.duel-field .emz-title{ text-shadow:0 0 8px #00cfff99 }
 
+
+/* FIELD CONCEPT PASS: recreate the reference's spatial zone arrangement.
+   Keep the existing holographic palette, controls, card logic and 3D layers. */
+.field-side{
+ display:grid!important;
+ grid-template-columns:repeat(9,minmax(0,1fr));
+ grid-template-rows:auto repeat(4,minmax(0,1fr));
+ align-items:stretch;gap:4px!important;
+}
+.field-side>h2{grid-column:1/-1;grid-row:1;margin:0!important}
+.field-side>.zone-row,.field-side>.zone-row-label{display:contents!important}
+.field-side .zone-row-label{display:none!important}
+.field-side .zone{width:100%;min-width:0;min-height:0;aspect-ratio:.72}
+.field-side .zone.utility{aspect-ratio:.72;min-height:0}
+#cpuDeckZone{grid-column:1;grid-row:2}
+#cpuExtraZone{grid-column:9;grid-row:2}
+#cpuGyZone{grid-column:1;grid-row:3}
+#cpuBanishedZone{grid-column:2;grid-row:3}
+#cpuSpell1,#cpuSpell2,#cpuSpell3,#cpuSpell4,#cpuSpell5{grid-row:3}
+#cpuSpell1{grid-column:3}#cpuSpell2{grid-column:4}#cpuSpell3{grid-column:5}#cpuSpell4{grid-column:6}#cpuSpell5{grid-column:7}
+#cpuMonster1,#cpuMonster2,#cpuMonster3,#cpuMonster4,#cpuMonster5{grid-row:4}
+#cpuMonster1{grid-column:3}#cpuMonster2{grid-column:4}#cpuMonster3{grid-column:5}#cpuMonster4{grid-column:6}#cpuMonster5{grid-column:7}
+#cpuFieldSpell{grid-column:1;grid-row:5}
+#cpuSide .zone-row:last-child .zone.utility{grid-column:2/10!important;grid-row:5}
+#youFieldSpell{grid-column:1;grid-row:2}
+#playerSide .zone-row:last-child .zone.utility{grid-column:2/10!important;grid-row:2}
+#youMonster1,#youMonster2,#youMonster3,#youMonster4,#youMonster5{grid-row:3}
+#youMonster1{grid-column:3}#youMonster2{grid-column:4}#youMonster3{grid-column:5}#youMonster4{grid-column:6}#youMonster5{grid-column:7}
+#youSpell1,#youSpell2,#youSpell3,#youSpell4,#youSpell5{grid-row:4}
+#youSpell1{grid-column:3}#youSpell2{grid-column:4}#youSpell3{grid-column:5}#youSpell4{grid-column:6}#youSpell5{grid-column:7}
+#youDeckZone{grid-column:9;grid-row:5}
+#youExtraZone{grid-column:1;grid-row:5}
+#youGyZone{grid-column:9;grid-row:4}
+#youBanishedZone{grid-column:8;grid-row:4}
+#cpuSide .zone-row:last-child .zone.utility,
+#playerSide .zone-row:last-child .zone.utility{min-height:0;aspect-ratio:auto}
+@media(max-width:600px){
+ .field-side{grid-template-rows:auto repeat(4,minmax(0,1fr));gap:3px!important}
+ .field-side .zone{height:clamp(32px,6.3vh,50px);min-height:0;aspect-ratio:auto}
+ .field-side .zone.utility{height:clamp(32px,6.3vh,50px);aspect-ratio:auto}
+ #cpuSide .zone-row:last-child .zone.utility,
+ #playerSide .zone-row:last-child .zone.utility{height:clamp(25px,4vh,32px)}
+}
+
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
