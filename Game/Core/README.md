@@ -6,6 +6,8 @@ This folder contains the first engine-independent gameplay systems.
 - `duel-core.js` — duel state, effect handler registry, initial generic effect handlers, activation queue, prototype chain resolution, and turn advance.
 - `duel-core.test.js` — automated tests for the initial core behavior.
 - `monster-presentation.js` — renderer-independent actor controller that maps monster actions to animation/VFX/audio profile data.
+- `battle-core.js` — initial Battle Phase attack declaration and battle outcome prototype.
+- `battle-core.test.js` — automated tests for basic battle outcomes.
 
 ## Run the tests
 Requires Node.js 18 or newer:
@@ -21,10 +23,11 @@ npm test
 - Effect activation and a basic last-in-first-out chain queue.
 - A once-per-turn activation flag.
 - Turn advance.
+- Initial Battle Phase prototype: attack declaration, direct attacks, attack-position battles, defense-position battles, battle damage, and basic attack-use flags.
 - Monster presentation commands for idle, movement, summon, attack, reactions, victory, defeat, and destruction.
 
 ## Important limitations
-This is not yet a complete official Yu-Gi-Oh! TCG rules engine and is not yet a complete playable 3D game. The current chain implementation is a deliberately simplified prototype. It does not yet implement the full priority/timing framework, costs, full target legality and revalidation, activation/effect negation, simultaneous trigger ordering, all summoning procedures, battle rules, or authoritative card rulings.
+This is not yet a complete official Yu-Gi-Oh! TCG rules engine and is not yet a complete playable 3D game. The current chain implementation is a deliberately simplified prototype. It does not yet implement the full priority/timing framework, costs, full target legality and revalidation, activation/effect negation, simultaneous trigger ordering, all summoning procedures, battle rules, or authoritative card rulings. The battle prototype also omits attack response windows, effect-based battle modifications, battle-damage replacement/prevention, and many official edge cases. It is a foundation for further implementation, not a rules-complete battle simulator.
 
 The monster controller emits commands for a future renderer; it does not itself render models or animations. A graphics engine adapter and original or properly licensed assets are still required.
 
