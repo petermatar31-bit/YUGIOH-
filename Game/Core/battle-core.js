@@ -128,7 +128,7 @@ export function resolveBattle(state, attack) {
     throw new Error("Unknown battle position.");
   }
 
-  state.eventLog.push({ type: "BATTLE_RESOLVED", ...result });
+  state.eventLog.push({ eventType: "BATTLE_RESOLVED", ...result });
   return result;
 }
 
