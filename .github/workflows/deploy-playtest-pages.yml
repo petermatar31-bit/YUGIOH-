@@ -6,6 +6,7 @@ on:
     paths:
       - "Playtest/**"
       - "Game/Core/**"
+      - "Game/Rendering/**"
       - ".github/workflows/deploy-playtest-pages.yml"
   workflow_dispatch:
 
