@@ -160,15 +160,20 @@ namespace YugiohRealisticDuel
                 if (modelBinding != null) targetAnimator = modelBinding.Animator;
             }
 
-            if (!actorPlacedBySpawner && binding.actorRoot != null &&
-                (command.action == "summon" || command.action == "walk") &&
-                command.payload != null && !string.IsNullOrWhiteSpace(command.payload.zone) &&
+            if (binding.actorRoot != null && command.payload != null &&
+                !string.IsNullOrWhiteSpace(command.payload.zone) &&
                 !string.IsNullOrWhiteSpace(command.payload.playerId))
             {
                 UnityMonsterZoneMovement movement =
                     binding.actorRoot.GetComponent<UnityMonsterZoneMovement>();
                 if (movement != null)
-                    movement.MoveToZone(command.payload.playerId, command.payload.zone);
+                {
+                    if (command.action == "turn")
+                        movement.TurnToZone(command.payload.playerId, command.payload.zone);
+                    else if (!actorPlacedBySpawner &&
+                        (command.action == "summon" || command.action == "walk"))
+                        movement.MoveToZone(command.payload.playerId, command.payload.zone);
+                }
             }
 
             if (targetAnimator != null)
