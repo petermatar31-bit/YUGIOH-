@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace YugiohRealisticDuel
@@ -12,6 +13,7 @@ namespace YugiohRealisticDuel
         private UnityMonsterCommandReceiver commandReceiver;
         private Vector3 monsterHome;
         private float walkOffset;
+        private readonly Dictionary<string, Transform> zoneAnchors = new Dictionary<string, Transform>();
         private string status = "Prototype arena ready";
         private readonly Color floorColor = new Color(0.075f, 0.095f, 0.13f);
         private readonly Color zoneColor = new Color(0.12f, 0.35f, 0.55f);
@@ -99,6 +101,11 @@ namespace YugiohRealisticDuel
                 zone.transform.position = new Vector3(x, 0.035f, z);
                 zone.transform.localScale = new Vector3(1.75f, 0.07f, 1.35f);
                 SetMaterial(zone, zoneColor);
+
+                var anchorObject = new GameObject("Anchor " + (side < 0 ? "A" : "B") + " " + (i + 1));
+                anchorObject.transform.position = new Vector3(x, 1.7f, z);
+                string playerId = side < 0 ? "p1" : "p2";
+                zoneAnchors[playerId + ":monster_" + (i + 1)] = anchorObject.transform;
             }
         }
 
@@ -109,6 +116,7 @@ namespace YugiohRealisticDuel
             monsterHome = new Vector3(0f, 2f, -3f);
             root.transform.position = monsterHome;
             root.AddComponent<UnityPrototypeMonsterActor>();
+            root.AddComponent<UnityMonsterZoneMovement>();
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Placeholder Body";
             body.transform.SetParent(root.transform, false);
@@ -136,6 +144,14 @@ namespace YugiohRealisticDuel
             var receiverObject = new GameObject("Presentation Command Receiver");
             commandReceiver = receiverObject.AddComponent<UnityMonsterCommandReceiver>();
             commandReceiver.RegisterActor("dark-magician-placeholder", placeholderMonster);
+            var movement = placeholderMonster.GetComponent<UnityMonsterZoneMovement>();
+            foreach (var entry in zoneAnchors)
+            {
+                int separator = entry.Key.IndexOf(':');
+                string playerId = entry.Key.Substring(0, separator);
+                string zoneId = entry.Key.Substring(separator + 1);
+                movement.RegisterZone(playerId, zoneId, entry.Value);
+            }
         }
 
         private void CreateCameras()
