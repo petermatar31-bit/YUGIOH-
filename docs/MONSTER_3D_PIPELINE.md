@@ -111,3 +111,16 @@ This binding is an import/inspection foundation, not a model importer, rig gener
 The spawner creates at most one active actor per card-instance ID and registers that actor with the command receiver. Repeated summon commands for the same instance reuse the actor. Unknown monster profiles or zone pairs do not cause arbitrary asset loading or arbitrary positioning. `Despawn(actorId)` is available for scene lifecycle management; the rules/UI host must call it only after the authoritative game state says the instance should no longer be presented.
 
 This is an integration component, not a supplied prefab library. No production monster prefab, model, rig, or animation controller is included. The Unity Editor scene still needs Inspector configuration and runtime validation.
+
+
+## Starter Animator Controller generation
+
+The Unity Editor menu item `YUGIOH > Create Starter Monster Animator Controller` creates `Assets/Animations/MonsterPrototype.controller` with the trigger parameters and matching states used by the receiver:
+
+- `Idle`, `Walk`, `Turn`, `Summon`, `Attack`
+- `Attack_A`, `Attack_B`, `Damage`, `DamageReaction`
+- `Victory`, `Defeat`, `Destruction`
+
+The tool creates the controller structure and Any State trigger transitions only. It does **not** create, import, or animate a character: the generated states have no motion clips. After creating it, assign real original/licensed clips to the matching states, review transition timing and interruption behavior, and assign the controller to the model's Animator in the Inspector. The tool overwrites the controller at the documented output path when run again, so preserve any customized controller before regenerating it.
+
+This Editor utility is source-added but has not been compiled or run in Unity in this environment.
