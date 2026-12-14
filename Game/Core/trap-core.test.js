@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { activateTrapAgainstAttack } from "./trap-core.js";
+import { resolveBattle } from "./battle-core.js";
 
 function setup() {
   const trap = { id: "trap-1", name: "Counter Signal", card_type: "trap", type: "trap", position: "set", face_up: false };
@@ -49,4 +50,10 @@ test("Trap response rejects a missing declared attack", () => {
   const { state, attack } = setup();
   state.eventLog = [];
   assert.throws(() => activateTrapAgainstAttack(state, { defenderId: "p2", trapCardId: "trap-1", attack }), /No matching declared attack/);
+});
+
+test("a cancelled attack cannot proceed to battle resolution", () => {
+  const { state, attack } = setup();
+  activateTrapAgainstAttack(state, { defenderId: "p2", trapCardId: "trap-1", attack });
+  assert.throws(() => resolveBattle(state, attack), /attack was cancelled/);
 });
