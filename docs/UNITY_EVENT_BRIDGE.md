@@ -157,3 +157,10 @@ Presentation commands now carry both `monsterId` (the shared monster/model profi
 Unity can register multiple actors that share one monster profile by using the overload `RegisterActor(actorId, monsterId, actorRoot, animator)`. The receiver resolves the unique actor ID first and retains a profile-ID fallback for older protocol callers. This lets two copies of the same monster use separate transforms and Animators without confusing their presentation commands.
 
 The prototype bootstrap still registers only one placeholder actor. A production scene must instantiate or author one actor root per active monster card, register each unique card-instance ID, and give each actor its own zone movement component. This change establishes identity and routing; it does not yet implement a production actor prefab pool or a full five-monster scene.
+
+
+## Authoritative monster removal and actor cleanup
+
+When the rules core emits `MONSTER_REMOVED` with the exact `cardId`, the presentation bridge creates a `despawn` command for that card instance. Unity resolves the unique `actorId`, asks the scene spawner to destroy that actor if it was dynamically spawned, and removes the actor registration. A later command for the removed instance is rejected instead of falling back to another copy that shares the same monster profile.
+
+Despawn is intentionally separate from the destruction animation. A monster can leave the field for many reasons; the authoritative rules event decides when the actor is removed. If a visual destruction animation is required, send its presentation command first and send `MONSTER_REMOVED` only when the rules/UI lifecycle says the instance should be removed. Animation-completion acknowledgement is not implemented yet.
