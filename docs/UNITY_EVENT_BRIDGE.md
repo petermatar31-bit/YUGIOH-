@@ -124,3 +124,17 @@ await runtime.handleEvent({
 ```
 
 The example card instance ID and Unity instance variable are host-owned placeholders. The page must assign the actual Unity WebGL instance after `createUnityInstance` resolves. The runtime factory does not create or build the Unity player, and `SendMessage` remains one-way: a successful send means the browser transport call ran, not that Unity confirmed the animation.
+
+
+## Battle result presentation events
+
+The battle prototype returns resolved results with `attackerCardId` and `targetCardId` (null for direct attacks). The caller can forward the result to the presentation pipeline as:
+
+```js
+await runtime.handleEvent({
+  eventType: "BATTLE_RESOLVED",
+  ...battleResult
+});
+```
+
+The presentation bridge maps destroyed card IDs to the `destruction` action. When the authoritative result is `ATTACKER_DESTROYED` or `DEFENSE_POSITION_SURVIVED`, it can also send a `damage_reaction` to the identified surviving target. Missing participant IDs are ignored rather than guessed. These commands only animate the outcome already decided by the rules core.
