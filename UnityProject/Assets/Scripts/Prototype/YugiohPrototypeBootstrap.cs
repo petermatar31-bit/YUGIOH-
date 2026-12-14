@@ -55,6 +55,7 @@ namespace YugiohRealisticDuel
             CreateZones(-1);
             CreateZones(1);
             CreateMonsterPlaceholder();
+            CreateCommandReceiver();
             CreateCameras();
             CreateLabel("YUGIOH REALISTIC DUEL", new Vector3(0f, 0.04f, 0f), 2.2f, accentColor);
         }
