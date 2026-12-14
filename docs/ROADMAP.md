@@ -63,3 +63,17 @@
 
 ## Completion rule
 A task is complete only when the relevant files exist and the feature has been tested. Do not mark plans or mock-ups as implemented features.
+
+
+## Expanded full-card and full-monster workstream
+- [ ] Finalize and validate the card, effect, and monster-presentation schemas.
+- [ ] Select an authorized card-data source and document usage rights.
+- [ ] Implement the effect registry and safe handler interface.
+- [ ] Implement chain construction and resolution tests.
+- [ ] Add reusable handlers in tested groups.
+- [ ] Build card/effect ingestion and coverage reporting.
+- [ ] Establish creature rig families for humanoid, dragon, beast, flying, serpent, and other body plans.
+- [ ] Build shared locomotion, summon, attack, reaction, and VFX systems.
+- [ ] Create an asset production and rights-tracking workflow.
+- [ ] Add monster presentation profiles in batches.
+- [ ] Profile asset loading, LODs, memory, and thermal performance on Android.
