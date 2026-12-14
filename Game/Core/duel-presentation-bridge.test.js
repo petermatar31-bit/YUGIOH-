@@ -139,3 +139,16 @@ test("two cards using the same monster profile receive independent actor IDs", (
   assert.equal(first.actorId, "card_alpha");
   assert.equal(second.actorId, "card_beta");
 });
+
+test("authoritative monster removal emits despawn for the exact card instance", () => {
+  const bridge = setup();
+  const commands = bridge.handleEvent({
+    type: "MONSTER_REMOVED",
+    cardId: "card_1",
+    reason: "sent_to_graveyard"
+  });
+  assert.equal(commands.length, 1);
+  assert.equal(commands[0].action, "despawn");
+  assert.equal(commands[0].actorId, "card_1");
+  assert.equal(commands[0].payload.reason, "sent_to_graveyard");
+});
