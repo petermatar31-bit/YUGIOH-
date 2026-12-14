@@ -194,6 +194,19 @@ header h1{font-size:clamp(12px,3.5vw,15px);overflow-wrap:anywhere}
  .card{flex-basis:70px;min-width:70px;max-width:70px}
 }
 
+
+/* TRUE 3D ARENA FOUNDATION — rendered beneath the interactive duel zones */
+.duel-field{position:relative;isolation:isolate;background:transparent!important;overflow:hidden}
+.duel-arena-3d{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.duel-field>.field-side,.duel-field>.emz-wrap{position:relative;z-index:2;background:linear-gradient(145deg,#071b2dcc,#06101bdc)!important;border-color:#62eaff88;box-shadow:inset 0 0 24px #17cfff22,0 0 14px #00bce933}
+.duel-field .zone{background:linear-gradient(145deg,#123c55bb,#061525e8)!important;border-color:#68eaffaa;box-shadow:inset 0 0 14px #20d9ff22,0 0 8px #00bfff22}
+.duel-field .zone.monster-zone{background:linear-gradient(145deg,#174c65cc,#082237ed)!important}
+.duel-field .zone.spell-zone{background:linear-gradient(145deg,#12616ccc,#082d41ed)!important}
+.duel-field .zone.utility{background:linear-gradient(145deg,#102c40dd,#071523ed)!important}
+.duel-field .emz-wrap{background:linear-gradient(145deg,#0c3144dd,#071523ee)!important}
+.monster-3d-overlay{z-index:3!important}
+.duel-field .field-side h2,.duel-field .zone-row-label,.duel-field .emz-title{ text-shadow:0 0 8px #00cfff99 }
+
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
@@ -225,8 +238,10 @@ import { activateFieldSpell, moveFieldCard, recoverTopCard, setSpellTrap, specia
 import { declareAttack, resolveBattle, resetBattleFlags } from "../Game/Core/battle-core.js";
 import { activateTrapAgainstAttack } from "../Game/Core/trap-core.js";
 import { createMonsterPresenceRenderer } from "../Game/Rendering/monster-presence.js";
+import { createDuelArenaRenderer } from "../Game/Rendering/duel-arena-3d.js";
 const $=id=>document.getElementById(id);
 let monsterRenderer=null;
+let arenaRenderer=null;
 const monsterDefs=[
  ["Vanguard Squire",4,1500,1200],["Ironclad Guardian",4,1700,1400],["Stormwing Scout",3,1200,900],["Runic Apprentice",4,1400,1600],
  ["Crystal Stag",4,1600,1000],["Ember Knight",4,1800,800],["Moonlit Archer",3,1300,1100],["Abyssal Sentinel",4,1500,1800],
@@ -421,5 +436,7 @@ $("allowCpuAttack").onclick=()=>{
 };
 $("reset").onclick=setup;
 setup();
-createMonsterPresenceRenderer(document.querySelector(".duel-field")).then(renderer=>{monsterRenderer=renderer;renderer.sync();}).catch(error=>{console.warn("3D monster renderer unavailable; retaining hologram fallback.",error);});
+const duelField=document.querySelector(".duel-field");
+createDuelArenaRenderer(duelField).then(renderer=>{arenaRenderer=renderer;}).catch(error=>{console.warn("3D arena renderer unavailable; retaining existing field.",error);});
+createMonsterPresenceRenderer(duelField).then(renderer=>{monsterRenderer=renderer;renderer.sync();}).catch(error=>{console.warn("3D monster renderer unavailable; retaining hologram fallback.",error);});
 </script></body></html>
