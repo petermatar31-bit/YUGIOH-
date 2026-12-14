@@ -117,6 +117,7 @@ namespace YugiohRealisticDuel
             if (!AllowedActions.Contains(command.action))
                 return Reject("Unsupported action.");
 
+            bool actorPlacedBySpawner = false;
             if (command.action == "summon" && command.payload != null &&
                 !string.IsNullOrWhiteSpace(command.actorId) &&
                 !string.IsNullOrWhiteSpace(command.payload.playerId) &&
@@ -126,7 +127,7 @@ namespace YugiohRealisticDuel
                     GetComponent<UnityMonsterActorSpawner>();
                 if (spawner != null)
                 {
-                    spawner.SpawnOrGet(command.actorId, command.monsterId,
+                    actorPlacedBySpawner = spawner.SpawnOrGet(command.actorId, command.monsterId,
                         command.payload.playerId, command.payload.zone);
                 }
             }
@@ -148,7 +149,7 @@ namespace YugiohRealisticDuel
                 if (modelBinding != null) targetAnimator = modelBinding.Animator;
             }
 
-            if (binding.actorRoot != null && command.action == "summon" &&
+            if (!actorPlacedBySpawner && binding.actorRoot != null && command.action == "summon" &&
                 command.payload != null && !string.IsNullOrWhiteSpace(command.payload.zone) &&
                 !string.IsNullOrWhiteSpace(command.payload.playerId))
             {
