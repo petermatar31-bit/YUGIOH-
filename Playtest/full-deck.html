@@ -88,7 +88,7 @@ $("next").onclick=()=>{
 $("draw").onclick=()=>{const r=drawCards(me(),1);say(r.drawn?"Test draw: 1 card drawn.":"Your deck is empty.");render();};
 $("end").onclick=()=>{
  if(turnOwner!=="player")return;
- turnOwner="cpu";turnNumber++;state.turnPlayerId="cpu";state.phase="DRAW";phaseIndex=0;normalUsed=false;resetBattleFlags(state);
+ turnOwner="cpu";turnNumber++;state.turnPlayerId="cpu";state.phase="DRAW";phaseIndex=0;normalUsed=false;state.normalSummonUsedByPlayer.cpu=false;resetBattleFlags(state);
  const d=drawCards(cpu(),1);
  let note=d.drawn?"CPU drew 1 card. ":"CPU deck is empty. ";
  state.phase="MAIN1";
@@ -96,7 +96,7 @@ $("end").onclick=()=>{
  if(candidate&&cpu().field.filter(c=>c.card_type==="monster").length<5){
   try{const ev=normalSummon(state,{playerId:"cpu",cardId:candidate.id});note+="CPU Normal Summoned "+candidate.name+" to "+ev.zone+".";}catch(e){note+="CPU could not summon: "+e.message;}
  }
- turnOwner="player";turnNumber++;state.turnPlayerId="player";state.phase="DRAW";phaseIndex=0;normalUsed=false;resetBattleFlags(state);
+ turnOwner="player";turnNumber++;state.turnPlayerId="player";state.phase="DRAW";phaseIndex=0;normalUsed=false;state.normalSummonUsedByPlayer.player=false;resetBattleFlags(state);
  const ownDraw=drawCards(me(),1);note+=" Your turn: "+(ownDraw.drawn?"you drew 1 card.":"your deck is empty.");
  say(note);render();
 };
