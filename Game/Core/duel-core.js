@@ -25,6 +25,7 @@ export function createDuelState({ players, turnPlayerId, phase = "MAIN1" }) {
       hand: clone(player.hand ?? []),
       graveyard: clone(player.graveyard ?? []),
       banished: clone(player.banished ?? []),
+      extraDeck: clone(player.extraDeck ?? []),
       field: clone(player.field ?? []),
     })),
     turnPlayerId,
