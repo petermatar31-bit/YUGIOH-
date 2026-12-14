@@ -176,6 +176,7 @@ namespace YugiohRealisticDuel
                 }
             }
 
+            bool attackQueuedAfterTurn = false;
             if (command.action == "attack" && binding.actorRoot != null &&
                 command.payload != null &&
                 !string.IsNullOrWhiteSpace(command.payload.targetCardId))
@@ -187,18 +188,17 @@ namespace YugiohRealisticDuel
                     UnityMonsterZoneMovement movement =
                         binding.actorRoot.GetComponent<UnityMonsterZoneMovement>();
                     if (movement != null)
-                        movement.TurnToward(targetBinding.actorRoot);
+                    {
+                        // Do not overlap the attack trigger with the turn.
+                        // If turning cannot start, preserve the immediate attack fallback.
+                        attackQueuedAfterTurn = movement.TurnToward(targetBinding.actorRoot,
+                            () => DispatchActorAction(binding, targetAnimator, command));
+                    }
                 }
             }
 
-            if (targetAnimator != null)
-                DispatchAnimation(targetAnimator, command);
-            else if (binding.actorRoot != null)
-            {
-                UnityPrototypeMonsterActor prototypeActor =
-                    binding.actorRoot.GetComponent<UnityPrototypeMonsterActor>();
-                if (prototypeActor != null) prototypeActor.PlayAction(command.action);
-            }
+            if (!attackQueuedAfterTurn)
+                DispatchActorAction(binding, targetAnimator, command);
             if (logAcceptedCommands)
                 Debug.Log("Accepted presentation command " + command.sequence +
                           ": " + command.monsterId + " / " + command.action, this);
@@ -226,6 +226,19 @@ namespace YugiohRealisticDuel
                 actorRoot = actorRoot,
                 animator = animator
             };
+        }
+
+        private static void DispatchActorAction(ActorBinding binding,
+            Animator targetAnimator, CommandEnvelope command)
+        {
+            if (targetAnimator != null)
+                DispatchAnimation(targetAnimator, command);
+            else if (binding.actorRoot != null)
+            {
+                UnityPrototypeMonsterActor prototypeActor =
+                    binding.actorRoot.GetComponent<UnityPrototypeMonsterActor>();
+                if (prototypeActor != null) prototypeActor.PlayAction(command.action);
+            }
         }
 
         private static void DispatchAnimation(Animator animator, CommandEnvelope command)

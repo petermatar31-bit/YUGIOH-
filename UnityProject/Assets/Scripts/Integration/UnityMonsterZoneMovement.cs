@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -67,6 +68,16 @@ namespace YugiohRealisticDuel
         /// </summary>
         public bool TurnToward(Transform target)
         {
+            return TurnToward(target, null);
+        }
+
+        /// <summary>
+        /// Rotates toward a resolved scene actor, then invokes the optional
+        /// completion callback. The callback runs after the turn animation
+        /// coroutine reaches its final rotation.
+        /// </summary>
+        public bool TurnToward(Transform target, Action onComplete)
+        {
             if (target == null) return false;
 
             Vector3 direction = target.position - transform.position;
@@ -75,7 +86,7 @@ namespace YugiohRealisticDuel
 
             Quaternion targetRotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
             if (activeMove != null) StopCoroutine(activeMove);
-            activeMove = StartCoroutine(TurnRoutine(targetRotation));
+            activeMove = StartCoroutine(TurnRoutine(targetRotation, onComplete));
             return true;
         }
 
@@ -93,11 +104,12 @@ namespace YugiohRealisticDuel
             activeMove = null;
         }
 
-        private IEnumerator TurnRoutine(Quaternion targetRotation)
+        private IEnumerator TurnRoutine(Quaternion targetRotation, Action onComplete = null)
         {
             yield return AnimateTransform(transform.position, transform.position,
                 transform.rotation, targetRotation);
             activeMove = null;
+            if (onComplete != null) onComplete();
         }
 
         private IEnumerator AnimateTransform(Vector3 startPosition, Vector3 targetPosition,

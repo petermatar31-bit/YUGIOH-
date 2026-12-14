@@ -178,3 +178,12 @@ This is presentation routing only. The event must be emitted after the authorita
 After the duel/UI layer has decided a monster should change orientation, it may forward `MONSTER_TURNED` with the exact `cardId` and optional `playerId`, `facing`, and `reason`. The bridge emits a `turn` command for that card instance. The selected model's Animator Controller must provide the configured Turn trigger or the receiver's fixed `Turn` fallback trigger.
 
 The optional facing value is descriptive metadata in this prototype; the current Unity receiver does not interpret arbitrary facing strings as world rotations. Scene-authored orientation logic remains responsible for any exact final facing.
+
+
+## Sequenced targeted attack presentation
+
+For a targeted attack, Unity first resolves the target card instance to its registered scene actor. If the attacker has a zone movement component and a valid direction to that target, the receiver starts the in-place turn and waits for its movement coroutine to finish before dispatching the attack trigger. This avoids starting the attack animation in the same frame as the turn.
+
+If the target cannot be resolved, the attacker has no movement component, or the turn cannot start (for example, both actors share the same horizontal position), the attack presentation uses the immediate fallback. Direct attacks remain immediate. The completion callback is presentation-only; it does not delay, approve, or alter the authoritative duel result.
+
+This sequencing is source-level only and still requires Unity Editor compilation and animation timing tests. The configured turn duration must be coordinated with the authored turn animation to avoid a visible pause or overlap.
