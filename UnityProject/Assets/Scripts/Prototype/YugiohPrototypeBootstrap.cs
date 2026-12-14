@@ -106,8 +106,9 @@ namespace YugiohRealisticDuel
         {
             var root = new GameObject("Original Placeholder Monster Actor");
             placeholderMonster = root.transform;
-            root.AddComponent<UnityPrototypeMonsterActor>();
             monsterHome = new Vector3(0f, 2f, -3f);
+            root.transform.position = monsterHome;
+            root.AddComponent<UnityPrototypeMonsterActor>();
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Placeholder Body";
             body.transform.SetParent(root.transform, false);
