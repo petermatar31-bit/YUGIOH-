@@ -73,6 +73,7 @@ export function declareAttack(state, {
 }
 
 export function resolveBattle(state, attack) {
+  if (attack?.cancelled) throw new Error("This attack was cancelled and cannot resolve.");
   if (state.phase !== "BATTLE") throw new Error("Battle can only resolve in the Battle Phase.");
   const attackerOwner = getPlayer(state, attack.attackerControllerId);
   const opponent = state.players.find((player) => player.id !== attack.attackerControllerId);

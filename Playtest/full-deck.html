@@ -35,6 +35,7 @@ import { prepareDuelDecks, drawCards } from "../Game/Core/deck-core.js";
 import { normalSummon } from "../Game/Core/summon-core.js";
 import { activateFieldSpell, moveFieldCard, recoverTopCard, setSpellTrap, specialSummonExtraDeckPrototype } from "../Game/Core/zone-core.js";
 import { declareAttack, resolveBattle, resetBattleFlags } from "../Game/Core/battle-core.js";
+import { activateTrapAgainstAttack } from "../Game/Core/trap-core.js";
 const $=id=>document.getElementById(id);
 const monsterDefs=[
  ["Vanguard Squire",4,1500,1200],["Ironclad Guardian",4,1700,1400],["Stormwing Scout",3,1200,900],["Runic Apprentice",4,1400,1600],
@@ -146,8 +147,21 @@ $("setTrap").onclick=()=>{
  say(card.name+" was Set face-down in its Spell & Trap Zone. Trap response windows are not implemented yet.");render();
 };
 $("attack").onclick=()=>{
- try{const attacker=me().field.find(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);const target=cpu().field.find(c=>c.card_type==="monster");const a=declareAttack(state,{attackerControllerId:"player",attackerCardId:attacker.id,targetCardId:target.id});const r=resolveBattle(state,a);say("Battle: "+r.type.replaceAll("_"," ")+"." );render();}
- catch(e){say("Attack rejected: "+e.message);}
+ try{
+  const attacker=me().field.find(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);
+  const target=cpu().field.find(c=>c.card_type==="monster");
+  if(!attacker)throw new Error("You need an available Attack Position monster.");
+  const a=declareAttack(state,{attackerControllerId:"player",attackerCardId:attacker.id,targetCardId:target?.id??null});
+  const cpuTrap=cpu().field.find(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
+  if(cpuTrap){
+   const response=activateTrapAgainstAttack(state,{defenderId:"cpu",trapCardId:cpuTrap.id,attack:a});
+   say("CPU activated "+cpuTrap.name+" in response! The attack was cancelled; the Trap went to the CPU Graveyard.");
+  }else{
+   const r=resolveBattle(state,a);
+   say("Battle: "+r.type.replaceAll("_"," ")+".");
+  }
+  render();
+ }catch(e){say("Attack rejected: "+e.message);}
 };
 $("next").onclick=()=>{
  phaseIndex++;state.phase=phases[phaseIndex];
@@ -165,6 +179,10 @@ $("end").onclick=()=>{
  const candidate=cpu().hand.find(c=>c.card_type==="monster"&&c.level<=4);
  if(candidate&&cpu().field.filter(c=>c.card_type==="monster").length<5){
   try{const ev=normalSummon(state,{playerId:"cpu",cardId:candidate.id});note+="CPU Normal Summoned "+candidate.name+" to "+ev.zone+".";}catch(e){note+="CPU could not summon: "+e.message;}
+ }
+ const cpuTrap=cpu().hand.find(c=>c.card_type==="trap");
+ if(cpuTrap&&cpu().field.filter(c=>(c.card_type==="spell"||c.card_type==="trap")&&/^spell_trap_[1-5]$/.test(c.zone||"")).length<5){
+  try{setSpellTrap(state,{playerId:"cpu",cardId:cpuTrap.id});note+=" CPU Set a Trap face-down.";}catch(e){note+=" CPU could not Set its Trap.";}
  }
  turnOwner="player";turnNumber++;state.turnPlayerId="player";state.phase="DRAW";phaseIndex=0;normalUsed=false;state.normalSummonUsedByPlayer.player=false;resetBattleFlags(state);
  const ownDraw=drawCards(me(),1);note+=" Your turn: "+(ownDraw.drawn?"you drew 1 card.":"your deck is empty.");
