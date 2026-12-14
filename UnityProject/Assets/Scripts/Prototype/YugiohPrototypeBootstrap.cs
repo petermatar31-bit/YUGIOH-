@@ -199,8 +199,7 @@ namespace YugiohRealisticDuel
 
         private void OnGUI()
         {
-            GUI.Box(new Rect(12, 12, 270, 82), "YUGIOH REALISTIC DUEL
-VISUAL PROTOTYPE");
+            GUI.Box(new Rect(12, 12, 270, 82), "YUGIOH REALISTIC DUEL\nVISUAL PROTOTYPE");
             GUI.Label(new Rect(24, 52, 245, 24), status);
             float y = Screen.height - 58f;
             if (GUI.Button(new Rect(12, y, 112, 42), "TACTICAL")) SetCameraMode(0);

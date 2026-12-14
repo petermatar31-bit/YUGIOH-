@@ -88,3 +88,39 @@ One command is one JSON object:
 The generated prototype arena now creates a `Presentation Command Receiver`, registers the placeholder under the presentation ID `dark-magician-placeholder`, and adds `UnityPrototypeMonsterActor` to the placeholder root. When no Animator is assigned, the receiver uses this lightweight transform-based actor for summon, walk, turn, attack, damage reaction, victory, defeat, destruction, and idle demonstrations. This is temporary placeholder motion, not a production character rig or Dark Magician model.
 
 The JavaScript `createUnityDuelEventPipeline` connects events from the existing presentation bridge to the sender. It only forwards commands returned by that bridge; it does not decide whether an action is legal. The host still needs to create the presentation registry/card catalog and call the pipeline after authoritative rules events.
+
+
+## One-call browser runtime factory
+
+The host can now create the complete browser-side chain with `createUnityDuelPresentationRuntime`:
+
+```js
+import { createUnityDuelPresentationRuntime } from "./Game/Core/unity-duel-presentation-runtime.js";
+
+const runtime = createUnityDuelPresentationRuntime({
+  getUnityInstance: () => window.yugiohUnityInstance,
+  cardCatalog: {
+    "your-duel-card-instance-id": "dark-magician-placeholder"
+  },
+  profiles: [{
+    monster_id: "dark-magician-placeholder",
+    profile_status: "placeholder",
+    asset_rights: "original",
+    animation_set: {
+      summon: "Summon",
+      attack: ["Attack"]
+    }
+  }]
+});
+
+// Call only after the authoritative duel core emits the event.
+await runtime.handleEvent({
+  type: "MONSTER_SUMMONED",
+  cardId: "your-duel-card-instance-id",
+  summonType: "NORMAL",
+  zone: "MONSTER_1",
+  playerId: "player-1"
+});
+```
+
+The example card instance ID and Unity instance variable are host-owned placeholders. The page must assign the actual Unity WebGL instance after `createUnityInstance` resolves. The runtime factory does not create or build the Unity player, and `SendMessage` remains one-way: a successful send means the browser transport call ran, not that Unity confirmed the animation.
