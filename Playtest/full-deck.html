@@ -337,11 +337,10 @@ import { normalSummon } from "../Game/Core/summon-core.js";
 import { activateFieldSpell, moveFieldCard, recoverTopCard, setSpellTrap, specialSummonExtraDeckPrototype } from "../Game/Core/zone-core.js";
 import { declareAttack, resolveBattle, resetBattleFlags } from "../Game/Core/battle-core.js";
 import { activateTrapAgainstAttack } from "../Game/Core/trap-core.js";
-import { createMonsterPresenceRenderer } from "../Game/Rendering/monster-presence.js";
-import { createDuelArenaRenderer } from "../Game/Rendering/duel-arena-3d.js";
 const $=id=>document.getElementById(id);
 let monsterRenderer=null;
 let arenaRenderer=null;
+let rendererStartupStarted=false;
 const monsterDefs=[
  ["Vanguard Squire",4,1500,1200],["Ironclad Guardian",4,1700,1400],["Stormwing Scout",3,1200,900],["Runic Apprentice",4,1400,1600],
  ["Crystal Stag",4,1600,1000],["Ember Knight",4,1800,800],["Moonlit Archer",3,1300,1100],["Abyssal Sentinel",4,1500,1800],
@@ -382,7 +381,7 @@ function setup(){
  selected=null;selectedLocation="hand";selectedTargetId=null;phaseIndex=0;normalUsed=false;turnOwner="player";turnNumber=1;pendingCpuAttack=null;
  say("Both decks shuffled. You and CPU each received 5 cards.");
  render();
- startPlayerTurn(true);
+ startPlayerTurn(false);
 }
 function render(){
  $("lpYou").textContent=me().lifePoints;$("lpCpu").textContent=cpu().lifePoints;
@@ -595,7 +594,20 @@ $("allowCpuAttack").onclick=()=>{
 };
 $("reset").onclick=setup;
 setup();
-const duelField=document.querySelector(".duel-field");
-createDuelArenaRenderer(duelField).then(renderer=>{arenaRenderer=renderer;}).catch(error=>{console.warn("3D arena renderer unavailable; retaining existing field.",error);});
-createMonsterPresenceRenderer(duelField).then(renderer=>{monsterRenderer=renderer;renderer.sync();}).catch(error=>{console.warn("3D monster renderer unavailable; retaining hologram fallback.",error);});
+// Optional 3D modules must never prevent the duel, hand, phase clock or touch controls from starting.
+async function startOptionalRenderers(){
+ if(rendererStartupStarted)return;
+ rendererStartupStarted=true;
+ const duelField=document.querySelector(".duel-field");
+ try{
+  const mod=await import("../Game/Rendering/duel-arena-3d.js");
+  arenaRenderer=await mod.createDuelArenaRenderer(duelField);
+ }catch(error){console.warn("3D arena unavailable; continuing with the playable duel field.",error);}
+ try{
+  const mod=await import("../Game/Rendering/monster-presence.js");
+  monsterRenderer=await mod.createMonsterPresenceRenderer(duelField);
+  monsterRenderer?.sync();
+ }catch(error){console.warn("3D monster renderer unavailable; continuing with card zones.",error);}
+}
+startOptionalRenderers();
 </script></body></html>
