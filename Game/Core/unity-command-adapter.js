@@ -5,7 +5,7 @@
 
 const SUPPORTED_ACTIONS = new Set([
   "idle", "walk", "turn", "summon", "attack",
-  "damage_reaction", "victory", "defeat", "destruction"
+  "damage_reaction", "victory", "defeat", "destruction", "despawn"
 ]);
 
 export function createUnityCommandAdapter({ startSequence = 1 } = {}) {
