@@ -12,6 +12,15 @@ namespace YugiohRealisticDuel
     public sealed class UnityMonsterCommandReceiver : MonoBehaviour
     {
         [Serializable]
+        private sealed class CommandPayload
+        {
+            public string zone;
+            public string playerId;
+            public string targetCardId;
+            public string attackerControllerId;
+        }
+
+        [Serializable]
         private sealed class CommandEnvelope
         {
             public string protocol;
