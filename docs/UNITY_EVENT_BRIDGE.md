@@ -138,3 +138,12 @@ await runtime.handleEvent({
 ```
 
 The presentation bridge maps destroyed card IDs to the `destruction` action. When the authoritative result is `ATTACKER_DESTROYED` or `DEFENSE_POSITION_SURVIVED`, it can also send a `damage_reaction` to the identified surviving target. Missing participant IDs are ignored rather than guessed. These commands only animate the outcome already decided by the rules core.
+
+
+## Summon placement and trusted zone anchors
+
+The Unity receiver now forwards a summon command's `playerId` and `zone` to `UnityMonsterZoneMovement`. The movement component resolves that pair against anchors registered by the scene. The command never supplies a world position, prefab path, or arbitrary transform.
+
+The prototype bootstrap registers five anchors for each player using IDs `monster_1` through `monster_5`. A summon command moves the registered actor to the matching anchor and turns it toward the arena center. Unknown or unregistered zone IDs are ignored by the movement component.
+
+This is a visual placement prototype. It does not reserve zones, validate summon legality, or move cards in the rules state; those remain responsibilities of the JavaScript duel core. The current bootstrap has one placeholder actor, so multiple simultaneous monster instances still require per-card actor registration and a production scene setup.
