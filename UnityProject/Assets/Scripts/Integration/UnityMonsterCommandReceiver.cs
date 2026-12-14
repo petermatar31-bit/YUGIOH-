@@ -73,6 +73,15 @@ namespace YugiohRealisticDuel
         /// Entry point for a future transport (WebSocket, local bridge, or test).
         /// Pass one complete JSON command envelope per call.
         /// </summary>
+        /// <summary>
+        /// Unity WebGL SendMessage entry point. SendMessage ignores return values,
+        /// so this wrapper intentionally returns void.
+        /// </summary>
+        public void ReceiveJsonFromWebGL(string json)
+        {
+            ReceiveJson(json);
+        }
+
         public bool ReceiveJson(string json)
         {
             if (string.IsNullOrWhiteSpace(json))
