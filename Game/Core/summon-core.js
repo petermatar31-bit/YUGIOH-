@@ -130,8 +130,9 @@ export function normalSummon(state, { playerId, cardId, tributeIds = [] }) {
   if (required !== tributeIds.length) {
     throw new Error(`Level ${monsterLevel(card)} requires ${required} tribute(s) in this prototype.`);
   }
-  if (!freeMonsterZone(player)) throw new Error("No free Main Monster Zone.");
+  if (!freeMonsterZone(player) && required === 0) throw new Error("No free Main Monster Zone.");
   const tributed = tributeOwnMonsters(player, tributeIds, required);
+  if (!freeMonsterZone(player)) throw new Error("Tributes did not free a Main Monster Zone.");
   const summonedCard = removeFromHand(player, cardId);
   const placed = placeMonster(player, summonedCard, "attack", true);
   state.normalSummonUsedByPlayer[playerId] = true;
@@ -154,8 +155,9 @@ export function setMonster(state, { playerId, cardId, tributeIds = [] }) {
   if (required !== tributeIds.length) {
     throw new Error(`Level ${monsterLevel(card)} requires ${required} tribute(s) in this prototype.`);
   }
-  if (!freeMonsterZone(player)) throw new Error("No free Main Monster Zone.");
+  if (!freeMonsterZone(player) && required === 0) throw new Error("No free Main Monster Zone.");
   const tributed = tributeOwnMonsters(player, tributeIds, required);
+  if (!freeMonsterZone(player)) throw new Error("Tributes did not free a Main Monster Zone.");
   const setCard = removeFromHand(player, cardId);
   const placed = placeMonster(player, setCard, "defense", false);
   state.normalSummonUsedByPlayer[playerId] = true;
