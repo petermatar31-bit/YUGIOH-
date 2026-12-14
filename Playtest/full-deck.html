@@ -59,6 +59,18 @@ h1{color:#8deeff;text-shadow:0 0 12px #22cfff88;letter-spacing:.04em}
 .card.spell{background:linear-gradient(145deg,#80d8c5,#176e77 60%,#102d3d);border-color:#63f5d6}.card.trap{background:linear-gradient(145deg,#d6a1b8,#73415f 60%,#281b37);border-color:#eaa5d2}
 #actions button{background:linear-gradient(145deg,#123a56,#071a2b);border:1px solid #55dfff88;box-shadow:inset 0 0 12px #21cfff18;color:#e9fcff}#actions button.primary{background:linear-gradient(145deg,#087d9b,#06435e);border-color:#9bf6ff}
 @media(max-width:520px){.duel-field{padding:5px;border-radius:24% 24% 12px 12px / 5% 5% 12px 12px;gap:5px}.field-side{padding:5px;margin:2px 0}.zone-row{min-width:0;gap:3px}.zone{min-height:48px;aspect-ratio:1;padding:2px;border-radius:9px}.zone:before{inset:3px;border-radius:6px}.zone:after{inset:6px;border-radius:5px}.zone .zone-name{font-size:6px}.zone .zone-card{font-size:7px}.zone-row.utility-row{min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}.zone-row.emz{min-width:0}.emz-wrap{padding:5px}.card{flex-basis:125px;min-width:125px;max-width:125px;min-height:205px}}
+
+/* CARD FRONT LAYOUT AND DUELIST HUD */
+.card{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:5px;padding:9px 8px 7px;min-height:218px;border-radius:8px;text-align:left;overflow:hidden;color:#1b1a18;background:linear-gradient(145deg,#e8d6a4,#a88a58 48%,#443b2d)}
+.card:after{content:'';position:absolute;z-index:-1;top:53px;left:9px;right:9px;height:91px;border:3px ridge #c8d8d5;background:radial-gradient(circle at 50% 35%,#fff7b955,transparent 28%),linear-gradient(145deg,#193e57,#286b79 48%,#7c563b);box-shadow:inset 0 0 16px #000b}
+.card b{font:bold 12px system-ui;color:#18202a;min-height:30px;line-height:1.15;text-shadow:0 1px #fff8}
+.card .tag{display:block;position:relative;margin-top:94px;color:#16465a;font:700 9px system-ui;text-transform:uppercase}
+.card small{display:block;position:relative;color:#24242a;font:9px/1.25 system-ui;max-height:40px;overflow:hidden}
+.card.monster:after{background:radial-gradient(ellipse at 50% 70%,#e7c85a55,transparent 45%),linear-gradient(145deg,#452c54,#1b4b68 50%,#946038)}
+.card.spell:after{background:radial-gradient(circle,#b7ffe755,transparent 45%),linear-gradient(145deg,#0a6971,#132d4a,#42a6a0)}
+.card.trap:after{background:radial-gradient(circle,#f1c2d155,transparent 45%),linear-gradient(145deg,#602d50,#251d3d,#a44f76)}
+#cpuSide h2:before,#playerSide h2:before{display:inline-grid;place-items:center;width:25px;height:25px;margin-right:7px;border-radius:50%;border:2px solid #a5f8ff;background:radial-gradient(circle at 35% 30%,#d8ffff,#1495bb 45%,#06192c 75%);color:#041827;font:900 8px system-ui;box-shadow:0 0 12px #25dfff88;vertical-align:middle}
+#cpuSide h2:before{content:'CPU'}#playerSide h2:before{content:'YOU'}
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
