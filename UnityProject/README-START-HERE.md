@@ -23,5 +23,8 @@ This folder is a Unity 6 starter project inside the existing repository. Open th
 - No licensed card art, anime audio, or extracted game assets are included.
 - No Android APK has been built or tested. A Unity Editor installation on a PC or a suitable remote Unity Editor environment is required to generate and build the scene. Unity Cloud project creation alone does not compile this folder.
 
-## Next integration milestone
-Implement a versioned JSON/event boundary between the JavaScript rules core and Unity, then replace placeholder scene events with validated duel events. Keep all rules decisions in the rules core; Unity remains presentation-only.
+## Browser integration path
+The repository includes a protocol-v1 JavaScript sender, a Unity WebGL SendMessage transport adapter, and a C# receiver. For browser integration, the host page must load the Unity WebGL build, retain the Unity instance returned by `createUnityInstance`, and supply that instance to `createUnityWebGLTransport`. The duel UI and Unity build must run in the same page. See `../docs/UNITY_EVENT_BRIDGE.md` for the wiring example.
+
+## Remaining work
+The Unity WebGL build, host HTML/loader integration, Android Chrome runtime test, real monster model/Animator setup, and end-to-end validation have not been completed. Keep all rules decisions in the JavaScript rules core; Unity remains presentation-only.
