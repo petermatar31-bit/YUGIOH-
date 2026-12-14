@@ -1,0 +1,30 @@
+{
+  "monster_id": "dark-magician-placeholder",
+  "profile_status": "placeholder",
+  "asset_rights": "original",
+  "model_key": "original-placeholder-geometry",
+  "rig_key": "humanoid-placeholder-rig",
+  "animation_set": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "turn": "Turn",
+    "summon": "Summon",
+    "attack": [
+      "Attack_A",
+      "Attack_B"
+    ],
+    "damage_reaction": "DamageReaction",
+    "victory": "Victory",
+    "defeat": "Defeat",
+    "destruction": "Destruction"
+  },
+  "vfx_profile": "prototype-arcane-vfx",
+  "audio_profile": "prototype-original-audio",
+  "elemental_tags": [
+    "spellcaster",
+    "dark"
+  ],
+  "scale_profile": "target-height-4m; placeholder-scale-only",
+  "mobile_lod_profile": "android-prototype-low-cost",
+  "notes": "Prototype metadata only. No Dark Magician model, textures, card art, or licensed assets are included. Replace with original or properly licensed assets before production."
+}
