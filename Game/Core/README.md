@@ -10,6 +10,8 @@ This folder contains the first engine-independent gameplay systems.
 - `battle-core.test.js` — automated tests for basic battle outcomes.
 - `summon-core.js` — initial Normal Summon, Tribute Summon, monster Set, and trusted Special Summon hook.
 - `summon-core.test.js` — automated tests for the initial summon prototype.
+- `duel-presentation-bridge.js` — translates summon and battle events into renderer-ready monster animation commands.
+- `duel-presentation-bridge.test.js` — tests the rules-to-presentation bridge.
 
 ## Run the tests
 Requires Node.js 18 or newer:
@@ -34,6 +36,6 @@ This is not yet a complete official Yu-Gi-Oh! TCG rules engine and is not yet a 
 
 The summoning system is still incomplete: it does not yet implement all official summon restrictions and exceptions, Flip Summons, Ritual/Fusion/Synchro/Xyz/Link/Pendulum procedures, Extra Monster Zones, or card-specific summon effects. Its generic Special Summon callback is only an integration hook and must be supplied by trusted rules code.
 
-The monster controller emits commands for a future renderer; it does not itself render models or animations. A graphics engine adapter and original or properly licensed assets are still required.
+The monster controller and presentation bridge emit commands for a future renderer; they do not themselves render models or animations. A real 3D engine adapter, monster models, rigs, animations, VFX, and audio assets are still required. A graphics engine adapter and original or properly licensed assets are still required.
 
 Never mark a card as fully supported merely because its effect data exists. Implement and test each effect and its interactions before claiming rules coverage.
