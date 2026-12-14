@@ -12,7 +12,7 @@
 <main>
 <div class="stats"><div class="stat">Your Deck <b id="deckYou">40</b></div><div class="stat">Your Graveyard <b id="gyYou">0</b></div><div class="stat">CPU Deck <b id="deckCpu">40</b></div><div class="stat">CPU Graveyard <b id="gyCpu">0</b></div><div class="stat">Turn <b id="turn">1 · YOU</b></div></div>
 <div id="phases"><span class="phase active" data-p="DRAW">DRAW</span><span class="phase" data-p="STANDBY">STANDBY</span><span class="phase" data-p="MAIN1">MAIN 1</span><span class="phase" data-p="BATTLE">BATTLE</span><span class="phase" data-p="MAIN2">MAIN 2</span><span class="phase" data-p="END">END</span></div>
-<div id="board"><section class="side"><h2>CPU FIELD</h2><div id="cpuField" class="field"></div></section><section class="side"><h2>YOUR FIELD</h2><div id="youField" class="field"></div></section></div>
+<div id="board"><section class="side"><h2>CPU FIELD</h2><div id="cpuField" class="field"></div><div id="cpuBackrow" class="field"></div></section><section class="side"><h2>YOUR FIELD</h2><div id="youField" class="field"></div><div id="youBackrow" class="field"></div></section></div>
 <section class="section"><b>YOUR HAND</b> <small id="handCount"></small><div id="hand" class="hand"></div></section>
 <section class="section"><div id="actions"><button id="summon" class="primary">Normal Summon Selected</button><button id="activateSpell">Activate Spell</button><button id="setTrap">Set Trap</button><button id="attack">Attack Selected CPU Monster</button><button id="next">Next Phase</button><button id="end">End Turn</button><button id="draw">Draw 1 (test)</button><button id="reset">Restart Duel</button></div></section>
 <section class="section"><div id="log" aria-live="polite">Preparing two shuffled 40-card decks and dealing five cards each…</div></section>
@@ -63,9 +63,13 @@ function render(){
  });
  const fieldHTML=cards=>cards.filter(c=>c.card_type==="monster").map(c=>"<div class='unit'><b>"+c.name+"</b><span class='tag'>"+c.position+"</span><small>ATK "+c.currentAtk+" · DEF "+c.currentDef+"</small></div>").join("")||"<small class='muted'>No monsters</small>";
  $("youField").innerHTML=fieldHTML(me().field);$("cpuField").innerHTML=fieldHTML(cpu().field);
+ const backrowHTML=cards=>cards.filter(c=>c.card_type==="spell"||c.card_type==="trap").map(c=>"<div class='unit'><b>"+c.name+"</b><span class='tag'>"+(c.position==="set"?"SET":"SPELL")+"</span></div>").join("")||"<small class='muted'>No back row cards</small>";
+ $("youBackrow").innerHTML=backrowHTML(me().field);$("cpuBackrow").innerHTML=backrowHTML(cpu().field);
  document.querySelectorAll(".phase").forEach((el,i)=>el.classList.toggle("active",i===phaseIndex));
  const picked=me().hand.find(c=>c.id===selected);
  $("summon").disabled=turnOwner!=="player"||!picked||picked.card_type!=="monster"||!["MAIN1","MAIN2"].includes(state.phase)||normalUsed||me().field.filter(c=>c.card_type==="monster").length>=5;
+ $("activateSpell").disabled=turnOwner!=="player"||!picked||picked.card_type!=="spell"||!["MAIN1","MAIN2"].includes(state.phase);
+ $("setTrap").disabled=turnOwner!=="player"||!picked||picked.card_type!=="trap"||!["MAIN1","MAIN2"].includes(state.phase)||me().field.filter(c=>c.card_type==="spell"||c.card_type==="trap").length>=5;
  $("attack").disabled=turnOwner!=="player"||state.phase!=="BATTLE"||!me().field.some(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn)||!cpu().field.some(c=>c.card_type==="monster");
  $("next").disabled=turnOwner!=="player"||phaseIndex>=phases.length-1;
  $("end").disabled=turnOwner!=="player";
