@@ -164,3 +164,10 @@ The prototype bootstrap still registers only one placeholder actor. A production
 When the rules core emits `MONSTER_REMOVED` with the exact `cardId`, the presentation bridge creates a `despawn` command for that card instance. Unity resolves the unique `actorId`, asks the scene spawner to destroy that actor if it was dynamically spawned, and removes the actor registration. A later command for the removed instance is rejected instead of falling back to another copy that shares the same monster profile.
 
 Despawn is intentionally separate from the destruction animation. A monster can leave the field for many reasons; the authoritative rules event decides when the actor is removed. If a visual destruction animation is required, send its presentation command first and send `MONSTER_REMOVED` only when the rules/UI lifecycle says the instance should be removed. Animation-completion acknowledgement is not implemented yet.
+
+
+## Authoritative monster zone movement
+
+When the rules layer has already changed a monster's zone, the host may forward a `MONSTER_MOVED` event containing the exact `cardId`, `playerId`, and destination `zone`. The presentation bridge maps it to a `walk` command. Unity resolves the player/zone pair against scene-authored anchors and moves the matching actor there while dispatching its configured Walk animation.
+
+This is presentation routing only. The event must be emitted after the authoritative duel state has been updated; this bridge does not move cards in the rules state, choose a destination, or validate whether a card effect permits movement. Unknown anchors are ignored by the Unity movement component.
