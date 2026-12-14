@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/yugioh/card.schema.json",
+  "title": "YUGIOH REALISTIC DUEL Card Record",
+  "description": "Engine-independent prototype schema. Populate only with original test data or card data that may lawfully be used.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "card_type",
+    "data_status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "card_type": {
+      "type": "string",
+      "enum": [
+        "monster",
+        "spell",
+        "trap"
+      ]
+    },
+    "monster": {
+      "type": "object",
+      "properties": {
+        "attribute": {
+          "type": "string"
+        },
+        "monster_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 13
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "link_rating": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attack": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "defense": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "summoning_methods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "effect_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "asset_keys": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "portrait": {
+          "type": "string"
+        },
+        "summon_animation": {
+          "type": "string"
+        },
+        "attack_animation": {
+          "type": "string"
+        },
+        "audio_profile": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "data_status": {
+      "type": "string",
+      "enum": [
+        "placeholder",
+        "researched",
+        "implemented",
+        "tested",
+        "licensed"
+      ]
+    },
+    "source_notes": {
+      "type": "string"
+    },
+    "rights_status": {
+      "type": "string",
+      "enum": [
+        "original",
+        "licensed",
+        "public_domain",
+        "not_cleared",
+        "unknown"
+      ]
+    }
+  },
+  "additionalProperties": false
+}
