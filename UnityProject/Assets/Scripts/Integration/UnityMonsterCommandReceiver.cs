@@ -176,6 +176,21 @@ namespace YugiohRealisticDuel
                 }
             }
 
+            if (command.action == "attack" && binding.actorRoot != null &&
+                command.payload != null &&
+                !string.IsNullOrWhiteSpace(command.payload.targetCardId))
+            {
+                ActorBinding targetBinding;
+                if (actorMap.TryGetValue(command.payload.targetCardId, out targetBinding) &&
+                    targetBinding != null && targetBinding.actorRoot != null)
+                {
+                    UnityMonsterZoneMovement movement =
+                        binding.actorRoot.GetComponent<UnityMonsterZoneMovement>();
+                    if (movement != null)
+                        movement.TurnToward(targetBinding.actorRoot);
+                }
+            }
+
             if (targetAnimator != null)
                 DispatchAnimation(targetAnimator, command);
             else if (binding.actorRoot != null)
