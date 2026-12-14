@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test Game/Core/duel-core.test.js"
+    "test": "node --test Game/Core/*.test.js"
   }
 }
