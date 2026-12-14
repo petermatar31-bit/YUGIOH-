@@ -4,6 +4,8 @@ This folder contains the first engine-independent gameplay systems.
 
 ## Files
 - `duel-core.js` — duel state, effect handler registry, initial generic effect handlers, activation queue, prototype chain resolution, and turn advance.
+- `zone-core.js` — explicit prototype actions for setting Traps, activating/replacing Field Spells, moving field cards to the Graveyard or Banished Zone, recovering cards, and testing Extra Deck placement into shared Extra Monster Zones.
+- `zone-core.test.js` — tests for field-zone movement and Extra Deck zone occupancy.
 - `duel-core.test.js` — automated tests for the initial core behavior.
 - `monster-presentation.js` — renderer-independent actor controller that maps monster actions to animation/VFX/audio profile data.
 - `battle-core.js` — initial Battle Phase attack declaration and battle outcome prototype.
@@ -32,6 +34,7 @@ npm test
 - Initial summoning support: five Main Monster Zone slots, Level-based tribute requirements for the basic prototype, face-up Normal Summon, face-down Defense Position Set, and a trusted Special Summon legality hook.
 - Advanced summon framework with trusted method-specific validators for Ritual, Fusion, Synchro, Xyz, Link, and Pendulum; validated material movement to Graveyard, banishment, face-up Extra Deck, or Xyz overlay materials.
 - Initial Battle Phase prototype: attack declaration, direct attacks, attack-position battles, defense-position battles, battle damage, and basic attack-use flags.
+- Prototype zone actions: face-down Trap placement in a real Spell/Trap slot, dedicated Field Spell placement/replacement, field-to-Graveyard and field-to-Banished movement, recovery from either zone to hand, and a clearly labeled Extra Deck test summon into one of two shared Extra Monster Zones.
 - Monster presentation commands for idle, movement, summon, attack, reactions, victory, defeat, and destruction.
 
 ## Important limitations
@@ -39,7 +42,7 @@ This is not yet a complete official Yu-Gi-Oh! TCG rules engine and is not yet a 
 
 The summoning system is still incomplete: it does not yet implement all official summon restrictions and exceptions, Flip Summons, complete Ritual/Fusion/Synchro/Xyz/Link/Pendulum procedures, Link-arrow and Extra Monster Zone legality, or card-specific summon effects. The advanced summon framework only executes a method when a trusted rules validator is registered; it does not contain all official material recipes or summon restrictions yet. Its generic Special Summon callback is only an integration hook and must be supplied by trusted rules code.
 
-The monster controller and presentation bridge emit commands for a future renderer; they do not themselves render models or animations. A real 3D engine adapter, monster models, rigs, animations, VFX, and audio assets are still required. A graphics engine adapter and original or properly licensed assets are still required.
+The zone action module and browser playtest are still a limited prototype: they do not implement all card-specific restrictions, Trap response windows, full Field Spell effects, official Extra Deck summon procedures, Link arrows, or all official zone rules. The monster controller and presentation bridge emit commands for a future renderer; they do not themselves render models or animations. A real 3D engine adapter, monster models, rigs, animations, VFX, and audio assets are still required. A graphics engine adapter and original or properly licensed assets are still required.
 
 Never mark a card as fully supported merely because its effect data exists. Implement and test each effect and its interactions before claiming rules coverage.
 
