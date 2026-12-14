@@ -71,6 +71,16 @@ h1{color:#8deeff;text-shadow:0 0 12px #22cfff88;letter-spacing:.04em}
 .card.trap:after{background:radial-gradient(circle,#f1c2d155,transparent 45%),linear-gradient(145deg,#602d50,#251d3d,#a44f76)}
 #cpuSide h2:before,#playerSide h2:before{display:inline-grid;place-items:center;width:25px;height:25px;margin-right:7px;border-radius:50%;border:2px solid #a5f8ff;background:radial-gradient(circle at 35% 30%,#d8ffff,#1495bb 45%,#06192c 75%);color:#041827;font:900 8px system-ui;box-shadow:0 0 12px #25dfff88;vertical-align:middle}
 #cpuSide h2:before{content:'CPU'}#playerSide h2:before{content:'YOU'}
+
+/* PERSISTENT MONSTER IDLE PRESENCE: hologram breathes and floats while it remains on the field */
+@keyframes monster-idle-float{0%,100%{transform:translate(-50%,-50%) translateY(1px) scale(1)}50%{transform:translate(-50%,-50%) translateY(-5px) scale(1.035)}}
+@keyframes monster-idle-glow{0%,100%{opacity:.48;filter:blur(1px)}50%{opacity:.9;filter:blur(4px)}}
+.zone.monster-zone:not(.empty){background:radial-gradient(ellipse at 50% 44%,#39eaff44,transparent 60%),linear-gradient(145deg,#287b91,#0a3856 65%,#061d35);box-shadow:inset 0 0 22px #43eaff66,0 0 15px #30dfff88;animation:monster-zone-pulse 3.8s ease-in-out infinite}
+.zone.monster-zone:not(.empty) .zone-card{position:relative;z-index:2;padding-top:39px;color:#eaffff;text-shadow:0 0 7px #2deaff,0 1px 3px #001;}
+.zone.monster-zone:not(.empty) .zone-card:before{content:'';position:absolute;z-index:-1;left:50%;top:20px;width:27px;height:35px;transform:translate(-50%,-50%);clip-path:polygon(50% 0,67% 16%,83% 13%,100% 38%,78% 48%,88% 100%,60% 82%,50% 100%,40% 82%,12% 100%,22% 48%,0 38%,17% 13%,33% 16%);background:linear-gradient(90deg,#83f8ff,#efffff 45%,#35b9e9);box-shadow:0 0 18px #4deaff;filter:drop-shadow(0 0 8px #42eaff);animation:monster-idle-float 2.8s ease-in-out infinite;}
+.zone.monster-zone:not(.empty) .zone-card:after{content:'';position:absolute;left:50%;top:20px;width:46px;height:46px;border-radius:50%;background:#31dcff55;transform:translate(-50%,-50%);z-index:-2;animation:monster-idle-glow 2.8s ease-in-out infinite}
+@keyframes monster-zone-pulse{0%,100%{box-shadow:inset 0 0 18px #43eaff55,0 0 9px #30dfff55}50%{box-shadow:inset 0 0 27px #43eaff99,0 0 17px #30dfffaa}}
+@media(prefers-reduced-motion:reduce){.zone.monster-zone:not(.empty),.zone.monster-zone:not(.empty) .zone-card:before,.zone.monster-zone:not(.empty) .zone-card:after{animation:none}}
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
