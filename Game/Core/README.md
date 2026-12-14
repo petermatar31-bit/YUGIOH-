@@ -50,4 +50,5 @@ Never mark a card as fully supported merely because its effect data exists. Impl
 ## Arena and renderer documentation
 - See [Arena Scene Specification](../../docs/ARENA_SCENE_SPEC.md) for the physical arena layout, camera modes, Android graphics tiers, and vertical-slice acceptance criteria.
 - See [Rendering Layer Contract](../Rendering/README.md) for the engine-neutral adapter boundary and command-handling requirements.
+- The browser playtest now has a CSS perspective arena, holographic placeholder silhouettes, 3D card tilt/shine, and short summon/attack/spell/trap overlays. These are presentation effects only, not actual 3D monster meshes or a native 3D engine.
 - These documents are specifications only. A real 3D scene, renderer adapter, and Android build remain unimplemented.
