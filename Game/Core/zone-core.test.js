@@ -42,3 +42,18 @@ test("Zone actions reject non-turn-player and non-Main-Phase actions", () => {
   state.phase = "BATTLE";
   assert.throws(() => setSpellTrap(state, { playerId: "p1", cardId: "t1" }), /Main Phase/);
 });
+
+test("Extra Monster Zones are shared between both players", () => {
+  const state = setup({ extraDeck: [{ id: "x2", card_type: "monster", level: 6 }] });
+  state.players[1].field.push({ id: "opponent-extra", card_type: "monster", zone: "extra_monster_1" });
+  const result = specialSummonExtraDeckPrototype(state, { playerId: "p1", cardId: "x2", canSpecialSummon: () => true });
+  assert.equal(result.zone, "extra_monster_2");
+});
+test("Extra Deck prototype summon is rejected when both shared Extra Monster Zones are occupied", () => {
+  const state = setup({ extraDeck: [{ id: "x3", card_type: "monster", level: 6 }] });
+  state.players[1].field.push(
+    { id: "opponent-extra-1", card_type: "monster", zone: "extra_monster_1" },
+    { id: "opponent-extra-2", card_type: "monster", zone: "extra_monster_2" }
+  );
+  assert.throws(() => specialSummonExtraDeckPrototype(state, { playerId: "p1", cardId: "x3", canSpecialSummon: () => true }), /Both shared Extra Monster Zones/);
+});
