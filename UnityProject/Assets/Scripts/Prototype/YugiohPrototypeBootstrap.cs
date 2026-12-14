@@ -8,7 +8,7 @@ namespace YugiohRealisticDuel
         private Camera tacticalCamera;
         private Camera firstPersonCamera;
         private Camera cinematicCamera;
-        private Transform placeholderMonster;
+        private Transform placeholderMonster;\n        private UnityMonsterCommandReceiver commandReceiver;
         private Vector3 monsterHome;
         private float walkOffset;
         private string status = "Prototype arena ready";
@@ -103,7 +103,7 @@ namespace YugiohRealisticDuel
         private void CreateMonsterPlaceholder()
         {
             var root = new GameObject("Original Placeholder Monster Actor");
-            placeholderMonster = root.transform;
+            placeholderMonster = root.transform;\n            root.AddComponent<UnityPrototypeMonsterActor>();
             monsterHome = new Vector3(0f, 2f, -3f);
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Placeholder Body";
@@ -125,6 +125,13 @@ namespace YugiohRealisticDuel
             SetMaterial(staff, new Color(0.72f, 0.58f, 0.25f));
             root.transform.position = monsterHome;
             CreateLabel("TEST MONSTER", new Vector3(0f, 0.04f, -1.1f), 0.9f, accentColor);
+        }
+
+        private void CreateCommandReceiver()
+        {
+            var receiverObject = new GameObject("Presentation Command Receiver");
+            commandReceiver = receiverObject.AddComponent<UnityMonsterCommandReceiver>();
+            commandReceiver.RegisterActor("dark-magician-placeholder", placeholderMonster);
         }
 
         private void CreateCameras()
