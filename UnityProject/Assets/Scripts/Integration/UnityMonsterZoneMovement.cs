@@ -60,6 +60,25 @@ namespace YugiohRealisticDuel
                 anchor != null;
         }
 
+        /// <summary>
+        /// Rotates in place toward a registered scene actor, for targeted
+        /// attack presentation. The target must be resolved by the receiver;
+        /// no position or rotation is accepted from command JSON.
+        /// </summary>
+        public bool TurnToward(Transform target)
+        {
+            if (target == null) return false;
+
+            Vector3 direction = target.position - transform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude <= 0.001f) return false;
+
+            Quaternion targetRotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
+            if (activeMove != null) StopCoroutine(activeMove);
+            activeMove = StartCoroutine(TurnRoutine(targetRotation));
+            return true;
+        }
+
         private IEnumerator MoveRoutine(Transform anchor)
         {
             Vector3 startPosition = transform.position;
