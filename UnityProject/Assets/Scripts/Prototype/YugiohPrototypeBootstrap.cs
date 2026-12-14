@@ -8,7 +8,8 @@ namespace YugiohRealisticDuel
         private Camera tacticalCamera;
         private Camera firstPersonCamera;
         private Camera cinematicCamera;
-        private Transform placeholderMonster;\n        private UnityMonsterCommandReceiver commandReceiver;
+        private Transform placeholderMonster;
+        private UnityMonsterCommandReceiver commandReceiver;
         private Vector3 monsterHome;
         private float walkOffset;
         private string status = "Prototype arena ready";
@@ -103,7 +104,8 @@ namespace YugiohRealisticDuel
         private void CreateMonsterPlaceholder()
         {
             var root = new GameObject("Original Placeholder Monster Actor");
-            placeholderMonster = root.transform;\n            root.AddComponent<UnityPrototypeMonsterActor>();
+            placeholderMonster = root.transform;
+            root.AddComponent<UnityPrototypeMonsterActor>();
             monsterHome = new Vector3(0f, 2f, -3f);
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Placeholder Body";
@@ -195,7 +197,8 @@ namespace YugiohRealisticDuel
 
         private void OnGUI()
         {
-            GUI.Box(new Rect(12, 12, 270, 82), "YUGIOH REALISTIC DUEL\nVISUAL PROTOTYPE");
+            GUI.Box(new Rect(12, 12, 270, 82), "YUGIOH REALISTIC DUEL
+VISUAL PROTOTYPE");
             GUI.Label(new Rect(24, 52, 245, 24), status);
             float y = Screen.height - 58f;
             if (GUI.Button(new Rect(12, y, 112, 42), "TACTICAL")) SetCameraMode(0);
