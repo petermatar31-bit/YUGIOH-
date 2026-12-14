@@ -86,7 +86,7 @@ function render(){
  $("handCount").textContent="("+me().hand.length+" cards)";
  $("hand").innerHTML="";
  me().hand.forEach(card=>{
-  const b=document.createElement("button");b.className="card"+(selected===card.id?" selected":"");
+  const b=document.createElement("button");b.className="card "+card.card_type+(selected===card.id?" selected":"");
   b.innerHTML="<b>"+card.name+"</b><span class='tag'>"+card.card_type+"</span><small>"+(card.card_type==="monster"?"Level "+card.level+" · "+card.atk+"/"+card.def:card.description)+"</small>";
   b.onclick=()=>{selected=card.id;selectedLocation="hand";say(card.name+" selected. "+(card.card_type==="monster"?"You can Normal Summon it during Main Phase if the field and summon allowance permit.":"Spell/Trap card selected. Its action system is the next development stage."));render();};
   $("hand").appendChild(b);
