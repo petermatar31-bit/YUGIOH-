@@ -77,3 +77,15 @@ A task is complete only when the relevant files exist and the feature has been t
 - [ ] Create an asset production and rights-tracking workflow.
 - [ ] Add monster presentation profiles in batches.
 - [ ] Profile asset loading, LODs, memory, and thermal performance on Android.
+
+
+## Summoning system prototype
+- [x] Add initial Normal Summon and Tribute Summon functions.
+- [x] Add face-down Defense Position monster Set.
+- [x] Add five-slot Main Monster Zone allocation.
+- [x] Track each player's Normal Summon/Set allowance.
+- [x] Add a trusted legality hook for future Special Summon procedures.
+- [ ] Implement complete official summon restrictions and card-specific exceptions.
+- [ ] Implement Flip, Ritual, Fusion, Synchro, Xyz, Link, and Pendulum procedures.
+- [ ] Add Extra Monster Zones and linked-zone legality.
+- [ ] Connect summon events to 3D summon animations and arena placement.
