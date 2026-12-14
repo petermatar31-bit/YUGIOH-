@@ -33,7 +33,10 @@ function duelWithDarkMagician() {
         level: 7,
         attack: 2500,
         defense: 2100
-      }], field: [\n        { id: "tribute-a", card_type: "monster", level: 4, zone: "monster_1" },\n        { id: "tribute-b", card_type: "monster", level: 4, zone: "monster_2" }\n      ] },
+      }], field: [
+        { id: "tribute-a", card_type: "monster", level: 4, zone: "monster_1" },
+        { id: "tribute-b", card_type: "monster", level: 4, zone: "monster_2" }
+      ] },
       { id: "p2" }
     ],
     turnPlayerId: "p1",
