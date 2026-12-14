@@ -47,7 +47,7 @@ namespace YugiohRealisticDuel
         [SerializeField] private bool logAcceptedCommands;
 
         private readonly Dictionary<string, ActorBinding> actorMap =
-            new Dictionary<string, Animator>(StringComparer.Ordinal);
+            new Dictionary<string, ActorBinding>(StringComparer.Ordinal);
         private long lastSequence;
 
         private static readonly HashSet<string> AllowedActions = new HashSet<string>(
