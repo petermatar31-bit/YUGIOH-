@@ -131,3 +131,12 @@ This Editor utility is source-added but has not been compiled or run in Unity in
 The Unity Editor menu item `YUGIOH > Validate Selected Monster Prefab` performs read-only structural checks on the selected prefab or scene actor. It reports renderer presence and world bounds, Animator/controller presence, required trigger parameters, and Animator states that have no Motion assigned.
 
 A PASS means only that these structural checks passed. It does not prove the clips play correctly, the rig deforms correctly, the model is correctly oriented, the prefab spawns in the arena, or Android performance is acceptable. A missing Motion is reported as a warning because the controller scaffold intentionally starts without clips.
+
+
+## Scene-authored monster orientation
+
+The zone movement component now supports an in-place `TurnToZone(playerId, zoneId)` operation. It resolves the requested zone through the same Inspector-configured anchor table used for movement, then smoothly rotates the actor to that anchor's authored rotation without changing its position. The receiver routes authoritative `turn` commands to this operation when the event includes a known player and zone.
+
+For predictable results, orient each zone anchor in the Unity scene so its forward direction represents the intended monster facing. The existing optional arena-center facing behavior remains available for zone movement. Turn requests with unknown zone keys are ignored by the movement component; no arbitrary rotation values are accepted from command JSON.
+
+This is source-level integration only. The rotation coroutine and Animator turn trigger have not yet been tested together in Unity.
