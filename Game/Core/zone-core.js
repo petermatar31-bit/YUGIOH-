@@ -80,7 +80,7 @@ export function specialSummonExtraDeckPrototype(state, { playerId, cardId, canSp
   const zone = freeZone(player, "extra_monster_", 2);
   if (!zone) throw new Error("Both Extra Monster Zones are occupied.");
   player.extraDeck = player.extraDeck.filter((entry) => entry.id !== cardId);
-  player.field.push({ ...card, zone, position: "attack", face_up: true, hasAttackedThisTurn: false });
+  player.field.push({ ...card, ownerId: playerId, zone, position: "attack", face_up: true, hasAttackedThisTurn: false });
   state.eventLog.push({ type: "MONSTER_SUMMONED", summonType: "EXTRA_DECK_TEST_SUMMON", playerId, cardId, zone, fromZone: "extraDeck" });
   return { cardId, zone };
 }
