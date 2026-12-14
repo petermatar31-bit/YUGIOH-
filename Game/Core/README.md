@@ -42,3 +42,9 @@ The summoning system is still incomplete: it does not yet implement all official
 The monster controller and presentation bridge emit commands for a future renderer; they do not themselves render models or animations. A real 3D engine adapter, monster models, rigs, animations, VFX, and audio assets are still required. A graphics engine adapter and original or properly licensed assets are still required.
 
 Never mark a card as fully supported merely because its effect data exists. Implement and test each effect and its interactions before claiming rules coverage.
+
+
+## Arena and renderer documentation
+- See [Arena Scene Specification](../../docs/ARENA_SCENE_SPEC.md) for the physical arena layout, camera modes, Android graphics tiers, and vertical-slice acceptance criteria.
+- See [Rendering Layer Contract](../Rendering/README.md) for the engine-neutral adapter boundary and command-handling requirements.
+- These documents are specifications only. A real 3D scene, renderer adapter, and Android build remain unimplemented.
