@@ -124,3 +124,10 @@ The Unity Editor menu item `YUGIOH > Create Starter Monster Animator Controller`
 The tool creates the controller structure and Any State trigger transitions only. It does **not** create, import, or animate a character: the generated states have no motion clips. After creating it, assign real original/licensed clips to the matching states, review transition timing and interruption behavior, and assign the controller to the model's Animator in the Inspector. The tool overwrites the controller at the documented output path when run again, so preserve any customized controller before regenerating it.
 
 This Editor utility is source-added but has not been compiled or run in Unity in this environment.
+
+
+## Selected monster prefab validation
+
+The Unity Editor menu item `YUGIOH > Validate Selected Monster Prefab` performs read-only structural checks on the selected prefab or scene actor. It reports renderer presence and world bounds, Animator/controller presence, required trigger parameters, and Animator states that have no Motion assigned.
+
+A PASS means only that these structural checks passed. It does not prove the clips play correctly, the rig deforms correctly, the model is correctly oriented, the prefab spawns in the arena, or Android performance is acceptable. A missing Motion is reported as a warning because the controller scaffold intentionally starts without clips.
