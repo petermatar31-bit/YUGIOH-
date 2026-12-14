@@ -51,7 +51,7 @@ function makeDeck(prefix){
  cards.find(c=>c.name==="Field Repair").spell_kind="field";
  return {main:cards,extra,side:[]};
 }
-let state,selected=null,selectedLocation="hand",phaseIndex=0,normalUsed=false,turnOwner="player",turnNumber=1,pendingCpuAttack=null;
+let state,selected=null,selectedLocation="hand",selectedTargetId=null,phaseIndex=0,normalUsed=false,turnOwner="player",turnNumber=1,pendingCpuAttack=null;
 const phases=["DRAW","STANDBY","MAIN1","BATTLE","MAIN2","END"];
 const me=()=>state.players.find(p=>p.id==="player"),cpu=()=>state.players.find(p=>p.id==="cpu");
 function say(s){$("log").textContent=s;}
@@ -59,7 +59,7 @@ function setup(){
  const p={id:"player",lifePoints:8000,decks:makeDeck("p")},c={id:"cpu",lifePoints:8000,decks:makeDeck("c")};
  prepareDuelDecks(p,c);
  state=createDuelState({players:[p,c],turnPlayerId:"player",phase:"DRAW"});
- selected=null;selectedLocation="hand";phaseIndex=0;normalUsed=false;turnOwner="player";turnNumber=1;pendingCpuAttack=null;
+ selected=null;selectedLocation="hand";selectedTargetId=null;phaseIndex=0;normalUsed=false;turnOwner="player";turnNumber=1;pendingCpuAttack=null;
  say("Both decks shuffled. You and CPU each received 5 cards. Select a card in your hand to inspect it.");
  render();
 }
@@ -76,7 +76,7 @@ function render(){
   b.onclick=()=>{selected=card.id;selectedLocation="hand";say(card.name+" selected. "+(card.card_type==="monster"?"You can Normal Summon it during Main Phase if the field and summon allowance permit.":"Spell/Trap card selected. Its action system is the next development stage."));render();};
   $("hand").appendChild(b);
  });
- const zoneCard=(id,card,kind,ownerId=null)=>{const el=$(id);if(!el)return;el.classList.toggle("empty",!card);el.classList.toggle("monster-zone",kind==="monster");el.classList.toggle("spell-zone",kind==="spell"||kind==="trap");el.classList.toggle("selected-zone",!!card&&selected===card.id);const label=el.querySelector(".zone-card");if(label)label.textContent=card?(card.position==="set"?"Face-down card":card.name+(kind==="monster"?" · "+(card.currentAtk??card.atk)+"/"+(card.currentDef??card.def):"")):"Empty";el.onclick=card&&ownerId==="player"?()=>{selected=card.id;selectedLocation="field";say(card.name+" selected on your field. Choose a field action.");render();}:null;};
+ const zoneCard=(id,card,kind,ownerId=null)=>{const el=$(id);if(!el)return;el.classList.toggle("empty",!card);el.classList.toggle("monster-zone",kind==="monster");el.classList.toggle("spell-zone",kind==="spell"||kind==="trap");el.classList.toggle("selected-zone",!!card&&(selected===card.id||selectedTargetId===card.id));const label=el.querySelector(".zone-card");if(label)label.textContent=card?(card.position==="set"?"Face-down card":card.name+(kind==="monster"?" · "+(card.currentAtk??card.atk)+"/"+(card.currentDef??card.def):"")):"Empty";el.onclick=card&&kind==="monster"&&ownerId==="cpu"&&turnOwner==="player"&&state.phase==="BATTLE"?()=>{selectedTargetId=card.id;say("Attack target selected: "+card.name+". Now choose your attacking monster and press Attack.");render();}:card&&ownerId==="player"?()=>{selected=card.id;selectedLocation="field";say(card.name+" selected on your field. Choose a field action.");render();}:null;};
  const drawZones=(player,prefix)=>{
   const monsters=player.field.filter(c=>c.card_type==="monster");
   const spells=player.field.filter(c=>(c.card_type==="spell"||c.card_type==="trap")&&c.zone!=="field_spell");
@@ -100,7 +100,8 @@ function render(){
  $("recoverBanished").disabled=turnOwner!=="player"||!me().banished.length||!["MAIN1","MAIN2"].includes(state.phase);
  $("extraSummon").disabled=turnOwner!=="player"||!me().extraDeck.length||!["MAIN1","MAIN2"].includes(state.phase)||me().field.filter(c=>c.card_type==="monster"&&/^extra_monster_[1-2]$/.test(c.zone||"")).length>=2;
  $("setTrap").disabled=turnOwner!=="player"||!picked||picked.card_type!=="trap"||!["MAIN1","MAIN2"].includes(state.phase)||me().field.filter(c=>(c.card_type==="spell"||c.card_type==="trap")&&/^spell_trap_[1-5]$/.test(c.zone||"")).length>=5;
- $("attack").disabled=turnOwner!=="player"||state.phase!=="BATTLE"||!me().field.some(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn)||!cpu().field.some(c=>c.card_type==="monster");
+ $("attack").disabled=turnOwner!=="player"||state.phase!=="BATTLE"||!me().field.some(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn)||(cpu().field.some(c=>c.card_type==="monster")?!cpu().field.some(c=>c.id===selectedTargetId):!!selectedTargetId);
+ $("attack").textContent=cpu().field.some(c=>c.card_type==="monster")?"Attack Selected Target":"Direct Attack";
  $("respondTrap").disabled=!pendingCpuAttack||!me().field.some(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
  $("allowCpuAttack").disabled=!pendingCpuAttack;
  $("next").disabled=turnOwner!=="player"||phaseIndex>=phases.length-1;
@@ -150,10 +151,16 @@ $("setTrap").onclick=()=>{
 };
 $("attack").onclick=()=>{
  try{
-  const attacker=me().field.find(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);
-  const target=cpu().field.find(c=>c.card_type==="monster");
-  if(!attacker)throw new Error("You need an available Attack Position monster.");
-  const a=declareAttack(state,{attackerControllerId:"player",attackerCardId:attacker.id,targetCardId:target?.id??null});
+  const availableAttackers=me().field.filter(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);
+  const attacker=selectedLocation==="field"?availableAttackers.find(c=>c.id===selected):null;
+  const chosenAttacker=attacker||availableAttackers[0];
+  const opposingMonsters=cpu().field.filter(c=>c.card_type==="monster");
+  const target=opposingMonsters.find(c=>c.id===selectedTargetId)||null;
+  if(opposingMonsters.length&&!target)throw new Error("Tap an opposing monster to select your attack target.");
+  if(!opposingMonsters.length&&selectedTargetId)throw new Error("No opposing monster is available; use Direct Attack.");
+  if(!chosenAttacker)throw new Error("You need an available Attack Position monster.");
+  const a=declareAttack(state,{attackerControllerId:"player",attackerCardId:chosenAttacker.id,targetCardId:target?.id??null});
+  selectedTargetId=null;
   const cpuTrap=cpu().field.find(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
   if(cpuTrap){
    const response=activateTrapAgainstAttack(state,{defenderId:"cpu",trapCardId:cpuTrap.id,attack:a});
