@@ -28,6 +28,7 @@ namespace YugiohRealisticDuel
             public long sequence;
             public string kind;
             public string monsterId;
+            public string actorId;
             public string action;
             public string animation;
             public string vfxProfile;
@@ -38,6 +39,7 @@ namespace YugiohRealisticDuel
         [Serializable]
         public sealed class ActorBinding
         {
+            public string actorId;
             public string monsterId;
             public Transform actorRoot;
             public Animator animator;
@@ -60,13 +62,17 @@ namespace YugiohRealisticDuel
             actorMap.Clear();
             foreach (ActorBinding binding in actors)
             {
-                if (binding == null || string.IsNullOrWhiteSpace(binding.monsterId) ||
+                if (binding == null ||
+                    string.IsNullOrWhiteSpace(binding.actorId) &&
+                    string.IsNullOrWhiteSpace(binding.monsterId) ||
                     binding.actorRoot == null && binding.animator == null)
                     continue;
 
-                // First valid registration wins; duplicate IDs are ignored.
-                if (!actorMap.ContainsKey(binding.monsterId))
-                    actorMap.Add(binding.monsterId, binding);
+                // Instance identity is preferred; profile ID remains a legacy fallback.
+                string key = string.IsNullOrWhiteSpace(binding.actorId)
+                    ? binding.monsterId : binding.actorId;
+                if (!actorMap.ContainsKey(key))
+                    actorMap.Add(key, binding);
             }
         }
 
@@ -112,8 +118,11 @@ namespace YugiohRealisticDuel
                 return Reject("Unsupported action.");
 
             ActorBinding binding;
-            if (!actorMap.TryGetValue(command.monsterId, out binding))
-                return Reject("No registered actor for monsterId: " + command.monsterId);
+            string actorKey = string.IsNullOrWhiteSpace(command.actorId)
+                ? command.monsterId : command.actorId;
+            if (!actorMap.TryGetValue(actorKey, out binding) &&
+                !actorMap.TryGetValue(command.monsterId, out binding))
+                return Reject("No registered actor for actorId/monsterId: " + actorKey);
 
             // Commit sequence only after envelope and actor validation succeed.
             lastSequence = command.sequence;
@@ -152,11 +161,20 @@ namespace YugiohRealisticDuel
         /// <summary>Registers a scene actor without requiring an Animator Controller.</summary>
         public void RegisterActor(string monsterId, Transform actorRoot, Animator animator = null)
         {
-            if (string.IsNullOrWhiteSpace(monsterId) || (actorRoot == null && animator == null))
-                throw new ArgumentException("A monster ID and actor reference are required.");
+            RegisterActor(monsterId, monsterId, actorRoot, animator);
+        }
 
-            actorMap[monsterId] = new ActorBinding
+        /// <summary>Registers one card instance independently of its monster profile.</summary>
+        public void RegisterActor(string actorId, string monsterId,
+            Transform actorRoot, Animator animator = null)
+        {
+            if (string.IsNullOrWhiteSpace(actorId) || string.IsNullOrWhiteSpace(monsterId) ||
+                (actorRoot == null && animator == null))
+                throw new ArgumentException("Actor ID, monster ID, and actor reference are required.");
+
+            actorMap[actorId] = new ActorBinding
             {
+                actorId = actorId,
                 monsterId = monsterId,
                 actorRoot = actorRoot,
                 animator = animator
