@@ -10,8 +10,9 @@ The presentation flow is:
 2. `createDuelPresentationBridge` translates supported events into renderer-independent monster commands.
 3. `createUnityCommandAdapter` wraps each command in the versioned envelope.
 4. `createUnityPresentationSender` serializes commands in order.
-5. `createUnityWebGLTransport` forwards each envelope through Unity WebGL's `SendMessage` API.
-6. `UnityMonsterCommandReceiver.ReceiveJsonFromWebGL(string)` validates the envelope and triggers an allow-listed Animator parameter.
+5. `createUnityDuelEventPipeline` sends bridge-produced commands through the ordered sender.
+6. `createUnityWebGLTransport` forwards each envelope through Unity WebGL's `SendMessage` API.
+7. `UnityMonsterCommandReceiver.ReceiveJsonFromWebGL(string)` validates the envelope and dispatches it to a registered actor.
 
 ## Browser-to-Unity WebGL transport
 
@@ -80,3 +81,10 @@ One command is one JSON object:
 - The WebGL transport is an adapter, not a complete host page or a built Unity WebGL game.
 - No Unity Editor compilation, WebGL build, Android browser runtime test, or end-to-end animation test has been performed.
 - The existing rules core remains a prototype, not a complete official Yu-Gi-Oh! rules engine.
+
+
+## Prototype actor response
+
+The generated prototype arena now creates a `Presentation Command Receiver`, registers the placeholder under the presentation ID `dark-magician-placeholder`, and adds `UnityPrototypeMonsterActor` to the placeholder root. When no Animator is assigned, the receiver uses this lightweight transform-based actor for summon, walk, turn, attack, damage reaction, victory, defeat, destruction, and idle demonstrations. This is temporary placeholder motion, not a production character rig or Dark Magician model.
+
+The JavaScript `createUnityDuelEventPipeline` connects events from the existing presentation bridge to the sender. It only forwards commands returned by that bridge; it does not decide whether an action is legal. The host still needs to create the presentation registry/card catalog and call the pipeline after authoritative rules events.

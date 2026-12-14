@@ -9,6 +9,7 @@ namespace YugiohRealisticDuel
         private Camera firstPersonCamera;
         private Camera cinematicCamera;
         private Transform placeholderMonster;
+        private UnityMonsterCommandReceiver commandReceiver;
         private Vector3 monsterHome;
         private float walkOffset;
         private string status = "Prototype arena ready";
@@ -54,6 +55,7 @@ namespace YugiohRealisticDuel
             CreateZones(-1);
             CreateZones(1);
             CreateMonsterPlaceholder();
+            CreateCommandReceiver();
             CreateCameras();
             CreateLabel("YUGIOH REALISTIC DUEL", new Vector3(0f, 0.04f, 0f), 2.2f, accentColor);
         }
@@ -105,6 +107,8 @@ namespace YugiohRealisticDuel
             var root = new GameObject("Original Placeholder Monster Actor");
             placeholderMonster = root.transform;
             monsterHome = new Vector3(0f, 2f, -3f);
+            root.transform.position = monsterHome;
+            root.AddComponent<UnityPrototypeMonsterActor>();
             var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             body.name = "Placeholder Body";
             body.transform.SetParent(root.transform, false);
@@ -125,6 +129,13 @@ namespace YugiohRealisticDuel
             SetMaterial(staff, new Color(0.72f, 0.58f, 0.25f));
             root.transform.position = monsterHome;
             CreateLabel("TEST MONSTER", new Vector3(0f, 0.04f, -1.1f), 0.9f, accentColor);
+        }
+
+        private void CreateCommandReceiver()
+        {
+            var receiverObject = new GameObject("Presentation Command Receiver");
+            commandReceiver = receiverObject.AddComponent<UnityMonsterCommandReceiver>();
+            commandReceiver.RegisterActor("dark-magician-placeholder", placeholderMonster);
         }
 
         private void CreateCameras()
@@ -188,7 +199,8 @@ namespace YugiohRealisticDuel
 
         private void OnGUI()
         {
-            GUI.Box(new Rect(12, 12, 270, 82), "YUGIOH REALISTIC DUEL\nVISUAL PROTOTYPE");
+            GUI.Box(new Rect(12, 12, 270, 82), "YUGIOH REALISTIC DUEL
+VISUAL PROTOTYPE");
             GUI.Label(new Rect(24, 52, 245, 24), status);
             float y = Screen.height - 58f;
             if (GUI.Button(new Rect(12, y, 112, 42), "TACTICAL")) SetCameraMode(0);

@@ -39,14 +39,15 @@ namespace YugiohRealisticDuel
         public sealed class ActorBinding
         {
             public string monsterId;
+            public Transform actorRoot;
             public Animator animator;
         }
 
         [SerializeField] private ActorBinding[] actors = Array.Empty<ActorBinding>();
         [SerializeField] private bool logAcceptedCommands;
 
-        private readonly Dictionary<string, Animator> actorMap =
-            new Dictionary<string, Animator>(StringComparer.Ordinal);
+        private readonly Dictionary<string, ActorBinding> actorMap =
+            new Dictionary<string, ActorBinding>(StringComparer.Ordinal);
         private long lastSequence;
 
         private static readonly HashSet<string> AllowedActions = new HashSet<string>(
@@ -60,12 +61,12 @@ namespace YugiohRealisticDuel
             foreach (ActorBinding binding in actors)
             {
                 if (binding == null || string.IsNullOrWhiteSpace(binding.monsterId) ||
-                    binding.animator == null)
+                    binding.actorRoot == null && binding.animator == null)
                     continue;
 
                 // First valid registration wins; duplicate IDs are ignored.
                 if (!actorMap.ContainsKey(binding.monsterId))
-                    actorMap.Add(binding.monsterId, binding.animator);
+                    actorMap.Add(binding.monsterId, binding);
             }
         }
 
@@ -110,17 +111,37 @@ namespace YugiohRealisticDuel
             if (!AllowedActions.Contains(command.action))
                 return Reject("Unsupported action.");
 
-            Animator animator;
-            if (!actorMap.TryGetValue(command.monsterId, out animator) || animator == null)
+            ActorBinding binding;
+            if (!actorMap.TryGetValue(command.monsterId, out binding))
                 return Reject("No registered actor for monsterId: " + command.monsterId);
 
             // Commit sequence only after envelope and actor validation succeed.
             lastSequence = command.sequence;
-            DispatchAnimation(animator, command);
+            if (binding.animator != null)
+                DispatchAnimation(binding.animator, command);
+            else if (binding.actorRoot != null)
+            {
+                UnityPrototypeMonsterActor prototypeActor = binding.actorRoot.GetComponent<UnityPrototypeMonsterActor>();
+                if (prototypeActor != null) prototypeActor.PlayAction(command.action);
+            }
             if (logAcceptedCommands)
                 Debug.Log("Accepted presentation command " + command.sequence +
                           ": " + command.monsterId + " / " + command.action, this);
             return true;
+        }
+
+        /// <summary>Registers a scene actor without requiring an Animator Controller.</summary>
+        public void RegisterActor(string monsterId, Transform actorRoot, Animator animator = null)
+        {
+            if (string.IsNullOrWhiteSpace(monsterId) || (actorRoot == null && animator == null))
+                throw new ArgumentException("A monster ID and actor reference are required.");
+
+            actorMap[monsterId] = new ActorBinding
+            {
+                monsterId = monsterId,
+                actorRoot = actorRoot,
+                animator = animator
+            };
         }
 
         private static void DispatchAnimation(Animator animator, CommandEnvelope command)
