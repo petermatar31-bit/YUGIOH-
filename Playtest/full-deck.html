@@ -300,17 +300,30 @@ function makeDeck(prefix){
  cards.find(c=>c.name==="Field Repair").spell_kind="field";
  return {main:cards,extra,side:[]};
 }
-let state,selected=null,selectedLocation="hand",selectedTargetId=null,phaseIndex=0,normalUsed=false,turnOwner="player",turnNumber=1,pendingCpuAttack=null;
+let state,selected=null,selectedLocation="hand",selectedTargetId=null,phaseIndex=0,normalUsed=false,turnOwner="player",turnNumber=1,pendingCpuAttack=null,phaseSequenceToken=0;
 const phases=["DRAW","STANDBY","MAIN1","BATTLE","MAIN2","END"];
 const me=()=>state.players.find(p=>p.id==="player"),cpu=()=>state.players.find(p=>p.id==="cpu");
 function say(s){$("log").textContent=s;}
+function startPlayerTurn(drawAtStart=true){
+ const token=++phaseSequenceToken;
+ turnOwner="player";phaseIndex=0;state.phase="DRAW";
+ let drawMessage="";
+ if(drawAtStart){const result=drawCards(me(),1);drawMessage=result.drawn?"You drew 1 card.": "Your deck is empty.";} 
+ say("DRAW PHASE — "+drawMessage);
+ render();
+ setTimeout(()=>{if(token!==phaseSequenceToken||turnOwner!=="player")return;state.phase="STANDBY";phaseIndex=1;say("STANDBY PHASE.");render();
+  setTimeout(()=>{if(token!==phaseSequenceToken||turnOwner!=="player")return;state.phase="MAIN1";phaseIndex=2;say("MAIN PHASE 1 — Your turn. You can now play cards.");render();},900);
+ },900);
+}
 function setup(){
+ phaseSequenceToken++;
  const p={id:"player",lifePoints:8000,decks:makeDeck("p")},c={id:"cpu",lifePoints:8000,decks:makeDeck("c")};
  prepareDuelDecks(p,c);
  state=createDuelState({players:[p,c],turnPlayerId:"player",phase:"DRAW"});
  selected=null;selectedLocation="hand";selectedTargetId=null;phaseIndex=0;normalUsed=false;turnOwner="player";turnNumber=1;pendingCpuAttack=null;
- say("Both decks shuffled. You and CPU each received 5 cards. Select a card in your hand to inspect it.");
+ say("Both decks shuffled. You and CPU each received 5 cards.");
  render();
+ startPlayerTurn(true);
 }
 function render(){
  $("lpYou").textContent=me().lifePoints;$("lpCpu").textContent=cpu().lifePoints;
@@ -431,14 +444,13 @@ $("next").onclick=()=>{
 $("draw").onclick=()=>{const r=drawCards(me(),1);say(r.drawn?"Test draw: 1 card drawn.":"Your deck is empty.");render();};
 function finishCpuTurn(message){
  pendingCpuAttack=null;
- turnOwner="player";turnNumber++;state.turnPlayerId="player";state.phase="DRAW";phaseIndex=0;normalUsed=false;state.normalSummonUsedByPlayer.player=false;resetBattleFlags(state);
- const ownDraw=drawCards(me(),1);
- say(message+" Your turn begins: "+(ownDraw.drawn?"you drew 1 card.":"your deck is empty."));
- render();
+ turnNumber++;state.turnPlayerId="player";normalUsed=false;state.normalSummonUsedByPlayer.player=false;resetBattleFlags(state);
+ say(message+" Your turn is starting.");
+ startPlayerTurn(true);
 }
 $("end").onclick=()=>{
  if(turnOwner!=="player"||pendingCpuAttack)return;
- turnOwner="cpu";turnNumber++;state.turnPlayerId="cpu";state.phase="DRAW";phaseIndex=0;normalUsed=false;state.normalSummonUsedByPlayer.cpu=false;resetBattleFlags(state);
+ phaseSequenceToken++;turnOwner="cpu";turnNumber++;state.turnPlayerId="cpu";state.phase="DRAW";phaseIndex=0;normalUsed=false;state.normalSummonUsedByPlayer.cpu=false;resetBattleFlags(state);
  const d=drawCards(cpu(),1);
  let note=d.drawn?"CPU drew 1 card. ":"CPU deck is empty. ";
  state.phase="MAIN1";
