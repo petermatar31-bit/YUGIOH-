@@ -23,7 +23,7 @@ namespace YugiohRealisticDuel
             public string animation;
             public string vfxProfile;
             public string audioProfile;
-            public string payload;
+            public CommandPayload payload;
         }
 
         [Serializable]
