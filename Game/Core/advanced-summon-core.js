@@ -39,13 +39,13 @@ function findFreeMainZone(player) {
   return null;
 }
 
-function assertDestinationZone(player, zone) {
+function assertDestinationZone(player, zone, materialIds = []) {
   if (/^monster_[1-5]$/.test(String(zone))) {
-    if (player.field.some((card) => card.zone === zone)) throw new Error(`Monster Zone is occupied: ${zone}`);
+    if (player.field.some((card) => card.zone === zone && !materialIds.includes(card.id))) throw new Error(`Monster Zone is occupied: ${zone}`);
     return;
   }
   if (/^extra_monster_[1-2]$/.test(String(zone))) {
-    if (player.field.some((card) => card.zone === zone)) throw new Error(`Extra Monster Zone is occupied: ${zone}`);
+    if (player.field.some((card) => card.zone === zone && !materialIds.includes(card.id))) throw new Error(`Extra Monster Zone is occupied: ${zone}`);
     return;
   }
   throw new Error("Summon procedure returned an unsupported destination zone.");
@@ -141,7 +141,7 @@ export function advancedSummon(state, {
   if (!Array.isArray(plan.materialMoves)) throw new Error("Summon procedure must return materialMoves.");
   if (plan.materialMoves.length !== materialCards.length) throw new Error("Every selected material must have exactly one destination.");
   if (!["attack", "defense"].includes(plan.position ?? "attack")) throw new Error("Invalid summon battle position.");
-  assertDestinationZone(player, plan.destinationZone);
+  assertDestinationZone(player, plan.destinationZone, materialIds);
 
   const moveById = new Map();
   for (const move of plan.materialMoves) {
