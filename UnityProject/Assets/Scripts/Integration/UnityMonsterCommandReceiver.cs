@@ -141,6 +141,18 @@ namespace YugiohRealisticDuel
 
             // Commit sequence only after envelope and actor validation succeed.
             lastSequence = command.sequence;
+
+            if (command.action == "despawn")
+            {
+                UnityMonsterActorSpawner spawner = GetComponent<UnityMonsterActorSpawner>();
+                if (spawner != null && !string.IsNullOrWhiteSpace(command.actorId))
+                    spawner.Despawn(command.actorId);
+                actorMap.Remove(actorKey);
+                if (actorKey != command.monsterId)
+                    actorMap.Remove(command.monsterId);
+                return true;
+            }
+
             Animator targetAnimator = binding.animator;
             if (targetAnimator == null && binding.actorRoot != null)
             {
