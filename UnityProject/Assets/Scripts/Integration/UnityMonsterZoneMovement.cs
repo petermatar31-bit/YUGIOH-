@@ -29,12 +29,35 @@ namespace YugiohRealisticDuel
         public bool MoveToZone(string playerId, string zoneId)
         {
             Transform anchor;
-            if (!anchors.TryGetValue(MakeKey(playerId, zoneId), out anchor) || anchor == null)
-                return false;
+            if (!TryGetAnchor(playerId, zoneId, out anchor)) return false;
 
             if (activeMove != null) StopCoroutine(activeMove);
             activeMove = StartCoroutine(MoveRoutine(anchor));
             return true;
+        }
+
+        /// <summary>
+        /// Turns an actor in place to the scene-authored orientation of its
+        /// current zone. No client-supplied Euler angles or world coordinates
+        /// are accepted.
+        /// </summary>
+        public bool TurnToZone(string playerId, string zoneId)
+        {
+            Transform anchor;
+            if (!TryGetAnchor(playerId, zoneId, out anchor)) return false;
+
+            if (activeMove != null) StopCoroutine(activeMove);
+            activeMove = StartCoroutine(TurnRoutine(anchor.rotation));
+            return true;
+        }
+
+        private bool TryGetAnchor(string playerId, string zoneId, out Transform anchor)
+        {
+            anchor = null;
+            return !string.IsNullOrWhiteSpace(playerId) &&
+                !string.IsNullOrWhiteSpace(zoneId) &&
+                anchors.TryGetValue(MakeKey(playerId, zoneId), out anchor) &&
+                anchor != null;
         }
 
         private IEnumerator MoveRoutine(Transform anchor)
@@ -42,15 +65,25 @@ namespace YugiohRealisticDuel
             Vector3 startPosition = transform.position;
             Quaternion startRotation = transform.rotation;
             Vector3 targetPosition = anchor.position;
-            Quaternion targetRotation = startRotation;
+            Quaternion targetRotation = faceArenaCenter
+                ? GetArenaFacing(anchor.position, startRotation)
+                : anchor.rotation;
 
-            if (faceArenaCenter)
-            {
-                Vector3 direction = new Vector3(-targetPosition.x, 0f, -targetPosition.z);
-                if (direction.sqrMagnitude > 0.001f)
-                    targetRotation = Quaternion.LookRotation(direction.normalized, Vector3.up);
-            }
+            yield return AnimateTransform(startPosition, targetPosition,
+                startRotation, targetRotation);
+            activeMove = null;
+        }
 
+        private IEnumerator TurnRoutine(Quaternion targetRotation)
+        {
+            yield return AnimateTransform(transform.position, transform.position,
+                transform.rotation, targetRotation);
+            activeMove = null;
+        }
+
+        private IEnumerator AnimateTransform(Vector3 startPosition, Vector3 targetPosition,
+            Quaternion startRotation, Quaternion targetRotation)
+        {
             float elapsed = 0f;
             while (elapsed < moveDuration)
             {
@@ -62,7 +95,14 @@ namespace YugiohRealisticDuel
             }
 
             transform.SetPositionAndRotation(targetPosition, targetRotation);
-            activeMove = null;
+        }
+
+        private Quaternion GetArenaFacing(Vector3 targetPosition, Quaternion fallback)
+        {
+            Vector3 direction = new Vector3(-targetPosition.x, 0f, -targetPosition.z);
+            return direction.sqrMagnitude > 0.001f
+                ? Quaternion.LookRotation(direction.normalized, Vector3.up)
+                : fallback;
         }
 
         private static string MakeKey(string playerId, string zoneId)
