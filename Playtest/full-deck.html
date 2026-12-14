@@ -156,11 +156,9 @@ $("attack").onclick=()=>{
   if(cpuTrap){
    const response=activateTrapAgainstAttack(state,{defenderId:"cpu",trapCardId:cpuTrap.id,attack:a});
    say("CPU activated "+cpuTrap.name+" in response! The attack was cancelled; the Trap went to the CPU Graveyard.");
-   playArenaEffect("trap","TRAP ACTIVATED · ATTACK NEGATED");
   }else{
    const r=resolveBattle(state,a);
    say("Battle: "+r.type.replaceAll("_"," ")+".");
-   playArenaEffect("attack","ATTACK RESOLVED");
   }
   render();
  }catch(e){say("Attack rejected: "+e.message);}
