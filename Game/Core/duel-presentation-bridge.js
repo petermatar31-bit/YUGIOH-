@@ -38,6 +38,15 @@ export function createDuelPresentationBridge({ registry, cardCatalog }) {
         if (command) commands.push(command);
       }
 
+      if (event.type === "MONSTER_TURNED" && event.cardId) {
+        const command = emit(event.cardId, "turn", {
+          playerId: event.playerId,
+          facing: event.facing ?? null,
+          reason: event.reason ?? "authoritative_orientation_change"
+        });
+        if (command) commands.push(command);
+      }
+
       if (event.type === "MONSTER_MOVED" && event.cardId) {
         const command = emit(event.cardId, "walk", {
           zone: event.zone,

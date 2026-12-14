@@ -169,3 +169,19 @@ test("authoritative monster zone movement emits a walk command to the new anchor
   assert.equal(commands[0].payload.zone, "monster_4");
   assert.equal(commands[0].payload.movementReason, "effect_reposition");
 });
+
+test("authoritative monster orientation change emits a turn command", () => {
+  const bridge = setup();
+  const commands = bridge.handleEvent({
+    type: "MONSTER_TURNED",
+    cardId: "card_1",
+    playerId: "p1",
+    facing: "opponent",
+    reason: "player_command"
+  });
+  assert.equal(commands.length, 1);
+  assert.equal(commands[0].action, "turn");
+  assert.equal(commands[0].actorId, "card_1");
+  assert.equal(commands[0].payload.facing, "opponent");
+  assert.equal(commands[0].payload.reason, "player_command");
+});

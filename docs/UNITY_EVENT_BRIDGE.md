@@ -171,3 +171,10 @@ Despawn is intentionally separate from the destruction animation. A monster can 
 When the rules layer has already changed a monster's zone, the host may forward a `MONSTER_MOVED` event containing the exact `cardId`, `playerId`, and destination `zone`. The presentation bridge maps it to a `walk` command. Unity resolves the player/zone pair against scene-authored anchors and moves the matching actor there while dispatching its configured Walk animation.
 
 This is presentation routing only. The event must be emitted after the authoritative duel state has been updated; this bridge does not move cards in the rules state, choose a destination, or validate whether a card effect permits movement. Unknown anchors are ignored by the Unity movement component.
+
+
+## Authoritative monster turning
+
+After the duel/UI layer has decided a monster should change orientation, it may forward `MONSTER_TURNED` with the exact `cardId` and optional `playerId`, `facing`, and `reason`. The bridge emits a `turn` command for that card instance. The selected model's Animator Controller must provide the configured Turn trigger or the receiver's fixed `Turn` fallback trigger.
+
+The optional facing value is descriptive metadata in this prototype; the current Unity receiver does not interpret arbitrary facing strings as world rotations. Scene-authored orientation logic remains responsible for any exact final facing.
