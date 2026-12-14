@@ -70,3 +70,25 @@ test("Summoning is rejected outside Main Phases", () => {
   state.phase = "BATTLE";
   assert.throws(() => normalSummon(state, { playerId: "p1", cardId: "m1" }), /not available in this phase/);
 });
+
+test("Tribute Summon can use a full field by tributing one monster", () => {
+  const field = Array.from({ length: 5 }, (_, index) => ({
+    id: `field${index + 1}`,
+    card_type: "monster",
+    level: 4,
+    zone: `monster_${index + 1}`
+  }));
+  const state = setup(
+    [{ id: "high", card_type: "monster", level: 7 }],
+    field
+  );
+  const event = normalSummon(state, {
+    playerId: "p1",
+    cardId: "high",
+    tributeIds: ["field1", "field2"]
+  });
+  assert.equal(event.summonType, "TRIBUTE_SUMMON");
+  assert.equal(state.players[0].field.length, 4);
+  assert.equal(state.players[0].field.some((card) => card.id === "high"), true);
+  assert.equal(state.players[0].graveyard.length, 2);
+});
