@@ -56,3 +56,14 @@ test("unknown cards do not create visual commands", () => {
     cardId: "not_mapped"
   }), []);
 });
+
+test("battle destruction event creates a destruction command", () => {
+  const bridge = setup();
+  const commands = bridge.handleEvent({
+    eventType: "BATTLE_RESOLVED",
+    type: "ATTACK_POSITION_DESTROYED",
+    destroyedCardId: "card_1"
+  });
+  assert.equal(commands[0].action, "destruction");
+  assert.equal(commands[0].animation, "fall_apart");
+});
