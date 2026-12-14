@@ -1,0 +1,65 @@
+# Development Roadmap
+
+## Stage 0 — Foundation
+- [x] Create dedicated GitHub repository.
+- [x] Record Android-first constraint and Google Play target.
+- [x] Record camera, monster, rules, and progression decisions.
+- [x] Record AI-first and online-later plan.
+- [x] Record full-card-pool target with staged implementation.
+- [ ] Compare engines and choose after an Android prototype.
+- [ ] Define original placeholder art/audio pipeline.
+
+## Stage 1 — Technical proof of concept
+- [ ] Select practical engine/workflow.
+- [ ] Create minimal Android project shell.
+- [ ] Display a basic 3D arena.
+- [ ] Add touch UI.
+- [ ] Add first-person card inspection mock-up.
+- [ ] Add third-person tactical camera.
+- [ ] Add cinematic camera transition.
+- [ ] Profile on Infinix GT 30 Pro.
+
+## Stage 2 — First monster prototype
+- [ ] Add original or placeholder 3D monster.
+- [ ] Add idle, walk, turn, and attack states.
+- [ ] Connect animations to validated duel events.
+- [ ] Add original temporary sound effects.
+- [ ] Test performance and memory.
+
+## Stage 3 — Duel rules foundation
+- [ ] Implement turn and phase state machine.
+- [ ] Implement deck, hand, field, graveyard, and banished-zone data.
+- [ ] Implement summon and activation validation.
+- [ ] Implement chain/response windows.
+- [ ] Implement battle and victory calculations.
+- [ ] Add automated rules tests and regression fixtures.
+
+## Stage 4 — First playable single-player duel
+- [ ] Connect card UI to the rules core.
+- [ ] Connect legal summons to monster presentation.
+- [ ] Add a simple legal-action AI.
+- [ ] Add match start, turn end, and result screens.
+- [ ] Test complete matches on Android.
+
+## Stage 5 — Content and progression
+- [ ] Add card types and summoning mechanics.
+- [ ] Add effect handlers in tested batches.
+- [ ] Expand original monster models and animations.
+- [ ] Add arena families.
+- [ ] Add campaign, progression, and deck builder.
+
+## Stage 6 — Online
+- [ ] Design authoritative multiplayer service.
+- [ ] Add private matches and reconnect handling.
+- [ ] Add ranked play, tournaments, and safety/moderation tools.
+
+## Stage 7 — Release readiness
+- [ ] Confirm IP permissions or use original content.
+- [ ] Complete privacy and data-safety review.
+- [ ] Implement transparent purchases through platform billing.
+- [ ] Test across Android devices.
+- [ ] Meet current Google Play requirements.
+- [ ] Prepare store listing and release testing.
+
+## Completion rule
+A task is complete only when the relevant files exist and the feature has been tested. Do not mark plans or mock-ups as implemented features.
