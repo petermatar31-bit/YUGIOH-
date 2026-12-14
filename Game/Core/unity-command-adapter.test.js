@@ -69,3 +69,15 @@ test("rejects a blank actor instance ID", () => {
     action: "idle"
   }), /actorId/);
 });
+
+test("encodes explicit actor despawn commands", () => {
+  const adapter = createUnityCommandAdapter();
+  const encoded = adapter.encodeCommand({
+    monsterId: "shared-profile",
+    actorId: "card-instance-9",
+    action: "despawn",
+    payload: { reason: "left_field" }
+  });
+  assert.equal(encoded.action, "despawn");
+  assert.equal(encoded.actorId, "card-instance-9");
+});
