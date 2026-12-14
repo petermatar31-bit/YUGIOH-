@@ -252,6 +252,59 @@ header h1{font-size:clamp(12px,3.5vw,15px);overflow-wrap:anywhere}
 }
 
 #chainPanel[hidden]{display:none}#chainPanel{border-color:#68eaff;box-shadow:0 0 18px #28dfff33}#chainLinks{display:flex;gap:6px;flex-wrap:wrap}#chainLinks .unit{min-width:120px;font-size:11px}#chainStatus{margin:8px 0;font-size:12px}
+
+/* ARENA REDESIGN — coherent zone geometry, not another color-only pass */
+:root{--arena-cyan:#73f4ff;--arena-blue:#168eb9;--arena-deep:#04111f}
+body{background:radial-gradient(ellipse at 50% 34%,#123b55 0,#061321 52%,#020711 100%);color:#e9fbff}
+header{backdrop-filter:blur(14px);background:linear-gradient(180deg,#03101deF,#04111beF);border-bottom:1px solid #65edff66}
+.duel-field{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px!important;padding:10px!important;border:1px solid #68efff99!important;border-radius:22px!important;background:radial-gradient(ellipse at 50% 50%,#0c536b44,transparent 65%)!important;box-shadow:inset 0 0 55px #18cfff20,0 0 28px #00cfff26!important;overflow:hidden}
+.field-side{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:22px repeat(4,minmax(40px,1fr));gap:5px!important;padding:8px!important;border:1px solid #54dff477!important;border-radius:14px!important;background:linear-gradient(145deg,#082238eF,#04111deF)!important;box-shadow:inset 0 0 28px #0ac8e51b,0 7px 18px #0008!important}
+.field-side>h2{grid-column:1/-1;grid-row:1;align-self:center;margin:0!important;font-size:10px!important;letter-spacing:.2em!important;color:#c3faff!important}
+.field-side>.zone-row,.field-side>.zone-row-label{display:contents!important}
+.field-side>.zone-row-label{display:none!important}
+.field-side .zone{width:100%;height:100%;min-width:0;min-height:40px;aspect-ratio:auto!important;border:1px solid #70eaffaa!important;border-radius:7px!important;background:linear-gradient(145deg,#15506b,#09263e 65%,#061626)!important;box-shadow:inset 0 0 0 1px #b4faff18,inset 0 0 16px #26dfff22,0 2px 7px #0008!important}
+.field-side .zone:before,.field-side .zone:after{content:none!important}
+.field-side .zone.monster-zone{background:linear-gradient(145deg,#17617d,#0a2b49 70%,#06182a)!important;border-color:#8cf6ff!important}
+.field-side .zone.spell-zone{background:linear-gradient(145deg,#11665e,#083a45 70%,#061b29)!important;border-color:#72f1d4!important}
+.field-side .zone.utility{background:linear-gradient(145deg,#102e46,#07192a)!important;border-color:#448aa9!important}
+.field-side .zone .zone-name{font-size:clamp(6px,1.15vw,9px)!important;letter-spacing:.04em;color:#a8eaf4!important}
+.field-side .zone .zone-card{font-size:clamp(7px,1.35vw,10px)!important;color:#f0fdff!important}
+#cpuDeckZone{grid-column:1;grid-row:2}#cpuExtraZone{grid-column:9;grid-row:2}
+#cpuGyZone{grid-column:1;grid-row:3}#cpuBanishedZone{grid-column:2;grid-row:3}
+#cpuSpell1,#cpuSpell2,#cpuSpell3,#cpuSpell4,#cpuSpell5{grid-row:3}
+#cpuSpell1{grid-column:3}#cpuSpell2{grid-column:4}#cpuSpell3{grid-column:5}#cpuSpell4{grid-column:6}#cpuSpell5{grid-column:7}
+#cpuMonster1,#cpuMonster2,#cpuMonster3,#cpuMonster4,#cpuMonster5{grid-row:4}
+#cpuMonster1{grid-column:3}#cpuMonster2{grid-column:4}#cpuMonster3{grid-column:5}#cpuMonster4{grid-column:6}#cpuMonster5{grid-column:7}
+#cpuFieldSpell{grid-column:1;grid-row:5}
+#cpuSide .zone-row:last-child .zone.utility{grid-column:2/10!important;grid-row:5}
+#youFieldSpell{grid-column:1;grid-row:2}
+#playerSide .zone-row:last-child .zone.utility{grid-column:2/10!important;grid-row:2}
+#youMonster1,#youMonster2,#youMonster3,#youMonster4,#youMonster5{grid-row:3}
+#youMonster1{grid-column:3}#youMonster2{grid-column:4}#youMonster3{grid-column:5}#youMonster4{grid-column:6}#youMonster5{grid-column:7}
+#youSpell1,#youSpell2,#youSpell3,#youSpell4,#youSpell5{grid-row:4}
+#youSpell1{grid-column:3}#youSpell2{grid-column:4}#youSpell3{grid-column:5}#youSpell4{grid-column:6}#youSpell5{grid-column:7}
+#youDeckZone{grid-column:9;grid-row:5}#youExtraZone{grid-column:1;grid-row:5}
+#youGyZone{grid-column:9;grid-row:4}#youBanishedZone{grid-column:8;grid-row:4}
+#cpuSide .zone-row:last-child .zone.utility,#playerSide .zone-row:last-child .zone.utility{min-height:0;aspect-ratio:auto}
+.emz-wrap{display:grid;grid-template-columns:1fr;gap:5px;padding:7px 12px!important;border:1px solid #6ff4ff88!important;border-radius:12px!important;background:linear-gradient(90deg,#061827,#0b3448,#061827)!important;box-shadow:inset 0 0 25px #18dfff22,0 0 15px #19cfff22!important}
+.emz-title{font-size:9px;letter-spacing:.22em;color:#b8faff!important}
+.zone-row.emz{width:min(100%,240px);max-width:none!important;gap:10px}
+.zone-row.emz .zone{min-height:48px;aspect-ratio:1.25;border-radius:9px!important}
+.zone.monster-zone:not(.empty){animation:monster-zone-pulse 3s ease-in-out infinite}
+.zone.monster-zone:not(.empty) .zone-card{padding-top:48px!important}
+.zone.monster-zone:not(.empty) .zone-card:before{top:24px!important;width:31px!important;height:38px!important}
+.zone.monster-zone:not(.empty) .zone-card:after{top:24px!important;width:54px!important;height:54px!important}
+@media(max-width:600px){
+ .duel-field{gap:5px!important;padding:5px!important;border-radius:14px!important}
+ .field-side{grid-template-rows:18px repeat(4,minmax(30px,1fr));gap:3px!important;padding:5px!important}
+ .field-side .zone{min-height:30px;height:clamp(30px,5.5vh,44px);border-radius:5px!important;padding:2px!important}
+ .field-side .zone.utility{height:clamp(26px,4.5vh,36px)}
+ #cpuSide .zone-row:last-child .zone.utility,#playerSide .zone-row:last-child .zone.utility{height:clamp(22px,3.8vh,30px)}
+ .emz-wrap{padding:4px 8px!important}.zone-row.emz{width:min(100%,180px);gap:6px}
+ .zone-row.emz .zone{min-height:34px}
+}
+@media(prefers-reduced-motion:reduce){.zone.monster-zone:not(.empty){animation:none}}
+
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
