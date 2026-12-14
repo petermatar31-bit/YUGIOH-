@@ -89,7 +89,7 @@ function render(){
  $("direct").disabled=state.phase!=="BATTLE"||cpu().field.some(c=>c.type==="monster")||!me().field.some(c=>c.type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);
 }
 $("summon").onclick=()=>{
- try{const ev=normalSummon(state,{playerId:"player",cardId:"dark-magician",tributeIds:["tribute-a","tribute-b"]});$("actorLabel").textContent="DARK MAGICIAN · 2500 ATK";$("playerActor").style.left="50%";$("playerActor").style.top="54%";log("TRIBUTE SUMMON successful: Dark Magician enters '+ev.zone+'. Two training monsters were tributed.");render();}
+ try{const ev=normalSummon(state,{playerId:"player",cardId:"dark-magician",tributeIds:["tribute-a","tribute-b"]});$("actorLabel").textContent="DARK MAGICIAN · 2500 ATK";$("playerActor").style.left="50%";$("playerActor").style.top="54%";log("TRIBUTE SUMMON successful: Dark Magician enters "+ev.zone+". Two training monsters were tributed.");render();}
  catch(e){log("Summon rejected: "+e.message);}
 };
 $("battle").onclick=()=>{state.phase="BATTLE";log("Battle Phase started. Select the CPU monster as your attack target.");render();};
