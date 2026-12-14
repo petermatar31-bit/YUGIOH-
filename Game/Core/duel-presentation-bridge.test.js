@@ -12,7 +12,8 @@ function setup() {
     animation_set: {
       summon: "summon_intro",
       attack: ["attack_bite"],
-      destruction: "fall_apart"
+      destruction: "fall_apart",
+      damage_reaction: "take_hit"
     },
     vfx_profile: "blue_energy",
     audio_profile: "dragon_roar"
@@ -66,4 +67,44 @@ test("battle destruction event creates a destruction command", () => {
   });
   assert.equal(commands[0].action, "destruction");
   assert.equal(commands[0].animation, "fall_apart");
+});
+
+test("resolved battle sends destruction and survivor reaction from authoritative result", async () => {
+  const { createDuelState } = await import("./duel-core.js");
+  const { declareAttack, resolveBattle } = await import("./battle-core.js");
+  const registry = createMonsterPresentationRegistry();
+  registry.register({
+    monster_id: "test-warrior",
+    profile_status: "placeholder",
+    asset_rights: "original",
+    animation_set: {
+      attack: ["swing"],
+      destruction: "fall_apart",
+      damage_reaction: "take_hit"
+    }
+  });
+  const bridge = createDuelPresentationBridge({
+    registry,
+    cardCatalog: { attacker: "test-warrior", defender: "test-warrior" }
+  });
+  const state = createDuelState({
+    players: [
+      { id: "p1", field: [{ id: "attacker", card_type: "monster", attack: 1000, defense: 1000 }] },
+      { id: "p2", field: [{ id: "defender", card_type: "monster", attack: 2000, defense: 1000 }] }
+    ],
+    turnPlayerId: "p1",
+    phase: "BATTLE"
+  });
+  const attack = declareAttack(state, {
+    attackerControllerId: "p1",
+    attackerCardId: "attacker",
+    targetCardId: "defender"
+  });
+  const result = resolveBattle(state, attack);
+  const commands = bridge.handleEvent({ eventType: "BATTLE_RESOLVED", ...result });
+
+  assert.equal(result.type, "ATTACKER_DESTROYED");
+  assert.deepEqual(commands.map((command) => command.action), ["destruction", "damage_reaction"]);
+  assert.equal(commands[0].monsterId, "test-warrior");
+  assert.equal(commands[1].payload.opponentCardId, "attacker");
 });

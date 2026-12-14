@@ -58,6 +58,24 @@ export function createDuelPresentationBridge({ registry, cardCatalog }) {
           });
           if (command) commands.push(command);
         }
+
+        // Survivors may play a reaction only when the authoritative battle
+        // result identifies them. Missing IDs are intentionally ignored.
+        if (event.type === "ATTACKER_DESTROYED" && event.targetCardId) {
+          const command = emit(event.targetCardId, "damage_reaction", {
+            battleResult: event.type,
+            opponentCardId: event.attackerCardId ?? null
+          });
+          if (command) commands.push(command);
+        }
+
+        if (event.type === "DEFENSE_POSITION_SURVIVED" && event.targetCardId) {
+          const command = emit(event.targetCardId, "damage_reaction", {
+            battleResult: event.type,
+            opponentCardId: event.attackerCardId ?? null
+          });
+          if (command) commands.push(command);
+        }
       }
 
       return commands;
