@@ -68,3 +68,9 @@ registerDarkMagicianEffects(registry);
 ```
 
 The Soul Servant handler is a focused first port, not a claim that the full Dark Magician card suite or all official TCG timing/rulings are implemented. It expects card objects in the modular core's zones and uses the core's existing once-per-turn activation mechanism.
+
+
+### Additional Dark Magician effect integration
+- `dark-magician-effects.js` now also registers `magicians_navigation_gy_negate`: it checks that Magician's Navigation is still in its controller's Graveyard, revalidates a face-up opponent Spell/Trap target at resolution, banishes Navigation, and records a turn-scoped effect negation.
+- `duel-core.js` now records effect negations and skips resolution of later chain links whose source card is currently negated. Turn advance clears expired negations.
+- Tests were added for Navigation's target validation path, banishment, chain-link negation, and expiry. This is still a simplified prototype: it does not yet model every continuous effect, activation negation, or all official Spell Speed/timing rules.
