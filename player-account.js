@@ -154,7 +154,9 @@
           '<div class="yrd-actions"><button class="primary" type="submit" id="yrdSaveName">SAVE NAME</button></div>' +
           '<div id="yrdAccountMessage" class="yrd-message" role="status" aria-live="polite">' + escapeText(notice || (profileError ? 'Your profile is still being prepared. Reopen this screen shortly.' : 'Account is ready.')) + '</div>' +
         '</form>' +
-        '<div class="yrd-card"><b>Cloud saves</b><p class="yrd-note">Your account and player tag are ready. Cloud-save upload and restore will be connected in the next development step.</p></div>' +
+        '<div class="yrd-card"><b>Cloud saves</b><p class="yrd-note">Choose how to connect this device the first time. After that, local campaign saves upload automatically. If another device has newer progress, automatic upload pauses to prevent overwriting it.</p>' +
+          '<div id="yrdCloudSaveStatus" class="yrd-message" role="status" aria-live="polite">Checking cloud save…</div>' +
+          '<div class="yrd-actions"><button type="button" class="primary" id="yrdUploadSave">UPLOAD THIS DEVICE</button><button type="button" id="yrdRestoreSave">RESTORE CLOUD SAVE</button></div></div>' +
         '<div class="yrd-card"><b>Online duels</b><p class="yrd-note">Account login is available. Live matchmaking and multiplayer duels are not enabled yet.</p></div>' +
         '<div class="yrd-actions"><button type="button" id="yrdRefreshProfile">REFRESH</button><button type="button" id="yrdSignOut">LOG OUT</button><button type="button" id="yrdBackMenu">BACK TO MENU</button></div>' +
       '</section>');
@@ -182,6 +184,17 @@
       }
     });
 
+    document.getElementById('yrdUploadSave').addEventListener('click', function () {
+      uploadCloudSave(true).catch(function (error) {
+        setCloudSaveStatus(error && error.message ? error.message : 'Cloud upload failed.', true);
+      });
+    });
+    document.getElementById('yrdRestoreSave').addEventListener('click', function () {
+      restoreCloudSave().catch(function (error) {
+        setCloudSaveStatus(error && error.message ? error.message : 'Cloud restore failed.', true);
+      });
+    });
+    refreshCloudSaveStatus(user.id);
     document.getElementById('yrdRefreshProfile').addEventListener('click', function () { showProfile('Profile refreshed.'); });
     document.getElementById('yrdSignOut').addEventListener('click', async function () {
       var button = document.getElementById('yrdSignOut');
@@ -198,6 +211,146 @@
     document.getElementById('yrdBackMenu').addEventListener('click', function () {
       if (typeof window.showMainMenu === 'function') window.showMainMenu();
     });
+  }
+
+  function syncStateKey(userId) {
+    return 'yrd_cloud_sync_' + userId;
+  }
+
+  function getSyncState(userId) {
+    try {
+      return JSON.parse(localStorage.getItem(syncStateKey(userId)) || '{}');
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function setSyncState(userId, state) {
+    localStorage.setItem(syncStateKey(userId), JSON.stringify(state));
+  }
+
+  function setCloudSaveStatus(text, isError) {
+    var node = document.getElementById('yrdCloudSaveStatus');
+    if (!node) return;
+    node.textContent = text;
+    node.style.color = isError ? '#ff9b9b' : '#9ee7bd';
+  }
+
+  function readLocalCampaignSave() {
+    var raw = localStorage.getItem('yrd_campaign_v32');
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch (error) {
+      throw new Error('This device save could not be read. It has not been changed.');
+    }
+  }
+
+  async function getCloudCampaignSave(userId) {
+    var result = await client.from('game_saves')
+      .select('save_data, updated_at, game_version')
+      .eq('user_id', userId)
+      .eq('slot_id', 'main')
+      .maybeSingle();
+    if (result.error) throw result.error;
+    return result.data;
+  }
+
+  async function uploadCloudSave(manual) {
+    if (!currentSession || !currentSession.user) throw new Error('Log in before syncing a save.');
+    var userId = currentSession.user.id;
+    var localSave = readLocalCampaignSave();
+    if (!localSave) throw new Error('No local campaign save was found on this device.');
+    var cloudSave = await getCloudCampaignSave(userId);
+    var state = getSyncState(userId);
+    if (!manual && !state.enabled) return;
+    if (!manual && cloudSave && !state.lastSyncAt) {
+      setCloudSaveStatus('A cloud save already exists. Choose restore or upload manually to decide which progress to keep.', true);
+      return;
+    }
+    if (!manual && cloudSave && state.lastSyncAt &&
+        Date.parse(cloudSave.updated_at) > Date.parse(state.lastSyncAt) + 1000) {
+      setCloudSaveStatus('A newer cloud save was found, possibly from another device. Automatic upload is paused to protect that progress. Choose RESTORE CLOUD SAVE or manually confirm an upload.', true);
+      return;
+    }
+    if (manual && cloudSave && !window.confirm('A cloud save already exists. Replace it with this device\'s current save?')) {
+      setCloudSaveStatus('Upload cancelled. Neither save was changed.', false);
+      return;
+    }
+    var saved = await client.from('game_saves').upsert({
+      user_id: userId,
+      slot_id: 'main',
+      game_version: '12.23',
+      save_data: localSave
+    }, { onConflict: 'user_id,slot_id' }).select('updated_at').single();
+    if (saved.error) throw saved.error;
+    setSyncState(userId, { enabled: true, lastSyncAt: saved.data.updated_at });
+    setCloudSaveStatus('Cloud save uploaded. Automatic sync is enabled on this device.', false);
+  }
+
+  async function restoreCloudSave() {
+    if (!currentSession || !currentSession.user) throw new Error('Log in before restoring a save.');
+    var userId = currentSession.user.id;
+    var cloudSave = await getCloudCampaignSave(userId);
+    if (!cloudSave) {
+      setCloudSaveStatus('No cloud save exists for this account yet. Upload this device to create one.', false);
+      return;
+    }
+    var localRaw = localStorage.getItem('yrd_campaign_v32');
+    if (localRaw && !window.confirm('Replace this device\'s current campaign with the cloud save? A backup of the current local save will be kept on this device.')) {
+      setCloudSaveStatus('Restore cancelled. Neither save was changed.', false);
+      return;
+    }
+    if (localRaw) {
+      localStorage.setItem('yrd_campaign_backup_before_cloud_restore_' + Date.now(), localRaw);
+    }
+    localStorage.setItem('yrd_campaign_v32', JSON.stringify(cloudSave.save_data));
+    setSyncState(userId, { enabled: true, lastSyncAt: cloudSave.updated_at });
+    setCloudSaveStatus('Cloud save restored. Reloading the game to apply it…', false);
+    window.setTimeout(function () { window.location.reload(); }, 700);
+  }
+
+  async function refreshCloudSaveStatus(userId) {
+    installAutoSync();
+    try {
+      var cloudSave = await getCloudCampaignSave(userId);
+      var state = getSyncState(userId);
+      if (!cloudSave) {
+        setCloudSaveStatus('No cloud save yet. Upload this device to create your first cloud backup.', false);
+      } else if (!state.enabled || !state.lastSyncAt) {
+        setCloudSaveStatus('Cloud save found. Choose RESTORE CLOUD SAVE or UPLOAD THIS DEVICE. Nothing will be overwritten automatically.', false);
+      } else if (Date.parse(cloudSave.updated_at) > Date.parse(state.lastSyncAt) + 1000) {
+        setCloudSaveStatus('Cloud save is newer than this device\'s last sync. Restore it or manually confirm an upload.', true);
+      } else {
+        setCloudSaveStatus('Cloud save linked. Automatic upload is enabled for local campaign saves.', false);
+      }
+    } catch (error) {
+      setCloudSaveStatus(error && error.message ? error.message : 'Could not check cloud save status.', true);
+    }
+  }
+
+  var autoSyncTimer = null;
+  function scheduleAutoSync() {
+    if (autoSyncTimer) window.clearTimeout(autoSyncTimer);
+    autoSyncTimer = window.setTimeout(function () {
+      uploadCloudSave(false).catch(function (error) {
+        setCloudSaveStatus(error && error.message ? error.message : 'Automatic cloud sync failed.', true);
+      });
+    }, 1400);
+  }
+
+  function installAutoSync() {
+    if (window.__yrdAutoSyncInstalled || typeof window.saveCampaign !== 'function') return;
+    var originalSaveCampaign = window.saveCampaign;
+    window.saveCampaign = function () {
+      var result = originalSaveCampaign.apply(this, arguments);
+      if (currentSession && currentSession.user) {
+        var state = getSyncState(currentSession.user.id);
+        if (state.enabled) scheduleAutoSync();
+      }
+      return result;
+    };
+    window.__yrdAutoSyncInstalled = true;
   }
 
   window.showPlayerAccount = async function () {
@@ -227,6 +380,7 @@
       return;
     }
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    installAutoSync();
   }
 
   init();
