@@ -123,19 +123,37 @@ export function createCardEffectRegistry() {
  * Rules text and artwork are intentionally not copied into the local record.
  */
 export function normalizeCardMetadata(record) {
-  if (!record || typeof record !== "object" || !record.id || !record.name) {
+  if (!record || typeof record !== "object" || record.id == null ||
+      String(record.id).trim() === "" || typeof record.name !== "string" ||
+      !record.name.trim()) {
     throw new Error("Card record requires an ID and name.");
   }
+
+  const type = String(record.type ?? "");
+  const frameType = String(record.frameType ?? record.frame_type ?? "");
+  const isXyz = /xyz/i.test(frameType);
+  const isLink = /link/i.test(frameType);
+  const isPendulum = /pendulum/i.test(frameType);
+  const linkMarkers = Array.isArray(record.linkmarkers)
+    ? record.linkmarkers.filter((marker) => typeof marker === "string").map(String)
+    : [];
+
   return {
     id: String(record.id),
-    name: String(record.name),
-    cardType: String(record.type ?? ""),
-    frameType: String(record.frameType ?? record.frame_type ?? ""),
+    name: record.name.trim(),
+    cardType: type,
+    cardCategory: /^spell/i.test(type) ? "spell" : /^trap/i.test(type) ? "trap" :
+      /monster/i.test(type) ? "monster" : "unknown",
+    frameType,
     race: String(record.race ?? ""),
     attribute: record.attribute ? String(record.attribute) : null,
     level: Number.isInteger(record.level) ? record.level : null,
-    rank: Number.isInteger(record.level) && /xyz/i.test(record.frameType ?? "") ? record.level : null,
-    linkRating: Number.isInteger(record.linkval) ? record.linkval : null,
+    rank: isXyz && Number.isInteger(record.level) ? record.level : null,
+    linkRating: isLink && Number.isInteger(record.linkval) ? record.linkval : null,
+    linkMarkers,
+    pendulumScale: isPendulum && Number.isInteger(record.scale) ? record.scale : null,
+    isPendulum,
+    isExtraDeckMonster: /fusion|synchro|xyz|link/i.test(frameType),
     attack: Number.isInteger(record.atk) ? record.atk : null,
     defense: Number.isInteger(record.def) ? record.def : null,
     archetype: record.archetype ? String(record.archetype) : null,
