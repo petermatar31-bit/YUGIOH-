@@ -122,7 +122,7 @@ A task is complete only when the relevant files exist and the feature has been t
 - [x] Add safe declarative effect registry with trusted-handler gating.
 - [x] Add tests for registry safety, timing checks, effect coverage, and metadata normalization.
 - [ ] Establish and document permitted data source/redistribution rights for the complete card pool.
-- [ ] Build full card metadata synchronization with version/date tracking and offline cache.
+- [x] Extend safe card metadata normalization for Monster/Spell/Trap, Xyz, Link, Pendulum, and Extra Deck classification (metadata only).\n- [ ] Build full card metadata synchronization with version/date tracking and offline cache.
 - [ ] Map every card effect into declarative definitions.
 - [ ] Implement and test every individual effect and all required interactions.
 - [ ] Encode and validate the complete official TCG rules and tournament policy.
