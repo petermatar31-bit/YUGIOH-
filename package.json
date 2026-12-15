@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test Game/Core/*.test.js"
+    "test": "node --test Game/Core/*.test.js Game/Data/*.test.js"
   }
 }

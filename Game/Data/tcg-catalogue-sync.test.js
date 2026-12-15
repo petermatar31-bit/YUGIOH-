@@ -70,7 +70,7 @@ test("catalogue normalization sorts and deduplicates by stable card ID", () => {
   assert.equal(result.summary.providerRecords, 3);
   assert.equal(result.summary.uniqueRecords, 2);
   assert.equal(result.summary.duplicateRecords, 1);
-  assert.equal(result.summary.tcgFormatListed, 3 === 0 ? 0 : 2);
+  assert.equal(result.summary.tcgFormatListed, 2);
   assert.equal(result.summary.effectsVerified, 0);
 });
 
