@@ -5,34 +5,321 @@
 <meta name="theme-color" content="#080d1b"><title>Yu-Gi-Oh Realistic Duel — Full Deck Test</title>
 <style>
 :root{color-scheme:dark;--gold:#d7b56d;--cyan:#62d9ee;--panel:#111a2b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#263654,#080d18 70%);color:#eef4ff;font:14px system-ui}header{position:sticky;top:0;background:#050a14ee;padding:12px;display:flex;justify-content:space-between;gap:8px;z-index:3;border-bottom:1px solid #ffffff25}h1{font-size:15px;color:var(--gold);margin:0}small,.muted{color:#9eacc4}main{max-width:900px;margin:auto;padding:12px}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#111a2b;border:1px solid #ffffff25;border-radius:10px;padding:8px 11px}.stat b{color:var(--gold)}#board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.side{background:#101a2b;border:1px solid #ffffff26;border-radius:14px;padding:10px;min-height:130px}.side h2{font-size:12px;color:var(--cyan);margin:0 0 8px}.field{display:flex;gap:6px;flex-wrap:wrap}.unit{border:1px solid #d7b56d88;background:linear-gradient(145deg,#423c55,#172337);border-radius:8px;padding:8px;min-width:100px;flex:1}.unit b{display:block;color:#ffe2a0}.hand{display:flex;gap:8px;overflow-x:auto;padding:9px 1px 14px}.card{min-width:122px;max-width:145px;text-align:left;background:linear-gradient(145deg,#463b2a,#172033);border:1px solid #ffffff40;border-radius:10px;padding:9px;color:white}.card.selected{outline:2px solid var(--cyan);transform:translateY(-3px)}.card b{display:block;color:#ffe2a0;margin-bottom:5px}.card small{display:block;margin-top:5px}.section{margin-top:12px;background:#080e1b;border:1px solid #ffffff1e;border-radius:12px;padding:10px}button{background:linear-gradient(145deg,#263b58,#142238);border:1px solid #ffffff35;border-radius:10px;color:white;padding:11px;font-weight:700;min-height:42px}button.primary{background:linear-gradient(145deg,#8c6a2e,#59411d);border-color:#e8c77b}button:disabled{opacity:.35}.backrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.backrow .unit{min-width:90px;background:linear-gradient(145deg,#26364a,#111a2b)}#actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#log{min-height:62px;color:#cbd8ee;font-size:12px;line-height:1.5}.tag{font-size:10px;color:var(--cyan);text-transform:uppercase}#phases{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.phase{padding:5px 9px;border:1px solid #ffffff25;border-radius:20px;color:#9eacc4;font-size:11px}.phase.active{border-color:var(--gold);color:#ffe2a0;background:#8c6a2e44}.duel-field{display:grid;gap:8px;overflow-x:auto;padding:8px 0}.zone-row{display:grid;grid-template-columns:repeat(5,minmax(78px,1fr));gap:6px;min-width:410px}.zone-row.two{grid-template-columns:repeat(2,minmax(78px,1fr));max-width:180px;margin:auto;min-width:0}.zone{min-height:82px;border:1px solid #ffffff35;border-radius:8px;background:linear-gradient(145deg,#26364a,#101a2b);padding:6px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}.zone .zone-name{font-size:9px;color:#9eacc4;text-transform:uppercase;letter-spacing:.04em}.zone .zone-card{font-size:11px;color:#ffe2a0;font-weight:700;overflow-wrap:anywhere}.zone.monster-zone{border-color:#d7b56d88;background:linear-gradient(145deg,#423c55,#172337)}.zone.spell-zone{border-color:#62d9ee66}.zone.utility{min-height:55px;background:#0b1322}.zone.empty .zone-card{color:#71809a;font-weight:400}.zone.selected-zone{outline:2px solid var(--gold);box-shadow:0 0 14px #d7b56d55;cursor:pointer}.zone[onclick]{cursor:pointer}.zone-row-label{font-size:10px;color:var(--cyan);margin:3px 0}.field-side{background:#101a2b;border:1px solid #ffffff26;border-radius:14px;padding:10px;margin:8px 0}.field-side h2{font-size:12px;color:var(--cyan);margin:0 0 8px}.field-side .zone-row+.zone-row{margin-top:6px}.emz-wrap{border:1px dashed #d7b56d77;border-radius:10px;padding:7px;background:#0a1220}.emz-title{text-align:center;color:var(--gold);font-size:10px;margin-bottom:5px}.zone-row.emz{grid-template-columns:repeat(2,minmax(78px,1fr));max-width:190px;min-width:0;margin:auto}.zone-row.utility-row{grid-template-columns:repeat(4,minmax(72px,1fr));min-width:0}.field-legend{font-size:10px;color:#9eacc4;margin:5px 0}
-.duel-field{position:relative;perspective:1250px;transform-style:preserve-3d;background:radial-gradient(ellipse at 50% 48%,#254e68 0%,#10243a 45%,#080f1d 100%);border:1px solid #62d9ee35;border-radius:16px;padding:12px;box-shadow:inset 0 0 35px #35b9df18,0 18px 40px #0009}
-.field-side{position:relative;transform:rotateX(4deg) translateZ(8px);transform-style:preserve-3d;background:linear-gradient(145deg,#172c43,#0a1424 75%);box-shadow:0 12px 22px #0009,inset 0 1px #ffffff20}
-.zone{position:relative;transform:translateZ(7px);transform-style:preserve-3d;overflow:hidden;box-shadow:0 6px 12px #0008,inset 0 1px #ffffff20;transition:transform .22s,box-shadow .22s}
-.zone:active{transform:translateZ(2px) scale(.98)}
-.zone .zone-name,.zone .zone-card{position:relative;z-index:2;text-shadow:0 2px 5px #000}
-.zone.monster-zone:not(.empty){background:linear-gradient(145deg,#34365c,#102b42 65%,#0a1727);border-color:#80dfffaa;box-shadow:0 0 15px #37cfff33,inset 0 0 15px #4acfff25,0 8px 16px #0009}
-.zone.monster-zone:not(.empty)::before{content:"";position:absolute;z-index:1;left:50%;top:7px;width:29px;height:38px;transform:translateX(-50%) translateZ(24px);background:linear-gradient(145deg,#f2d7ff,#7c8dff 38%,#253c75 72%,#0a172b);clip-path:polygon(50% 0,72% 17%,100% 31%,83% 52%,91% 100%,9% 100%,17% 52%,0 31%,28% 17%);filter:drop-shadow(0 0 7px #8deaff);animation:holoFloat 2.8s ease-in-out infinite}
-.zone.monster-zone:not(.empty)::after{content:"";position:absolute;z-index:0;left:50%;top:12px;width:48px;height:48px;transform:translateX(-50%) rotateX(65deg);border:1px solid #72eaff99;border-radius:50%;box-shadow:0 0 15px #42dfff66,inset 0 0 10px #42dfff55}
-.zone.spell-zone:not(.empty){box-shadow:0 0 14px #55e8ff33,inset 0 0 12px #55e8ff22,0 7px 14px #0009}
-.emz-wrap{position:relative;transform:translateZ(18px);background:linear-gradient(135deg,#172c43,#0a1424);box-shadow:0 12px 25px #0009,inset 0 0 20px #5ddfff15}
-.card{transform-style:preserve-3d;transition:transform .25s,box-shadow .25s;box-shadow:0 8px 14px #0008,inset 0 1px #ffffff25;background:linear-gradient(145deg,#59472c,#18283d 68%,#0c1525);position:relative;overflow:hidden}
-.card::after{content:"";position:absolute;inset:-60% -30%;background:linear-gradient(115deg,transparent 42%,#ffffff1b 49%,#9df4ff38 51%,transparent 58%);transform:translateX(-70%) rotate(8deg);transition:transform .5s;pointer-events:none}
-.card:active,.card.selected{transform:perspective(500px) rotateY(-8deg) rotateX(5deg) translateY(-7px) translateZ(12px);box-shadow:0 14px 24px #000b,0 0 18px #62d9ee55}
-.card.selected::after{transform:translateX(65%) rotate(8deg)}
-.arena-fx-layer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;display:grid;place-items:center}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#263654,#080d18 70%);color:#eef4ff;font:14px system-ui}header{position:sticky;top:0;background:#050a14ee;padding:12px;display:flex;justify-content:space-between;gap:8px;z-index:3;border-bottom:1px solid #ffffff25}h1{font-size:15px;color:var(--gold);margin:0}small,.muted{color:#9eacc4}main{max-width:900px;margin:auto;padding:12px}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#111a2b;border:1px solid #ffffff25;border-radius:10px;padding:8px 11px}.stat b{color:var(--gold)}#board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.side{background:#101a2b;border:1px solid #ffffff26;border-radius:14px;padding:10px;min-height:130px}.side h2{font-size:12px;color:var(--cyan);margin:0 0 8px}.field{display:flex;gap:6px;flex-wrap:wrap}.unit{border:1px solid #d7b56d88;background:linear-gradient(145deg,#423c55,#172337);border-radius:8px;padding:8px;min-width:100px;flex:1}.unit b{display:block;color:#ffe2a0}.hand{display:flex;gap:8px;overflow-x:auto;padding:9px 1px 14px}.card{min-width:122px;max-width:145px;text-align:left;background:linear-gradient(145deg,#463b2a,#172033);border:1px solid #ffffff40;border-radius:10px;padding:9px;color:white}.card.selected{outline:2px solid var(--cyan);transform:translateY(-3px)}.card b{display:block;color:#ffe2a0;margin-bottom:5px}.card small{display:block;margin-top:5px}.section{margin-top:12px;background:#080e1b;border:1px solid #ffffff1e;border-radius:12px;padding:10px}button{background:linear-gradient(145deg,#263b58,#142238);border:1px solid #ffffff35;border-radius:10px;color:white;padding:11px;font-weight:700;min-height:42px}button.primary{background:linear-gradient(145deg,#8c6a2e,#59411d);border-color:#e8c77b}button:disabled{opacity:.35}.backrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.backrow .unit{min-width:90px;background:linear-gradient(145deg,#26364a,#111a2b)}#actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#log{min-height:62px;color:#cbd8ee;font-size:12px;line-height:1.5}.tag{font-size:10px;color:var(--cyan);text-transform:uppercase}#phases{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.phase{padding:5px 9px;border:1px solid #ffffff25;border-radius:20px;color:#9eacc4;font-size:11px}.phase.active{border-color:var(--gold);color:#ffe2a0;background:#8c6a2e44}.duel-field{display:grid;gap:8px;overflow-x:auto;padding:8px 0}.zone-row{display:grid;grid-template-columns:repeat(5,minmax(78px,1fr));gap:6px;min-width:410px}.zone-row.two{grid-template-columns:repeat(2,minmax(78px,1fr));max-width:180px;margin:auto;min-width:0}.zone{min-height:82px;border:1px solid #ffffff35;border-radius:8px;background:linear-gradient(145deg,#26364a,#101a2b);padding:6px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}.zone .zone-name{font-size:9px;color:#9eacc4;text-transform:uppercase;letter-spacing:.04em}.zone .zone-card{font-size:11px;color:#ffe2a0;font-weight:700;overflow-wrap:anywhere}.zone.monster-zone{border-color:#d7b56d88;background:linear-gradient(145deg,#423c55,#172337)}.zone.spell-zone{border-color:#62d9ee66}.zone.utility{min-height:55px;background:#0b1322}.zone.empty .zone-card{color:#71809a;font-weight:400}.zone.selected-zone{outline:2px solid var(--gold);box-shadow:0 0 14px #d7b56d55;cursor:pointer}.zone[onclick]{cursor:pointer}.zone-row-label{font-size:10px;color:var(--cyan);margin:3px 0}.field-side{background:#101a2b;border:1px solid #ffffff26;border-radius:14px;padding:10px;margin:8px 0}.field-side h2{font-size:12px;color:var(--cyan);margin:0 0 8px}.field-side .zone-row+.zone-row{margin-top:6px}.emz-wrap{border:1px dashed #d7b56d77;border-radius:10px;padding:7px;background:#0a1220}.emz-title{text-align:center;color:var(--gold);font-size:10px;margin-bottom:5px}.zone-row.emz{grid-template-columns:repeat(2,minmax(78px,1fr));max-width:190px;min-width:0;margin:auto}.zone-row.utility-row{grid-template-columns:repeat(4,minmax(72px,1fr));min-width:0}.field-legend{font-size:10px;color:#9eacc4;margin:5px 0}@media(max-width:520px){.field-side{padding:7px}.zone-row{min-width:390px}.zone-row.utility-row{min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}.zone{min-height:76px;padding:4px}.zone .zone-name{font-size:8px}.zone .zone-card{font-size:10px}}@media(min-width:650px){#actions{grid-template-columns:repeat(4,1fr)}}
+
+/* DUEL MAT VISUAL OVERHAUL */
+body{background:radial-gradient(ellipse at 50% 48%,#3b2717 0,#17131a 58%,#080b13 100%);font-family:Georgia,serif}
+.duel-field{position:relative;isolation:isolate;gap:8px;padding:12px;border:2px solid #e7bd74;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#e0b66e55 0 8%,transparent 36%),repeating-linear-gradient(0deg,#ffffff09 0 1px,transparent 1px 5px),linear-gradient(135deg,#bd8543,#815027 45%,#c18b4c 72%,#70431f);box-shadow:inset 0 0 0 5px #492b17,inset 0 0 32px #291608aa,0 8px 25px #0009}
+.duel-field:before{content:'DUEL FIELD';position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font:bold clamp(26px,6vw,58px) Georgia,serif;letter-spacing:.12em;color:#f8dfad28;white-space:nowrap;pointer-events:none}
+.field-side{background:linear-gradient(135deg,#d5a45b22,#321d1022);border:1px solid #f7d18b99;border-radius:10px;padding:8px;box-shadow:inset 0 0 18px #29150755}
+.zone-row{grid-template-columns:repeat(5,minmax(0,1fr));min-width:0;gap:5px}
+.zone{min-width:0;min-height:clamp(65px,13vw,112px);aspect-ratio:.72;border:1px solid #f8dfb0aa;border-radius:3px;padding:4px;background:linear-gradient(145deg,#8d613b88,#3d281e99);box-shadow:inset 0 0 0 2px #25180e55;overflow:hidden}
+.zone.monster-zone{background:linear-gradient(145deg,#b47c3b,#6b3c20 60%,#2b1c19);border-color:#ffe0a0}
+.zone.spell-zone{background:linear-gradient(145deg,#328d9c,#14505f 60%,#172a3b);border-color:#9df3f1}
+.zone-row.utility-row{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0}
+.emz-wrap{border:1px dashed #ffe2a2cc;background:#3a261a77;padding:8px}.emz-title{color:#fff0c7;font:bold 11px system-ui;letter-spacing:.12em}
+@media(max-width:520px){.duel-field{padding:7px}.field-side{padding:5px;margin:4px 0}.zone-row{min-width:0;gap:3px}.zone{min-height:64px;padding:3px}.zone-row.utility-row{min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}.zone-row.emz{min-width:0}}
+
+#hand{padding:12px 3px 16px;gap:10px}.card{position:relative;flex:0 0 148px;min-width:148px;max-width:148px;min-height:232px;padding:7px;text-align:left;color:#21170f;border:3px solid #d6b16e;border-radius:9px;background:linear-gradient(145deg,#e5c58d,#a77a42 45%,#4a2c1a);box-shadow:0 5px 12px #0009,inset 0 0 0 2px #49301d;display:flex;flex-direction:column;gap:5px;overflow:hidden;font-family:Georgia,serif}.card:before{content:'';position:absolute;inset:5px;border:1px solid #5b3c20;pointer-events:none}.card b{position:relative;color:#25170d;font:bold 13px Georgia;line-height:1.15;min-height:29px;margin:0;padding:2px 3px}.card .card-stars{height:13px;color:#a83b20;letter-spacing:2px;font:12px system-ui;text-align:right}.card .card-art{height:92px;flex:0 0 92px;border:3px ridge #d8bb81;background:radial-gradient(ellipse at 50% 48%,#f5d58a55,transparent 48%),linear-gradient(135deg,#4a2b50,#172e47 50%,#9a552a);box-shadow:inset 0 0 18px #000b;position:relative;overflow:hidden}.card .card-art:before{content:'';position:absolute;width:48%;height:75%;left:26%;bottom:-10%;background:linear-gradient(90deg,#171b2c,#9a795b 48%,#25203a);filter:drop-shadow(0 0 8px #f3d18a88);clip-path:polygon(35% 0,65% 0,85% 22%,100% 55%,76% 63%,70% 100%,30% 100%,24% 63%,0 55%,15% 22%)}.card .card-type{font:bold 9px system-ui;color:#372519;text-transform:uppercase;border-bottom:1px solid #654421;padding:2px}.card .card-desc{font:9px/1.25 system-ui;color:#2a2119;min-height:31px;max-height:38px;overflow:hidden}.card .card-stats{font:bold 9px system-ui;color:#20170f;text-align:right;margin-top:auto}.card.spell{background:linear-gradient(145deg,#70c7c4,#237d83 55%,#153c4d);border-color:#8ce9e1}.card.spell .card-art{background:linear-gradient(135deg,#0c6971,#132d4a,#42a6a0)}.card.trap{background:linear-gradient(145deg,#c58c9e,#75445e 55%,#3c253e);border-color:#e8b0c4}.card.trap .card-art{background:linear-gradient(135deg,#602d50,#251d3d,#a44f76)}.card.selected{outline:3px solid #5cecff;transform:translateY(-7px);box-shadow:0 8px 22px #40d8ff55}@media(max-width:520px){.card{flex-basis:142px;min-width:142px;max-width:142px;min-height:224px}}
+
+/* VIDEO-INSPIRED HOLOGRAPHIC ARENA PASS */
+:root{--gold:#a9f8ff;--cyan:#45dfff;--panel:#0b2035}
+body{background:radial-gradient(ellipse at 50% 45%,#174b49 0,#071d2d 42%,#030812 78%);font-family:system-ui,sans-serif}
+header{background:linear-gradient(180deg,#06111fee,#030914f7);border-bottom:1px solid #49dfff66}
+h1{color:#8deeff;text-shadow:0 0 12px #22cfff88;letter-spacing:.04em}
+.stats .stat{background:linear-gradient(145deg,#102d43,#071321);border:1px solid #55dfff77;box-shadow:inset 0 0 14px #24cfff18,0 0 10px #16a8d522}
+.stats .stat b{color:#a5f5ff}
+.section{background:linear-gradient(145deg,#081827,#040b16);border:1px solid #4adfff55;box-shadow:0 12px 30px #0009}
+.section>b{color:#9defff;font-family:system-ui,sans-serif;letter-spacing:.08em}
+.duel-field{display:flex;flex-direction:column;gap:7px;position:relative;isolation:isolate;padding:clamp(7px,2vw,16px);border:2px solid #71f3ff;border-radius:48% 48% 18px 18px / 13% 13% 18px 18px;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#1b8a7955 0 12%,transparent 55%),repeating-radial-gradient(ellipse at 50% 50%,transparent 0 28px,#74e9ff22 29px 31px,#061b2b44 32px 34px),linear-gradient(135deg,#0a5d55,#123c56 45%,#062439 75%,#0b6b58);box-shadow:inset 0 0 0 5px #06111c,inset 0 0 48px #2eeaff55,0 0 28px #22dfff44}
+.duel-field:before{content:'';position:absolute;z-index:-1;inset:4%;border:2px solid #9ff8ff66;border-radius:50%;box-shadow:0 0 0 12px #4adfff12,0 0 0 25px #4adfff0c, inset 0 0 50px #50eaff1b;pointer-events:none}
+.field-side{position:relative;background:linear-gradient(135deg,#071a2a99,#04101eaa);border:1px solid #6deeff77;border-radius:13px;padding:8px;box-shadow:inset 0 0 22px #18cfff18,0 0 12px #0bdcff22}
+.field-side h2{color:#a5f6ff;font:700 11px system-ui;letter-spacing:.14em;text-shadow:0 0 8px #20cfff88}
+.zone-row-label{color:#8befff;font:700 9px system-ui;letter-spacing:.12em;text-shadow:0 0 8px #21cfff88}
+.zone-row{grid-template-columns:repeat(5,minmax(0,1fr));min-width:0;gap:clamp(3px,1vw,8px)}
+.zone{position:relative;min-width:0;min-height:clamp(54px,11vw,100px);aspect-ratio:1.05;border:2px solid #6cecff;border-radius:15px;background:linear-gradient(145deg,#1c5d7b,#0a2946 60%,#061a30);box-shadow:inset 0 0 0 3px #4bdcff22,inset 0 0 18px #2bcfff44,0 0 10px #31dfff55;overflow:hidden}
+.zone:before{content:'';position:absolute;inset:5px;border:1px solid #b4faff77;border-radius:10px;box-shadow:inset 0 0 12px #47dfff55;pointer-events:none}
+.zone:after{content:'';position:absolute;inset:10px;border:1px solid #50dfff44;border-radius:8px;pointer-events:none}
+.zone .zone-name{font:700 clamp(6px,1.3vw,9px) system-ui;color:#b8f8ff;text-shadow:0 0 6px #22dfff;z-index:1}
+.zone .zone-card{font:700 clamp(7px,1.5vw,10px) system-ui;color:#fff;text-shadow:0 1px 4px #001;z-index:1;overflow-wrap:anywhere}
+.zone.monster-zone{background:linear-gradient(145deg,#287b91,#0a3856 65%,#061d35);border-color:#7ff7ff;box-shadow:inset 0 0 18px #43eaff66,0 0 13px #30dfff77}
+.zone.spell-zone{background:linear-gradient(145deg,#1b766d,#073b4a 65%,#061b2a);border-color:#71eecf;box-shadow:inset 0 0 18px #3bffc866,0 0 10px #39e9c855}
+.zone.utility{aspect-ratio:.8;background:linear-gradient(145deg,#172d45,#071526);border-color:#6cecff}
+.zone.utility:before{inset:7px;border-radius:50%;background:repeating-radial-gradient(ellipse at 50% 50%,#1a9cba 0 2px,#061629 3px 6px,#39dfff 7px 8px);opacity:.32}
+.zone.utility .zone-name,.zone.utility .zone-card{position:relative}
+.zone.empty .zone-card{color:#79aebc}
+.zone.selected-zone{outline:3px solid #f9fdff;box-shadow:0 0 20px #4deaff, inset 0 0 20px #4deaff}
+.emz-wrap{position:relative;border:1px solid #74edff88;border-radius:14px;background:linear-gradient(90deg,#061727dd,#0c3547dd,#061727dd);padding:8px;box-shadow:inset 0 0 22px #23dfff22}
+.emz-title{text-align:center;color:#a5f8ff;font:bold 9px system-ui;letter-spacing:.18em;text-shadow:0 0 8px #2bdfff}
+.zone-row.emz{max-width:210px;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.zone-row.utility-row{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0}
+#phases{justify-content:center} .phase{background:#071a2b;border-color:#35cce766;color:#8cbacb;font-family:system-ui}.phase.active{background:linear-gradient(145deg,#087b98,#073a5b);border-color:#9df7ff;color:#fff;box-shadow:0 0 12px #28dfff88}
+#hand{background:linear-gradient(180deg,#071a2a,#030b15);border:1px solid #3fdfff55;border-radius:12px}
+.card{background:linear-gradient(145deg,#e4d8a8,#9c8b62 50%,#302b25);border:2px solid #a8f7ff;box-shadow:0 0 12px #25cfff33,0 5px 12px #000b}
+.card.spell{background:linear-gradient(145deg,#80d8c5,#176e77 60%,#102d3d);border-color:#63f5d6}.card.trap{background:linear-gradient(145deg,#d6a1b8,#73415f 60%,#281b37);border-color:#eaa5d2}
+#actions button{background:linear-gradient(145deg,#123a56,#071a2b);border:1px solid #55dfff88;box-shadow:inset 0 0 12px #21cfff18;color:#e9fcff}#actions button.primary{background:linear-gradient(145deg,#087d9b,#06435e);border-color:#9bf6ff}
+@media(max-width:520px){.duel-field{padding:5px;border-radius:24% 24% 12px 12px / 5% 5% 12px 12px;gap:5px}.field-side{padding:5px;margin:2px 0}.zone-row{min-width:0;gap:3px}.zone{min-height:48px;aspect-ratio:1;padding:2px;border-radius:9px}.zone:before{inset:3px;border-radius:6px}.zone:after{inset:6px;border-radius:5px}.zone .zone-name{font-size:6px}.zone .zone-card{font-size:7px}.zone-row.utility-row{min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}.zone-row.emz{min-width:0}.emz-wrap{padding:5px}.card{flex-basis:125px;min-width:125px;max-width:125px;min-height:205px}}
+
+/* CARD FRONT LAYOUT AND DUELIST HUD */
+.card{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:5px;padding:9px 8px 7px;min-height:218px;border-radius:8px;text-align:left;overflow:hidden;color:#1b1a18;background:linear-gradient(145deg,#e8d6a4,#a88a58 48%,#443b2d)}
+.card:after{content:'';position:absolute;z-index:0;top:53px;left:9px;right:9px;height:91px;border:3px ridge #c8d8d5;background:radial-gradient(circle at 50% 35%,#fff7b955,transparent 28%),linear-gradient(145deg,#193e57,#286b79 48%,#7c563b);box-shadow:inset 0 0 16px #000b}
+.card b{position:relative;z-index:1;font:bold 12px system-ui;color:#18202a;min-height:30px;line-height:1.15;text-shadow:0 1px #fff8}
+.card .tag{display:block;position:relative;z-index:1;margin-top:94px;color:#16465a;font:700 9px system-ui;text-transform:uppercase}
+.card small{display:block;position:relative;z-index:1;color:#24242a;font:9px/1.25 system-ui;max-height:40px;overflow:hidden}
+.card.monster:after{background:radial-gradient(ellipse at 50% 70%,#e7c85a55,transparent 45%),linear-gradient(145deg,#452c54,#1b4b68 50%,#946038)}
+.card.spell:after{background:radial-gradient(circle,#b7ffe755,transparent 45%),linear-gradient(145deg,#0a6971,#132d4a,#42a6a0)}
+.card.trap:after{background:radial-gradient(circle,#f1c2d155,transparent 45%),linear-gradient(145deg,#602d50,#251d3d,#a44f76)}
+#cpuSide h2:before,#playerSide h2:before{display:inline-grid;place-items:center;width:25px;height:25px;margin-right:7px;border-radius:50%;border:2px solid #a5f8ff;background:radial-gradient(circle at 35% 30%,#d8ffff,#1495bb 45%,#06192c 75%);color:#041827;font:900 8px system-ui;box-shadow:0 0 12px #25dfff88;vertical-align:middle}
+#cpuSide h2:before{content:'CPU'}#playerSide h2:before{content:'YOU'}
+
+/* PERSISTENT MONSTER IDLE PRESENCE */
+@keyframes monster-idle-float{0%,100%{transform:translate(-50%,-50%) translateY(1px) scale(1)}50%{transform:translate(-50%,-50%) translateY(-5px) scale(1.035)}}
+@keyframes monster-idle-glow{0%,100%{opacity:.48;filter:blur(1px)}50%{opacity:.9;filter:blur(4px)}}
+@keyframes monster-zone-pulse{0%,100%{box-shadow:inset 0 0 18px #43eaff55,0 0 9px #30dfff55}50%{box-shadow:inset 0 0 27px #43eaff99,0 0 17px #30dfffaa}}
+.zone.monster-zone:not(.empty){background:radial-gradient(ellipse at 50% 44%,#39eaff44,transparent 60%),linear-gradient(145deg,#287b91,#0a3856 65%,#061d35);box-shadow:inset 0 0 22px #43eaff66,0 0 15px #30dfff88;animation:monster-zone-pulse 3.8s ease-in-out infinite}
+.zone.monster-zone:not(.empty) .zone-card{position:relative;z-index:2;padding-top:39px;color:#eaffff;text-shadow:0 0 7px #2deaff,0 1px 3px #001}
+.zone.monster-zone:not(.empty) .zone-card:before{content:'';position:absolute;z-index:-1;left:50%;top:20px;width:27px;height:35px;transform:translate(-50%,-50%);clip-path:polygon(50% 0,67% 16%,83% 13%,100% 38%,78% 48%,88% 100%,60% 82%,50% 100%,40% 82%,12% 100%,22% 48%,0 38%,17% 13%,33% 16%);background:linear-gradient(90deg,#83f8ff,#efffff 45%,#35b9e9);filter:drop-shadow(0 0 8px #42eaff);animation:monster-idle-float 2.8s ease-in-out infinite}
+.zone.monster-zone:not(.empty) .zone-card:after{content:'';position:absolute;left:50%;top:20px;width:46px;height:46px;border-radius:50%;background:#31dcff55;transform:translate(-50%,-50%);z-index:-2;animation:monster-idle-glow 2.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.zone.monster-zone:not(.empty),.zone.monster-zone:not(.empty) .zone-card:before,.zone.monster-zone:not(.empty) .zone-card:after{animation:none}}
+
+/* 3D MODEL LAYER: render above zone plates while keeping names and touch targets visible */
+.zone.monster-zone:not(.empty){background:transparent!important;position:relative;z-index:2}
+.zone.monster-zone:not(.empty) .zone-card{position:relative;z-index:4;padding-top:62px;color:#efffff;text-shadow:0 0 7px #2deaff,0 1px 3px #001}
+.duel-field.three-monsters-ready .zone.monster-zone:not(.empty) .zone-card:before,.duel-field.three-monsters-ready .zone.monster-zone:not(.empty) .zone-card:after{display:none}
+.monster-3d-overlay{z-index:3!important}
+
+/* MOBILE VIEWPORT FIT FIX — keep the complete duel mat inside the device width */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{min-width:0}
+main{width:100%;max-width:900px;min-width:0;margin:0 auto;padding:clamp(5px,2vw,12px)}
+header{width:100%;min-width:0;align-items:center;flex-wrap:wrap;padding:8px clamp(8px,2vw,12px)}
+header>div:first-child{min-width:0;flex:1 1 150px}
+header h1{font-size:clamp(12px,3.5vw,15px);overflow-wrap:anywhere}
+.stats{gap:5px;flex:0 1 auto}
+.stat{padding:6px 8px;font-size:clamp(11px,3vw,14px)}
+#board{grid-template-columns:minmax(0,1fr);width:100%;min-width:0}
+.section,.field-side,.duel-field,.emz-wrap{width:100%;max-width:100%;min-width:0}
+.duel-field{display:flex;flex-direction:column;overflow:hidden;padding:clamp(4px,1.4vw,8px);gap:5px;border-radius:22px}
+.field-side{padding:clamp(4px,1.3vw,8px);margin:3px 0;border-radius:10px}
+.field-side h2{margin-bottom:5px;font-size:10px}
+.zone-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(2px,.8vw,5px);width:100%;min-width:0}
+.zone-row.utility-row{grid-template-columns:repeat(4,minmax(0,1fr));min-width:0}
+.zone-row.emz{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,190px);min-width:0}
+.zone{width:100%;min-width:0;min-height:clamp(43px,13vw,72px);aspect-ratio:1/1;padding:2px;border-radius:7px;gap:2px}
+.zone .zone-name{font-size:clamp(5px,1.65vw,8px);line-height:1.05;letter-spacing:0;overflow-wrap:anywhere}
+.zone .zone-card{font-size:clamp(6px,1.8vw,9px);line-height:1.05;overflow-wrap:anywhere;word-break:break-word}
+.zone.utility{min-height:clamp(42px,12vw,66px);aspect-ratio:1/1}
+.zone-row-label{font-size:clamp(7px,1.9vw,9px);margin:3px 0 2px}
+.emz-wrap{padding:5px;border-radius:9px}
+.emz-title{font-size:8px;margin-bottom:4px}
+#hand{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#actions button{min-width:0;padding:8px 5px;font-size:clamp(10px,2.6vw,12px);line-height:1.2;overflow-wrap:anywhere}
+#phases{gap:4px}
+.phase{padding:4px 7px;font-size:10px}
+.monster-3d-overlay{max-width:100%;height:100%}
+@media(max-width:380px){
+ main{padding:4px}
+ header{padding:7px}
+ .stats{flex:1 1 100%;justify-content:flex-end}
+ .duel-field{padding:3px;gap:3px;border-radius:15px}
+ .field-side{padding:3px}
+ .zone-row{gap:2px}
+ .zone{min-height:40px;padding:1px;border-radius:5px}
+ .zone .zone-name{font-size:5px}
+ .zone .zone-card{font-size:6px}
+ .zone-row-label{font-size:7px}
+ .emz-wrap{padding:3px}
+ #actions button{font-size:10px;min-height:42px}
+}
+@media(min-width:521px){
+ .duel-field{overflow:hidden}
+ .zone-row{min-width:0}
+}
+
+
+/* MASTER DUEL-STYLE COMPACT PORTRAIT LAYOUT */
+/* Treat the duel screen like a single handheld game view: both fields and the hand stay visible. */
+@media(max-width:600px){
+ html,body{height:100%;height:100dvh;overflow:hidden}
+ body{display:flex;flex-direction:column}
+ header{position:relative;flex:0 0 auto;min-height:42px;padding:5px 8px;gap:5px}
+ header>div:first-child{flex:1 1 auto}
+ header h1{font-size:11px;white-space:nowrap}
+ header small{font-size:8px}
+ header .stats .stat{padding:3px 6px;font-size:10px}
+ main{height:calc(100dvh - 42px);min-height:0;max-height:calc(100dvh - 42px);padding:4px 5px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:4px;overflow:hidden}
+ main>.stats{gap:3px;flex-wrap:nowrap;overflow:hidden}
+ main>.stats .stat{padding:3px 5px;font-size:9px;white-space:nowrap}
+ #phases{margin:0;gap:2px;justify-content:space-between;overflow:hidden}
+ .phase{padding:3px 5px;font-size:8px;white-space:nowrap}
+ main>.section:first-of-type{margin:0;padding:4px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+ main>.section:first-of-type>b{font-size:9px;line-height:12px}
+ .field-legend{display:none}
+ .duel-field{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:3px;padding:4px;border-radius:15px;overflow:hidden}
+ .field-side{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:2px;margin:0;padding:3px;border-radius:8px}
+ .field-side h2{font-size:8px;margin:0;line-height:12px}
+ .zone-row-label{font-size:6px;line-height:8px;margin:0}
+ .zone-row{gap:2px;min-height:0}
+ .zone{min-height:0;height:clamp(30px,6.2vh,48px);aspect-ratio:auto;padding:1px;border-radius:5px;gap:1px}
+ .zone:before{inset:2px;border-radius:3px}
+ .zone:after{inset:4px;border-radius:2px}
+ .zone .zone-name{font-size:5px;line-height:1}
+ .zone .zone-card{font-size:6px;line-height:1;max-height:2.1em;overflow:hidden}
+ .zone.utility{height:clamp(26px,4.5vh,36px);min-height:0;aspect-ratio:auto}
+ .zone-row.utility-row{gap:2px}
+ .zone-row.emz{width:min(100%,150px);gap:4px}
+ .emz-wrap{flex:0 0 auto;padding:3px;border-radius:7px}
+ .emz-title{font-size:7px;margin:0 0 2px}
+ .field-side .zone-row:last-child .zone{height:clamp(25px,4vh,32px)}
+ #board{display:contents}
+ main>.section:nth-of-type(2){margin:0;padding:4px;min-height:0;overflow:hidden}
+ #hand{height:clamp(100px,17vh,135px);padding:4px 2px;gap:5px;align-items:stretch}
+ .card{flex:0 0 76px;min-width:76px;max-width:76px;min-height:0;height:100%;padding:4px;border-width:1px;gap:2px;border-radius:5px}
+ .card b{font-size:8px;line-height:1.05;min-height:20px}
+ .card:after{top:27px;left:4px;right:4px;height:43px;border-width:1px}
+ .card .tag{margin-top:42px;font-size:6px}
+ .card small{font-size:6px;line-height:1.05;max-height:22px}
+ .card.selected{transform:translateY(-2px);outline-width:2px}
+ main>.section:nth-of-type(3){margin:0;padding:4px;max-height:82px;overflow-x:auto;overflow-y:hidden}
+ #actions{display:flex;flex-wrap:nowrap;gap:4px;min-width:max-content}
+ #actions button{flex:0 0 auto;min-height:32px;padding:5px 8px;font-size:9px;white-space:nowrap}
+ main>.section:has(#log),main>p.muted{display:none}
+}
+@media(max-width:380px){
+ main{padding:3px;gap:3px}
+ .zone{height:clamp(27px,5.8vh,42px)}
+ .zone.utility{height:clamp(24px,4vh,32px)}
+ #hand{height:clamp(92px,15vh,118px)}
+ .card{flex-basis:70px;min-width:70px;max-width:70px}
+}
+
+
+/* TRUE 3D ARENA FOUNDATION — rendered beneath the interactive duel zones */
+.duel-field{position:relative;isolation:isolate;background:transparent!important;overflow:hidden}
+.duel-arena-3d{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.duel-field>.field-side,.duel-field>.emz-wrap{position:relative;z-index:2;background:linear-gradient(145deg,#071b2dcc,#06101bdc)!important;border-color:#62eaff88;box-shadow:inset 0 0 24px #17cfff22,0 0 14px #00bce933}
+.duel-field .zone{background:linear-gradient(145deg,#123c55bb,#061525e8)!important;border-color:#68eaffaa;box-shadow:inset 0 0 14px #20d9ff22,0 0 8px #00bfff22}
+.duel-field .zone.monster-zone{background:linear-gradient(145deg,#174c65cc,#082237ed)!important}
+.duel-field .zone.spell-zone{background:linear-gradient(145deg,#12616ccc,#082d41ed)!important}
+.duel-field .zone.utility{background:linear-gradient(145deg,#102c40dd,#071523ed)!important}
+.duel-field .emz-wrap{background:linear-gradient(145deg,#0c3144dd,#071523ee)!important}
+.monster-3d-overlay{z-index:3!important}
+.duel-field .field-side h2,.duel-field .zone-row-label,.duel-field .emz-title{ text-shadow:0 0 8px #00cfff99 }
+
+
+/* FIELD CONCEPT PASS: recreate the reference's spatial zone arrangement.
+   Keep the existing holographic palette, controls, card logic and 3D layers. */
+.field-side{
+ display:grid!important;
+ grid-template-columns:repeat(9,minmax(0,1fr));
+ grid-template-rows:auto repeat(4,minmax(0,1fr));
+ align-items:stretch;gap:4px!important;
+}
+.field-side>h2{grid-column:1/-1;grid-row:1;margin:0!important}
+.field-side>.zone-row,.field-side>.zone-row-label{display:contents!important}
+.field-side .zone-row-label{display:none!important}
+.field-side .zone{width:100%;min-width:0;min-height:0;aspect-ratio:.72}
+.field-side .zone.utility{aspect-ratio:.72;min-height:0}
+#cpuDeckZone{grid-column:1;grid-row:2}
+#cpuExtraZone{grid-column:9;grid-row:2}
+#cpuGyZone{grid-column:1;grid-row:3}
+#cpuBanishedZone{grid-column:2;grid-row:3}
+#cpuSpell1,#cpuSpell2,#cpuSpell3,#cpuSpell4,#cpuSpell5{grid-row:3}
+#cpuSpell1{grid-column:3}#cpuSpell2{grid-column:4}#cpuSpell3{grid-column:5}#cpuSpell4{grid-column:6}#cpuSpell5{grid-column:7}
+#cpuMonster1,#cpuMonster2,#cpuMonster3,#cpuMonster4,#cpuMonster5{grid-row:4}
+#cpuMonster1{grid-column:3}#cpuMonster2{grid-column:4}#cpuMonster3{grid-column:5}#cpuMonster4{grid-column:6}#cpuMonster5{grid-column:7}
+#cpuFieldSpell{grid-column:1;grid-row:5}
+#cpuSide .zone-row:last-child .zone.utility{grid-column:2/10!important;grid-row:5}
+#youFieldSpell{grid-column:1;grid-row:2}
+#playerSide .zone-row:last-child .zone.utility{grid-column:2/10!important;grid-row:2}
+#youMonster1,#youMonster2,#youMonster3,#youMonster4,#youMonster5{grid-row:3}
+#youMonster1{grid-column:3}#youMonster2{grid-column:4}#youMonster3{grid-column:5}#youMonster4{grid-column:6}#youMonster5{grid-column:7}
+#youSpell1,#youSpell2,#youSpell3,#youSpell4,#youSpell5{grid-row:4}
+#youSpell1{grid-column:3}#youSpell2{grid-column:4}#youSpell3{grid-column:5}#youSpell4{grid-column:6}#youSpell5{grid-column:7}
+#youDeckZone{grid-column:9;grid-row:5}
+#youExtraZone{grid-column:1;grid-row:5}
+#youGyZone{grid-column:9;grid-row:4}
+#youBanishedZone{grid-column:8;grid-row:4}
+#cpuSide .zone-row:last-child .zone.utility,
+#playerSide .zone-row:last-child .zone.utility{min-height:0;aspect-ratio:auto}
+@media(max-width:600px){
+ .field-side{grid-template-rows:auto repeat(4,minmax(0,1fr));gap:3px!important}
+ .field-side .zone{height:clamp(32px,6.3vh,50px);min-height:0;aspect-ratio:auto}
+ .field-side .zone.utility{height:clamp(32px,6.3vh,50px);aspect-ratio:auto}
+ #cpuSide .zone-row:last-child .zone.utility,
+ #playerSide .zone-row:last-child .zone.utility{height:clamp(25px,4vh,32px)}
+}
+
+#chainPanel[hidden]{display:none}#chainPanel{border-color:#68eaff;box-shadow:0 0 18px #28dfff33}#chainLinks{display:flex;gap:6px;flex-wrap:wrap}#chainLinks .unit{min-width:120px;font-size:11px}#chainStatus{margin:8px 0;font-size:12px}
+
+/* ARENA REDESIGN — coherent zone geometry, not another color-only pass */
+:root{--arena-cyan:#73f4ff;--arena-blue:#168eb9;--arena-deep:#04111f}
+body{background:radial-gradient(ellipse at 50% 34%,#123b55 0,#061321 52%,#020711 100%);color:#e9fbff}
+header{backdrop-filter:blur(14px);background:linear-gradient(180deg,#03101deF,#04111beF);border-bottom:1px solid #65edff66}
+.duel-field{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px!important;padding:10px!important;border:1px solid #68efff99!important;border-radius:22px!important;background:radial-gradient(ellipse at 50% 50%,#0c536b44,transparent 65%)!important;box-shadow:inset 0 0 55px #18cfff20,0 0 28px #00cfff26!important;overflow:hidden}
+.field-side{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:22px repeat(4,minmax(40px,1fr));gap:5px!important;padding:8px!important;border:1px solid #54dff477!important;border-radius:14px!important;background:linear-gradient(145deg,#082238eF,#04111deF)!important;box-shadow:inset 0 0 28px #0ac8e51b,0 7px 18px #0008!important}
+.field-side>h2{grid-column:1/-1;grid-row:1;align-self:center;margin:0!important;font-size:10px!important;letter-spacing:.2em!important;color:#c3faff!important}
+.field-side>.zone-row,.field-side>.zone-row-label{display:contents!important}
+.field-side>.zone-row-label{display:none!important}
+.field-side .zone{width:100%;height:100%;min-width:0;min-height:40px;aspect-ratio:auto!important;border:1px solid #70eaffaa!important;border-radius:7px!important;background:linear-gradient(145deg,#15506b,#09263e 65%,#061626)!important;box-shadow:inset 0 0 0 1px #b4faff18,inset 0 0 16px #26dfff22,0 2px 7px #0008!important}
+.field-side .zone:before,.field-side .zone:after{content:none!important}
+.field-side .zone.monster-zone{background:linear-gradient(145deg,#17617d,#0a2b49 70%,#06182a)!important;border-color:#8cf6ff!important}
+.field-side .zone.spell-zone{background:linear-gradient(145deg,#11665e,#083a45 70%,#061b29)!important;border-color:#72f1d4!important}
+.field-side .zone.utility{background:linear-gradient(145deg,#102e46,#07192a)!important;border-color:#448aa9!important}
+.field-side .zone .zone-name{font-size:clamp(6px,1.15vw,9px)!important;letter-spacing:.04em;color:#a8eaf4!important}
+.field-side .zone .zone-card{font-size:clamp(7px,1.35vw,10px)!important;color:#f0fdff!important}
+#cpuDeckZone{grid-column:1;grid-row:2}#cpuExtraZone{grid-column:9;grid-row:2}
+#cpuGyZone{grid-column:1;grid-row:3}#cpuBanishedZone{grid-column:2;grid-row:3}
+#cpuSpell1,#cpuSpell2,#cpuSpell3,#cpuSpell4,#cpuSpell5{grid-row:3}
+#cpuSpell1{grid-column:3}#cpuSpell2{grid-column:4}#cpuSpell3{grid-column:5}#cpuSpell4{grid-column:6}#cpuSpell5{grid-column:7}
+#cpuMonster1,#cpuMonster2,#cpuMonster3,#cpuMonster4,#cpuMonster5{grid-row:4}
+#cpuMonster1{grid-column:3}#cpuMonster2{grid-column:4}#cpuMonster3{grid-column:5}#cpuMonster4{grid-column:6}#cpuMonster5{grid-column:7}
+#cpuFieldSpell{grid-column:1;grid-row:5}
+#cpuSide .zone-row:last-child .zone.utility{grid-column:2/10!important;grid-row:5}
+#youFieldSpell{grid-column:1;grid-row:2}
+#playerSide .zone-row:last-child .zone.utility{grid-column:2/10!important;grid-row:2}
+#youMonster1,#youMonster2,#youMonster3,#youMonster4,#youMonster5{grid-row:3}
+#youMonster1{grid-column:3}#youMonster2{grid-column:4}#youMonster3{grid-column:5}#youMonster4{grid-column:6}#youMonster5{grid-column:7}
+#youSpell1,#youSpell2,#youSpell3,#youSpell4,#youSpell5{grid-row:4}
+#youSpell1{grid-column:3}#youSpell2{grid-column:4}#youSpell3{grid-column:5}#youSpell4{grid-column:6}#youSpell5{grid-column:7}
+#youDeckZone{grid-column:9;grid-row:5}#youExtraZone{grid-column:1;grid-row:5}
+#youGyZone{grid-column:9;grid-row:4}#youBanishedZone{grid-column:8;grid-row:4}
+#cpuSide .zone-row:last-child .zone.utility,#playerSide .zone-row:last-child .zone.utility{min-height:0;aspect-ratio:auto}
+.emz-wrap{display:grid;grid-template-columns:1fr;gap:5px;padding:7px 12px!important;border:1px solid #6ff4ff88!important;border-radius:12px!important;background:linear-gradient(90deg,#061827,#0b3448,#061827)!important;box-shadow:inset 0 0 25px #18dfff22,0 0 15px #19cfff22!important}
+.emz-title{font-size:9px;letter-spacing:.22em;color:#b8faff!important}
+.zone-row.emz{width:min(100%,240px);max-width:none!important;gap:10px}
+.zone-row.emz .zone{min-height:48px;aspect-ratio:1.25;border-radius:9px!important}
+.zone.monster-zone:not(.empty){animation:monster-zone-pulse 3s ease-in-out infinite}
+.zone.monster-zone:not(.empty) .zone-card{padding-top:48px!important}
+.zone.monster-zone:not(.empty) .zone-card:before{top:24px!important;width:31px!important;height:38px!important}
+.zone.monster-zone:not(.empty) .zone-card:after{top:24px!important;width:54px!important;height:54px!important}
+@media(max-width:600px){
+ .duel-field{gap:5px!important;padding:5px!important;border-radius:14px!important}
+ .field-side{grid-template-rows:18px repeat(4,minmax(30px,1fr));gap:3px!important;padding:5px!important}
+ .field-side .zone{min-height:30px;height:clamp(30px,5.5vh,44px);border-radius:5px!important;padding:2px!important}
+ .field-side .zone.utility{height:clamp(26px,4.5vh,36px)}
+ #cpuSide .zone-row:last-child .zone.utility,#playerSide .zone-row:last-child .zone.utility{height:clamp(22px,3.8vh,30px)}
+ .emz-wrap{padding:4px 8px!important}.zone-row.emz{width:min(100%,180px);gap:6px}
+ .zone-row.emz .zone{min-height:34px}
+}
+@media(prefers-reduced-motion:reduce){.zone.monster-zone:not(.empty){animation:none}}
+
+
+/* Integrated arena action presentation — layered onto the current gameplay build. */
+.duel-field{position:relative;isolation:isolate}
+.arena-fx-layer{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden;display:grid;place-items:center}
 .arena-fx{font-size:clamp(20px,6vw,42px);font-weight:1000;letter-spacing:.12em;color:#eafaff;text-shadow:0 0 8px #fff,0 0 20px #46dfff,0 0 38px #286bff;animation:fxRise 1.15s ease-out forwards}
 .arena-fx.summon{color:#fff0bd;text-shadow:0 0 9px #fff,0 0 22px #ffcb55,0 0 44px #f26c26;animation:summonBurst 1.25s ease-out forwards}
 .arena-fx.attack{color:#fff;text-shadow:0 0 10px #fff,0 0 25px #ff4d66,0 0 50px #ff8b25;animation:attackBurst .8s ease-out forwards}
 .arena-fx.spell{color:#c7faff;text-shadow:0 0 10px #fff,0 0 28px #35eaff,0 0 55px #3578ff}
 .arena-fx.trap{color:#f4d5ff;text-shadow:0 0 10px #fff,0 0 28px #bf57ff,0 0 55px #6c35ff}
-@keyframes holoFloat{0%,100%{margin-top:0;filter:drop-shadow(0 0 6px #8deaff)}50%{margin-top:-5px;filter:drop-shadow(0 0 13px #8deaff)}}
-@keyframes fxRise{0%{opacity:0;transform:scale(.35) translateY(30px)}25%{opacity:1;transform:scale(1.12) translateY(0)}100%{opacity:0;transform:scale(1.35) translateY(-45px)}}
+@keyframes fxRise{0%{opacity:0;transform:scale(.35) translateY(30px)}25%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1.35) translateY(-45px)}}
 @keyframes summonBurst{0%{opacity:0;transform:scale(.15) rotate(-12deg)}35%{opacity:1;transform:scale(1.2) rotate(2deg)}100%{opacity:0;transform:scale(1.65) translateY(-28px)}}
-@keyframes attackBurst{0%{opacity:0;transform:translateX(-55vw) skewX(-25deg) scale(.6)}30%{opacity:1;transform:translateX(0) skewX(0) scale(1.2)}100%{opacity:0;transform:translateX(55vw) skewX(25deg) scale(1.4)}}
-@media(prefers-reduced-motion:reduce){.zone,.card{transition:none}.zone.monster-zone:not(.empty)::before{animation:none}.arena-fx{animation:none;opacity:1}}
-@media(max-width:520px){.duel-field{padding:7px;perspective:850px}.field-side{transform:rotateX(2deg) translateZ(4px)}.zone.monster-zone:not(.empty)::before{width:22px;height:29px;top:6px}}
-@media(max-width:520px){.field-side{padding:7px}.zone-row{min-width:390px}.zone-row.utility-row{min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}.zone{min-height:76px;padding:4px}.zone .zone-name{font-size:8px}.zone .zone-card{font-size:10px}}@media(min-width:650px){#actions{grid-template-columns:repeat(4,1fr)}}
+@keyframes attackBurst{0%{opacity:0;transform:translateX(-45vw) skewX(-25deg) scale(.6)}30%{opacity:1;transform:translateX(0) skewX(0) scale(1.2)}100%{opacity:0;transform:translateX(45vw) skewX(25deg) scale(1.4)}}
+.card::after{content:"";position:absolute;inset:-60% -30%;background:linear-gradient(115deg,transparent 42%,#ffffff1b 49%,#9df4ff38 51%,transparent 58%);transform:translateX(-70%) rotate(8deg);transition:transform .5s;pointer-events:none}
+.card.selected::after{transform:translateX(65%) rotate(8deg)}
+@media(prefers-reduced-motion:reduce){.arena-fx{animation:none;opacity:1}.card::after{transition:none}}
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
@@ -52,17 +339,23 @@
 <div class="zone-row utility-row"><div class="zone utility" id="youDeckZone"><span class="zone-name">Main Deck</span><span class="zone-card" id="youDeckCount">35</span></div><div class="zone utility" id="youExtraZone"><span class="zone-name">Extra Deck</span><span class="zone-card" id="youExtraCount">0</span></div><div class="zone utility" id="youGyZone"><span class="zone-name">Graveyard</span><span class="zone-card" id="youGyCount">0</span></div><div class="zone utility" id="youBanishedZone"><span class="zone-name">Banished</span><span class="zone-card" id="youBanishedCount">0</span></div></div>
 </section></div></section>
 <section class="section"><b>YOUR HAND</b> <small id="handCount"></small><div id="hand" class="hand"></div></section>
-<section class="section"><div id="actions"><button id="summon" class="primary">Normal Summon Selected</button><button id="activateSpell">Activate Spell</button><button id="setTrap">Set Trap</button><button id="activateFieldSpell">Activate Field Spell</button><button id="extraSummon">Special Summon Extra Deck</button><button id="sendToGY">Send Selected to GY</button><button id="banishCard">Banish Selected</button><button id="recoverGY">Recover Top GY Card</button><button id="recoverBanished">Recover Banished Card</button><button id="attack">Attack Selected CPU Monster</button><button id="next">Next Phase</button><button id="end">End Turn</button><button id="draw">Draw 1 (test)</button><button id="reset">Restart Duel</button></div></section>
+<section class="section"><div id="actions"><button id="summon" class="primary">Normal Summon Selected</button><button id="activateSpell">Activate Spell</button><button id="setTrap">Set Trap</button><button id="activateFieldSpell">Activate Field Spell</button><button id="extraSummon">Special Summon Extra Deck</button><button id="sendToGY">Send Selected to GY</button><button id="banishCard">Banish Selected</button><button id="recoverGY">Recover Top GY Card</button><button id="recoverBanished">Recover Banished Card</button><button id="attack">Attack Selected CPU Monster</button><button id="respondTrap" class="primary">Activate Trap vs CPU Attack</button><button id="allowCpuAttack">Allow CPU Attack</button><button id="next">Next Phase</button><button id="end">End Turn</button><button id="draw">Draw 1 (test)</button><button id="reset">Restart Duel</button></div></section>
+<section class="section" id="chainPanel" hidden><b>CHAIN RESPONSE</b><div id="chainStatus" class="muted">No chain is open.</div><div id="chainLinks" class="backrow"></div><div class="backrow"><button id="chainTrap">Chain a Set Trap (Speed 2)</button><button id="chainPass" class="primary">Pass / Resolve</button></div></section>
 <section class="section"><div id="log" aria-live="polite">Preparing two shuffled 40-card decks and dealing five cards each…</div></section>
-<p class="muted">Full-deck prototype. Generic test cards support Normal Summons, basic battles, Spell activation, Trap setting, Field Spell placement, Graveyard/Banished movement and recovery, plus a clearly labeled Extra Deck zone test. Trap response windows, official Extra Deck procedures, full TCG rulings and complete AI strategy remain under development.</p>
+<p class="muted">Full-deck prototype. Generic test cards support Normal Summons, basic battles, Spell activation, Trap setting, Field Spell placement, Graveyard/Banished movement and recovery, plus a clearly labeled Extra Deck zone test. The CPU now declares a basic Battle Phase attack and pauses for your Set Trap response. Trap timing is still a prototype; official Extra Deck procedures, full TCG rulings and complete AI strategy remain under development.</p>
 </main>
 <script type="module">
-import { createDuelState } from "../Game/Core/duel-core.js";
+import { createDuelState, createDefaultEffectRegistry } from "../Game/Core/duel-core.js";
+import { createChainWindow, canRespondToChain, addChainResponse, passChainPriority, resolveChainWindow } from "../Game/Core/chain-window-core.js";
 import { prepareDuelDecks, drawCards } from "../Game/Core/deck-core.js";
 import { normalSummon } from "../Game/Core/summon-core.js";
 import { activateFieldSpell, moveFieldCard, recoverTopCard, setSpellTrap, specialSummonExtraDeckPrototype } from "../Game/Core/zone-core.js";
 import { declareAttack, resolveBattle, resetBattleFlags } from "../Game/Core/battle-core.js";
+import { activateTrapAgainstAttack } from "../Game/Core/trap-core.js";
 const $=id=>document.getElementById(id);
+let monsterRenderer=null;
+let arenaRenderer=null;
+let rendererStartupStarted=false;
 const monsterDefs=[
  ["Vanguard Squire",4,1500,1200],["Ironclad Guardian",4,1700,1400],["Stormwing Scout",3,1200,900],["Runic Apprentice",4,1400,1600],
  ["Crystal Stag",4,1600,1000],["Ember Knight",4,1800,800],["Moonlit Archer",3,1300,1100],["Abyssal Sentinel",4,1500,1800],
@@ -77,18 +370,34 @@ function makeDeck(prefix){
  cards.find(c=>c.name==="Field Repair").spell_kind="field";
  return {main:cards,extra,side:[]};
 }
-let state,selected=null,selectedLocation="hand",phaseIndex=0,normalUsed=false,turnOwner="player",turnNumber=1;
+let state,selected=null,selectedLocation="hand",selectedTargetId=null,phaseIndex=0,normalUsed=false,turnOwner="player",turnNumber=1,pendingCpuAttack=null,phaseSequenceToken=0,firstPlayerTurn=true;
+const effectRegistry=createDefaultEffectRegistry();
 const phases=["DRAW","STANDBY","MAIN1","BATTLE","MAIN2","END"];
 const me=()=>state.players.find(p=>p.id==="player"),cpu=()=>state.players.find(p=>p.id==="cpu");
 function say(s){$("log").textContent=s;}
 function playArenaEffect(kind,label){const layer=$("arenaFxLayer");if(!layer)return;const fx=document.createElement("div");fx.className="arena-fx "+kind;fx.textContent=label;layer.appendChild(fx);setTimeout(()=>fx.remove(),1400);}
+function startPlayerTurn(drawAtStart=!firstPlayerTurn){
+ const token=++phaseSequenceToken;
+ turnOwner="player";phaseIndex=0;state.phase="DRAW";
+ let drawMessage="";
+ if(drawAtStart){const result=drawCards(me(),1);drawMessage=result.drawn?"You drew 1 card.": "Your deck is empty.";}
+ else {drawMessage="No draw on the first turn (going first).";}
+ firstPlayerTurn=false;
+ say("DRAW PHASE — "+drawMessage);
+ render();
+ setTimeout(()=>{if(token!==phaseSequenceToken||turnOwner!=="player")return;state.phase="STANDBY";phaseIndex=1;say("STANDBY PHASE.");render();
+  setTimeout(()=>{if(token!==phaseSequenceToken||turnOwner!=="player")return;state.phase="MAIN1";phaseIndex=2;say("MAIN PHASE 1 — Your turn. You can now play cards.");render();},900);
+ },900);
+}
 function setup(){
+ phaseSequenceToken++;firstPlayerTurn=true;
  const p={id:"player",lifePoints:8000,decks:makeDeck("p")},c={id:"cpu",lifePoints:8000,decks:makeDeck("c")};
  prepareDuelDecks(p,c);
  state=createDuelState({players:[p,c],turnPlayerId:"player",phase:"DRAW"});
- selected=null;selectedLocation="hand";phaseIndex=0;normalUsed=false;turnOwner="player";turnNumber=1;
- say("Both decks shuffled. You and CPU each received 5 cards. Select a card in your hand to inspect it.");
+ selected=null;selectedLocation="hand";selectedTargetId=null;phaseIndex=0;normalUsed=false;turnOwner="player";turnNumber=1;pendingCpuAttack=null;
+ say("Both decks shuffled. You and CPU each received 5 cards.");
  render();
+ startPlayerTurn(false);
 }
 function render(){
  $("lpYou").textContent=me().lifePoints;$("lpCpu").textContent=cpu().lifePoints;
@@ -98,12 +407,12 @@ function render(){
  $("handCount").textContent="("+me().hand.length+" cards)";
  $("hand").innerHTML="";
  me().hand.forEach(card=>{
-  const b=document.createElement("button");b.className="card"+(selected===card.id?" selected":"");
+  const b=document.createElement("button");b.className="card "+card.card_type+(selected===card.id?" selected":"");
   b.innerHTML="<b>"+card.name+"</b><span class='tag'>"+card.card_type+"</span><small>"+(card.card_type==="monster"?"Level "+card.level+" · "+card.atk+"/"+card.def:card.description)+"</small>";
   b.onclick=()=>{selected=card.id;selectedLocation="hand";say(card.name+" selected. "+(card.card_type==="monster"?"You can Normal Summon it during Main Phase if the field and summon allowance permit.":"Spell/Trap card selected. Its action system is the next development stage."));render();};
   $("hand").appendChild(b);
  });
- const zoneCard=(id,card,kind,ownerId=null)=>{const el=$(id);if(!el)return;el.classList.toggle("empty",!card);el.classList.toggle("monster-zone",kind==="monster");el.classList.toggle("spell-zone",kind==="spell"||kind==="trap");el.classList.toggle("selected-zone",!!card&&selected===card.id);const label=el.querySelector(".zone-card");if(label)label.textContent=card?(card.position==="set"?"Face-down card":card.name+(kind==="monster"?" · "+(card.currentAtk??card.atk)+"/"+(card.currentDef??card.def):"")):"Empty";el.onclick=card&&ownerId==="player"?()=>{selected=card.id;selectedLocation="field";say(card.name+" selected on your field. Choose a field action.");render();}:null;};
+ const zoneCard=(id,card,kind,ownerId=null)=>{const el=$(id);if(!el)return;el.dataset.monsterId=card&&kind==="monster"?card.id:"";el.classList.toggle("empty",!card);el.classList.toggle("monster-zone",kind==="monster");el.classList.toggle("spell-zone",kind==="spell"||kind==="trap");el.classList.toggle("selected-zone",!!card&&(selected===card.id||selectedTargetId===card.id));const label=el.querySelector(".zone-card");if(label)label.textContent=card?(card.position==="set"?"Face-down card":card.name+(kind==="monster"?" · "+(card.currentAtk??card.atk)+"/"+(card.currentDef??card.def):"")):"Empty";el.onclick=card&&kind==="monster"&&ownerId==="cpu"&&turnOwner==="player"&&state.phase==="BATTLE"?()=>{selectedTargetId=card.id;say("Attack target selected: "+card.name+". Now choose your attacking monster and press Attack.");render();}:card&&ownerId==="player"?()=>{selected=card.id;selectedLocation="field";say(card.name+" selected on your field. Choose a field action.");render();}:null;};
  const drawZones=(player,prefix)=>{
   const monsters=player.field.filter(c=>c.card_type==="monster");
   const spells=player.field.filter(c=>(c.card_type==="spell"||c.card_type==="trap")&&c.zone!=="field_spell");
@@ -127,37 +436,84 @@ function render(){
  $("recoverBanished").disabled=turnOwner!=="player"||!me().banished.length||!["MAIN1","MAIN2"].includes(state.phase);
  $("extraSummon").disabled=turnOwner!=="player"||!me().extraDeck.length||!["MAIN1","MAIN2"].includes(state.phase)||me().field.filter(c=>c.card_type==="monster"&&/^extra_monster_[1-2]$/.test(c.zone||"")).length>=2;
  $("setTrap").disabled=turnOwner!=="player"||!picked||picked.card_type!=="trap"||!["MAIN1","MAIN2"].includes(state.phase)||me().field.filter(c=>(c.card_type==="spell"||c.card_type==="trap")&&/^spell_trap_[1-5]$/.test(c.zone||"")).length>=5;
- $("attack").disabled=turnOwner!=="player"||state.phase!=="BATTLE"||!me().field.some(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn)||!cpu().field.some(c=>c.card_type==="monster");
+ $("attack").disabled=turnOwner!=="player"||state.phase!=="BATTLE"||!me().field.some(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn)||(cpu().field.some(c=>c.card_type==="monster")?!cpu().field.some(c=>c.id===selectedTargetId):!!selectedTargetId);
+ $("attack").textContent=cpu().field.some(c=>c.card_type==="monster")?"Attack Selected Target":"Direct Attack";
+ $("respondTrap").disabled=!pendingCpuAttack||!me().field.some(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
+ $("allowCpuAttack").disabled=!pendingCpuAttack;
  $("next").disabled=turnOwner!=="player"||phaseIndex>=phases.length-1;
  $("end").disabled=turnOwner!=="player";
  $("draw").disabled=turnOwner!=="player";
+ if(state.chainWindow?.status==="open"){
+  ["summon","activateSpell","activateFieldSpell","setTrap","extraSummon","sendToGY","banishCard","recoverGY","recoverBanished","attack","next","end","draw"].forEach(id=>$(id).disabled=true);
+ }
+ monsterRenderer?.sync();
+ renderChainPanel();
 }
 $("summon").onclick=()=>{
  try{const ev=normalSummon(state,{playerId:"player",cardId:selected});playArenaEffect("summon","SUMMON!");selected=null;normalUsed=true;say(ev.summonType+": "+ev.cardId+" placed in "+ev.zone+".");render();}
  catch(e){say("Summon rejected: "+e.message);}
 };
 
+function renderChainPanel(){
+ const panel=$("chainPanel"),window=state?.chainWindow;
+ const open=window?.status==="open";
+ panel.hidden=!open;
+ if(!open){$("chainStatus").textContent="No chain is open."; $("chainLinks").innerHTML=""; $("chainTrap").disabled=true; $("chainPass").disabled=true; return;}
+ $("chainStatus").textContent=window.priorityPlayerId==="player"?"Your response window: chain a Set Trap or pass.":"Waiting for opponent response.";
+ $("chainLinks").innerHTML=state.chain.map((link,index)=>"<div class='unit'><b>Chain Link "+(index+1)+"</b>"+link.effectId+" · Speed "+link.spellSpeed+"</div>").join("");
+ const trap=me().field.find(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
+ const candidate=trap?{effectId:"trap-"+trap.id,controllerId:"player",spellSpeed:2,handlerId:"gain_life_points",parameters:{amount:500}}:null;
+ $("chainTrap").disabled=window.priorityPlayerId!=="player"||!candidate||!canRespondToChain(state,candidate);
+ $("chainPass").disabled=window.priorityPlayerId!=="player";
+}
+function resolveOpenChain(){
+ const results=resolveChainWindow(state,effectRegistry);
+ say("Chain resolved in reverse order: "+results.map(x=>x.effectId).join(" → ")+".");
+ render();
+}
 $("activateSpell").onclick=()=>{
  const i=me().hand.findIndex(c=>c.id===selected);
  if(i<0)return;
  const card=me().hand[i];
  if(card.card_type!=="spell"||!["MAIN1","MAIN2"].includes(state.phase))return;
- let message="";
- if(card.name==="Quick Study"){
-  const r=drawCards(me(),1);
-  message=r.drawn?"Quick Study: drew 1 card.":"Quick Study: deck is empty.";
- }else if(card.name==="Power Surge"){
+ let handlerId="gain_life_points",parameters={amount:500},effectId="spell-"+card.id;
+ if(card.name==="Quick Study"){handlerId="draw";parameters={amount:1};}
+ else if(card.name==="Mystic Barrier"){parameters={amount:1000};}
+ else if(card.name==="Power Surge"){
   const target=me().field.find(c=>c.card_type==="monster");
   if(!target){say("Power Surge needs one of your monsters on the field.");return;}
-  target.currentAtk=(target.currentAtk??target.atk)+500;
-  message=target.name+" gained 500 ATK.";
- }else if(card.name==="Mystic Barrier"){
-  me().lifePoints+=1000;message="Mystic Barrier: gained 1000 LP.";
- }else{
-  me().lifePoints+=500;message=card.name+": gained 500 LP.";
+  handlerId="modify_monster_stats";parameters={cardId:target.id,atk:500,def:0};
  }
- me().hand.splice(i,1);me().graveyard.push(card);selected=null;
- playArenaEffect("spell","SPELL ACTIVATED");say(message+" Spell sent to the Graveyard.");render();
+ me().hand.splice(i,1);me().graveyard.push(card);selected=null;selectedLocation="hand";
+ try{
+  createChainWindow(state,{effectId,controllerId:"player",spellSpeed:1,handlerId,parameters});
+  playArenaEffect("spell","SPELL ACTIVATED");
+  passChainPriority(state,"cpu");
+  say(card.name+" activated as Chain Link 1. CPU passed. You may chain a Set Trap or pass.");
+  render();
+ }catch(e){say("Spell activation rejected: "+e.message);render();}
+};
+$("chainTrap").onclick=()=>{
+ const trap=me().field.find(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
+ if(!trap)return;
+ const link={effectId:"trap-"+trap.id,controllerId:"player",spellSpeed:2,handlerId:"gain_life_points",parameters:{amount:500}};
+ try{
+  addChainResponse(state,link);
+  playArenaEffect("trap","TRAP ACTIVATED");
+  me().field=me().field.filter(c=>c.id!==trap.id);
+  me().graveyard.push({...trap,position:"face_up",face_up:true});
+  passChainPriority(state,"cpu");
+  say(trap.name+" activated as a response (Chain Link "+state.chain.length+"). CPU passed. Pass to resolve or chain another eligible card.");
+  render();
+ }catch(e){say("Trap chain rejected: "+e.message);render();}
+};
+$("chainPass").onclick=()=>{
+ try{
+  passChainPriority(state,"player");
+  if(state.chainWindow.status==="open")passChainPriority(state,"cpu");
+  if(state.chainWindow.status==="ready_to_resolve")resolveOpenChain();
+  else {say("CPU passed. You have the next response window.");render();}
+ }catch(e){say("Chain response error: "+e.message);render();}
 };
 $("activateFieldSpell").onclick=()=>{try{const card=me().hand.find(c=>c.id===selected);if(!card)return;const r=activateFieldSpell(state,{playerId:"player",cardId:card.id});selected=null;selectedLocation="hand";playArenaEffect("spell","FIELD SPELL!");say(card.name+" activated in the Field Spell Zone."+ (r.replacedCardId?" Previous Field Spell sent to the Graveyard.":""));render();}catch(e){say("Field Spell rejected: "+e.message);}};
 $("extraSummon").onclick=()=>{try{const card=me().extraDeck[0];if(!card)throw new Error("Your Extra Deck is empty.");const r=specialSummonExtraDeckPrototype(state,{playerId:"player",cardId:card.id,canSpecialSummon:({card:c})=>c.prototypeExtraSummon===true});playArenaEffect("summon","EXTRA DECK SUMMON!");say(card.name+" prototype-summoned to "+r.zone+". This is a zone test, not its official summon procedure.");render();}catch(e){say("Extra Deck summon rejected: "+e.message);}};
@@ -171,22 +527,50 @@ $("setTrap").onclick=()=>{
  const card=me().hand[i];
  if(card.card_type!=="trap"||!["MAIN1","MAIN2"].includes(state.phase))return;
  setSpellTrap(state,{playerId:"player",cardId:card.id});selected=null;selectedLocation="hand";
- playArenaEffect("trap","TRAP SET");say(card.name+" was Set face-down in its Spell & Trap Zone. Trap response windows are not implemented yet.");render();
+ playArenaEffect("trap","TRAP SET");say(card.name+" was Set face-down in your Spell & Trap Zone. It can respond to an attack or an eligible Spell chain in this prototype.");render();
 };
 $("attack").onclick=()=>{
- try{const attacker=me().field.find(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);const target=cpu().field.find(c=>c.card_type==="monster");const a=declareAttack(state,{attackerControllerId:"player",attackerCardId:attacker.id,targetCardId:target.id});const r=resolveBattle(state,a);playArenaEffect("attack","ATTACK!");say("Battle: "+r.type.replaceAll("_"," ")+"." );render();}
- catch(e){say("Attack rejected: "+e.message);}
+ try{
+  const availableAttackers=me().field.filter(c=>c.card_type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);
+  const attacker=selectedLocation==="field"?availableAttackers.find(c=>c.id===selected):null;
+  const chosenAttacker=attacker||availableAttackers[0];
+  const opposingMonsters=cpu().field.filter(c=>c.card_type==="monster");
+  const target=opposingMonsters.find(c=>c.id===selectedTargetId)||null;
+  if(opposingMonsters.length&&!target)throw new Error("Tap an opposing monster to select your attack target.");
+  if(!opposingMonsters.length&&selectedTargetId)throw new Error("No opposing monster is available; use Direct Attack.");
+  if(!chosenAttacker)throw new Error("You need an available Attack Position monster.");
+  const a=declareAttack(state,{attackerControllerId:"player",attackerCardId:chosenAttacker.id,targetCardId:target?.id??null});
+  selectedTargetId=null;
+  const cpuTrap=cpu().field.find(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
+  if(cpuTrap){
+   const response=activateTrapAgainstAttack(state,{defenderId:"cpu",trapCardId:cpuTrap.id,attack:a});
+   playArenaEffect("trap","TRAP ACTIVATED");say("CPU activated "+cpuTrap.name+" in response! The attack was cancelled; the Trap went to the CPU Graveyard.");
+  }else{
+   const r=resolveBattle(state,a);
+   playArenaEffect("attack","ATTACK!");say("Battle: "+r.type.replaceAll("_"," ")+".");
+  }
+  render();
+ }catch(e){say("Attack rejected: "+e.message);}
 };
 $("next").onclick=()=>{
- phaseIndex++;state.phase=phases[phaseIndex];
- if(state.phase==="DRAW"){const r=drawCards(me(),1);if(r.deckOut)say("Deck-out: no card available to draw.");else say("Draw Phase: you drew 1 card.");}
- else say(state.phase+" phase started.");
+ if(turnOwner!=="player"||pendingCpuAttack)return;
+ if(state.phase==="MAIN1"){phaseIndex=3;state.phase="BATTLE";say("BATTLE PHASE — Select an attacker and target, or proceed to Main Phase 2.");}
+ else if(state.phase==="BATTLE"){phaseIndex=4;state.phase="MAIN2";say("MAIN PHASE 2 — You may continue playing cards.");}
+ else if(state.phase==="MAIN2"){phaseIndex=5;state.phase="END";say("END PHASE — End-of-turn processing.");}
+ else {say("Use the phase action when available.");}
  render();
 };
 $("draw").onclick=()=>{const r=drawCards(me(),1);say(r.drawn?"Test draw: 1 card drawn.":"Your deck is empty.");render();};
+function finishCpuTurn(message){
+ pendingCpuAttack=null;
+ turnNumber++;state.turnPlayerId="player";normalUsed=false;state.normalSummonUsedByPlayer.player=false;resetBattleFlags(state);
+ say(message+" Your turn is starting.");
+ startPlayerTurn(true);
+}
 $("end").onclick=()=>{
- if(turnOwner!=="player")return;
- turnOwner="cpu";turnNumber++;state.turnPlayerId="cpu";state.phase="DRAW";phaseIndex=0;normalUsed=false;state.normalSummonUsedByPlayer.cpu=false;resetBattleFlags(state);
+ if(turnOwner!=="player"||pendingCpuAttack)return;
+ if(state.phase!=="END"){phaseIndex=5;state.phase="END";say("END PHASE — End-of-turn processing.");render();return;}
+ phaseSequenceToken++;turnOwner="cpu";turnNumber++;state.turnPlayerId="cpu";state.phase="DRAW";phaseIndex=0;normalUsed=false;state.normalSummonUsedByPlayer.cpu=false;resetBattleFlags(state);
  const d=drawCards(cpu(),1);
  let note=d.drawn?"CPU drew 1 card. ":"CPU deck is empty. ";
  state.phase="MAIN1";
@@ -194,10 +578,54 @@ $("end").onclick=()=>{
  if(candidate&&cpu().field.filter(c=>c.card_type==="monster").length<5){
   try{const ev=normalSummon(state,{playerId:"cpu",cardId:candidate.id});note+="CPU Normal Summoned "+candidate.name+" to "+ev.zone+".";}catch(e){note+="CPU could not summon: "+e.message;}
  }
- turnOwner="player";turnNumber++;state.turnPlayerId="player";state.phase="DRAW";phaseIndex=0;normalUsed=false;state.normalSummonUsedByPlayer.player=false;resetBattleFlags(state);
- const ownDraw=drawCards(me(),1);note+=" Your turn: "+(ownDraw.drawn?"you drew 1 card.":"your deck is empty.");
- say(note);render();
+ const cpuTrap=cpu().hand.find(c=>c.card_type==="trap");
+ if(cpuTrap&&cpu().field.filter(c=>(c.card_type==="spell"||c.card_type==="trap")&&/^spell_trap_[1-5]$/.test(c.zone||"")).length<5){
+  try{setSpellTrap(state,{playerId:"cpu",cardId:cpuTrap.id});note+=" CPU Set a Trap face-down.";}catch(e){note+=" CPU could not Set its Trap.";}
+ }
+ state.phase="BATTLE";phaseIndex=3;
+ const attacker=cpu().field.find(c=>c.card_type==="monster"&&(c.position??"attack")==="attack"&&!c.hasAttackedThisTurn);
+ if(attacker){
+  try{
+   const target=me().field.find(c=>c.card_type==="monster");
+   pendingCpuAttack=declareAttack(state,{attackerControllerId:"cpu",attackerCardId:attacker.id,targetCardId:target?.id??null});
+   note+=" CPU declared an attack with "+attacker.name+". Choose whether to activate a Set Trap or allow the attack.";
+   say(note);render();return;
+  }catch(e){note+=" CPU attack could not be declared: "+e.message;}
+ }
+ finishCpuTurn(note+" CPU had no available attack.");
+};
+$("respondTrap").onclick=()=>{
+ if(!pendingCpuAttack)return;
+ try{
+  const trap=me().field.find(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
+  if(!trap)throw new Error("You have no face-down Set Trap available.");
+  const result=activateTrapAgainstAttack(state,{defenderId:"player",trapCardId:trap.id,attack:pendingCpuAttack});
+  finishCpuTurn("You activated "+trap.name+"! CPU's attack was cancelled and the Trap was sent to your Graveyard.");
+ }catch(e){say("Trap response rejected: "+e.message);render();}
+};
+$("allowCpuAttack").onclick=()=>{
+ if(!pendingCpuAttack)return;
+ try{
+  const result=resolveBattle(state,pendingCpuAttack);
+  finishCpuTurn("CPU attack resolved: "+result.type.replaceAll("_"," ")+".");
+ }catch(e){say("CPU battle rejected: "+e.message);render();}
 };
 $("reset").onclick=setup;
 setup();
+// Optional 3D modules must never prevent the duel, hand, phase clock or touch controls from starting.
+async function startOptionalRenderers(){
+ if(rendererStartupStarted)return;
+ rendererStartupStarted=true;
+ const duelField=document.querySelector(".duel-field");
+ try{
+  const mod=await import("../Game/Rendering/duel-arena-3d.js");
+  arenaRenderer=await mod.createDuelArenaRenderer(duelField);
+ }catch(error){console.warn("3D arena unavailable; continuing with the playable duel field.",error);}
+ try{
+  const mod=await import("../Game/Rendering/monster-presence.js");
+  monsterRenderer=await mod.createMonsterPresenceRenderer(duelField);
+  monsterRenderer?.sync();
+ }catch(error){console.warn("3D monster renderer unavailable; continuing with card zones.",error);}
+}
+startOptionalRenderers();
 </script></body></html>
