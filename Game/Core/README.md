@@ -85,3 +85,9 @@ The Soul Servant handler is a focused first port, not a claim that the full Dark
 - `dark_magical_circle_activation_search` models Dark Magical Circle's activation search over the top three cards only. The caller supplies the selected eligible card ID and may supply the order of the two remaining inspected cards.
 - `dark_magical_circle_summon_banish` models its follow-up trigger after a Dark Magician summon: it targets one card on the opponent's field and moves it to the Banished Zone. Summon events now include the summoned card name and turn number for this check.
 - Trigger scheduling and automatic selection UI are not implemented. These handlers must be invoked by trusted game logic at the correct event window; this is not a complete official timing/rulings implementation.
+
+
+### Browser card-effect test lab
+- Open `Playtest/effects.html` from the GitHub Pages playtest site, or use the link on `Playtest/index.html`.
+- The lab executes the current five Dark Magician-family prototype scenarios against the same modular rules modules used by automated tests and reports resulting zones.
+- It is a focused effect test harness, not a complete TCG duel UI. Trigger placement is invoked explicitly in the harness where automatic event scheduling is not implemented.
