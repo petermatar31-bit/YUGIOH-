@@ -20,5 +20,6 @@ jobs:
         run: |
           node --check tcg-integration.js
           node --check Playtest/effects.js
+          node --test Playtest/index.test.js
       - name: Run core tests
         run: npm test
