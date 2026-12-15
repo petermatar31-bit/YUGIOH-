@@ -41,6 +41,7 @@ export function createDuelState({ players, turnPlayerId, phase = "MAIN1" }) {
 
 export function createEffectRegistry() {
   const handlers = new Map();
+  const activationCosts = new Map();
   return {
     register(id, handler) {
       if (!id || typeof handler !== "function") throw new Error("Invalid handler.");
@@ -52,6 +53,16 @@ export function createEffectRegistry() {
     },
     has(id) {
       return handlers.has(id);
+    },
+    registerActivationCost(id, payCost) {
+      if (!id || typeof payCost !== "function") throw new Error("Invalid activation cost.");
+      if (activationCosts.has(id)) throw new Error(`Activation cost already registered: ${id}`);
+      activationCosts.set(id, payCost);
+    },
+    payActivationCost(id, context) {
+      const payCost = activationCosts.get(id);
+      if (payCost) return payCost(context);
+      return null;
     },
   };
 }
@@ -150,6 +161,14 @@ export function activateEffect(state, registry, {
     throw new Error("Once-per-turn effect already used.");
   }
 
+  const activationCostResult = registry.payActivationCost(effect.operation.handler_id, {
+    state,
+    controllerId,
+    sourceCardId: sourceCardId ?? null,
+    targets: clone(targets),
+    parameters: clone(effect.operation.parameters ?? {}),
+  });
+
   const link = {
     effectId: effect.id,
     controllerId,
@@ -162,7 +181,7 @@ export function activateEffect(state, registry, {
   if (effect.once_per === "turn") {
     state.usedEffectsThisTurn.push(`${controllerId}:${effect.id}`);
   }
-  state.eventLog.push({ type: "EFFECT_ACTIVATED", effectId: effect.id, controllerId });
+  state.eventLog.push({ type: "EFFECT_ACTIVATED", effectId: effect.id, controllerId, activationCostResult: clone(activationCostResult ?? null) });
   return clone(link);
 }
 
