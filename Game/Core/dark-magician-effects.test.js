@@ -13,8 +13,8 @@ function stateWithSoulServant() {
 function registry(){const r=createEffectRegistry();registerDarkMagicianEffects(r);return r;}
 const soul={id:"soul_servant_gy",category:"ignition",timing:["MAIN1","MAIN2"],once_per:"turn",operation:{handler_id:"soul_servant_gy_draw"}};
 
-test("Soul Servant counts distinct qualifying names across both fields and Graveyards",()=>assert.deepEqual([...countSoulServantNames(stateWithSoulServant())].sort(),["Dark Magician","Dark Magician Girl","Palladium Oracle Mahad","Palladium Oracle Mana"]));
-test("Soul Servant pays its banish cost on activation, then draws at resolution",()=>{const s=stateWithSoulServant(),r=registry();activateEffect(s,r,{effect:soul,controllerId:"p1",sourceCardId:"ss"});assert.equal(s.players[0].graveyard.some(c=>c.id==="ss"),false);assert.equal(s.players[0].banished[0].id,"ss");const [x]=resolveChain(s,r);assert.equal(x.result.drawCount,4);assert.deepEqual(x.result.drawnCardIds,["d1","d2","d3","d4"]);});
+test("Soul Servant counts distinct qualifying names across both fields and Graveyards",()=>assert.deepEqual([...countSoulServantNames(stateWithSoulServant())].sort(),["Dark Magician","Dark Magician Girl"]));
+test("Soul Servant pays its banish cost on activation, then draws at resolution",()=>{const s=stateWithSoulServant(),r=registry();activateEffect(s,r,{effect:soul,controllerId:"p1",sourceCardId:"ss"});assert.equal(s.players[0].graveyard.some(c=>c.id==="ss"),false);assert.equal(s.players[0].banished[0].id,"ss");const [x]=resolveChain(s,r);assert.equal(x.result.drawCount,2);assert.deepEqual(x.result.drawnCardIds,["d1","d2"]);});
 test("Soul Servant activation is rejected if it is not in the controller's Graveyard",()=>{const s=stateWithSoulServant(),r=registry();s.players[0].graveyard=[];assert.throws(()=>activateEffect(s,r,{effect:soul,controllerId:"p1",sourceCardId:"ss"}),/must be in its controller's Graveyard/);assert.equal(s.usedEffectsThisTurn.length,0);});
 test("Soul Servant excludes face-down field monsters and non-monsters",()=>{const s=stateWithSoulServant();s.players[0].field=[{id:"h",name:"Dark Magician Girl",type:"monster",faceDown:true},{id:"sp",name:"Dark Magician",type:"spell"}];s.players[1].field=[];s.players[1].graveyard=[];assert.equal(countSoulServantNames(s).size,0);});
 test("Soul Servant draws as many as remain if Deck has fewer cards than the count",()=>{const s=stateWithSoulServant(),r=registry();s.players[0].deck=[{id:"only"}];activateEffect(s,r,{effect:soul,controllerId:"p1",sourceCardId:"ss"});const [x]=resolveChain(s,r);assert.equal(x.result.drawCount,1);assert.deepEqual(x.result.drawnCardIds,["only"]);});
@@ -81,4 +81,52 @@ test("Dark Magical Circle summon effect rejects activation without a Dark Magici
   const effect={id:"dark_magical_circle_summon_banish",once_per:"turn",operation:{handler_id:"dark_magical_circle_summon_banish"}};
   assert.throws(()=>activateEffect(s,r,{effect,controllerId:"p1",sourceCardId:"circle",targets:[{cardId:"target"}]}),/Dark Magician is summoned/);
   assert.equal(s.usedEffectsThisTurn.length,0);
+});
+
+
+test("Soul Servant does not count Palladium monsters as Dark Magician names", () => {
+  const s = createDuelState({ players: [
+    { id: "p1", field: [{ id: "mahad", name: "Palladium Oracle Mahad", type: "monster" }] },
+    { id: "p2", graveyard: [{ id: "mana", name: "Palladium Oracle Mana", type: "monster" }] }
+  ], turnPlayerId: "p1" });
+  assert.equal(countSoulServantNames(s).size, 0);
+});
+
+test("Dark Magical Circle can add Dark Magician Girl from the top three", () => {
+  const s = createDuelState({ players: [
+    { id: "p1", deck: [
+      { id: "girl", name: "Dark Magician Girl", type: "monster" },
+      { id: "other", name: "Other", type: "monster" },
+      { id: "last", name: "Last", type: "monster" }
+    ] },
+    { id: "p2" }
+  ], turnPlayerId: "p1" });
+  const r = registry();
+  const effect = { id: "circle-search-girl", operation: {
+    handler_id: "dark_magical_circle_activation_search",
+    parameters: { selectedCardId: "girl" }
+  } };
+  activateEffect(s, r, { effect, controllerId: "p1", sourceCardId: "circle" });
+  const [resolved] = resolveChain(s, r);
+  assert.equal(resolved.result.addedCardId, "girl");
+  assert.equal(s.players[0].hand[0].id, "girl");
+});
+
+test("Dark Magical Circle recognizes a Spell/Trap listing Dark Magician Girl", () => {
+  const s = createDuelState({ players: [
+    { id: "p1", deck: [
+      { id: "girl-spell", name: "Test Spell", type: "spell", text: "A card that mentions 'Dark Magician Girl'." },
+      { id: "b", name: "B", type: "monster" },
+      { id: "c", name: "C", type: "monster" }
+    ] },
+    { id: "p2" }
+  ], turnPlayerId: "p1" });
+  const r = registry();
+  const effect = { id: "circle-search-girl-spell", operation: {
+    handler_id: "dark_magical_circle_activation_search",
+    parameters: { selectedCardId: "girl-spell" }
+  } };
+  activateEffect(s, r, { effect, controllerId: "p1", sourceCardId: "circle" });
+  const [resolved] = resolveChain(s, r);
+  assert.equal(resolved.result.addedCardId, "girl-spell");
 });
