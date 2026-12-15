@@ -1,0 +1,36 @@
+# TCG Integration Status
+
+Working branch: `YUGIOH-REALISTIC-DUEL`
+
+## Current scope in the Game Update page
+- TCG card catalogue search is available on demand through the configured external catalogue API.
+- The card results show catalogue metadata and explicitly label effect implementation as not implemented / not verified.
+- The TCG Rules panel contains a concise rules overview and links to Konami's official rulebook.
+- The Forbidden & Limited panel loads TCG status data from the external catalogue API and links to Konami's official list. Confirm the effective date against Konami before tournament use.
+- The Effect Engine panel explains the difference between catalogue data and executable, tested card effects.
+
+## New engine foundation
+- `Game/Core/card-effect-registry.js` stores declarative effect definitions separately from trusted JavaScript handlers.
+- Unknown handlers are rejected.
+- Only effects marked `tested` or `verified` with a registered trusted handler can execute through this registry.
+- The metadata normalizer intentionally omits copied card rules text and artwork.
+- Automated tests cover handler gating, timing checks, coverage reporting, and metadata normalization.
+
+## Not complete
+- The full TCG card pool is not stored locally or available offline. Search is on demand.
+- The complete official TCG rulebook and all tournament policy edge cases are not encoded.
+- The current banlist view is API-fed and must be checked against the official Konami list and its effective date.
+- Most individual card effects do not have trusted handlers.
+- The complete timing, chain, cost, target, resolution, and interaction rules are not implemented.
+- The new effect registry has not yet been wired into the legacy single-file duel runtime as a complete effect execution path.
+
+## Required implementation sequence
+1. Establish a lawful card-data source and permitted use for the intended distribution.
+2. Import card metadata in reproducible batches and track source/update dates.
+3. Map each card's effects into declarative definitions without executing data-provided code.
+4. Implement reusable trusted handlers and official timing/cost/target validation.
+5. Add per-effect unit, chain, negative, interaction, and regression tests.
+6. Mark effects tested only after those tests pass; mark verified only after authoritative rules review.
+7. Add a reproducible update process for card metadata, rule references, and banlist snapshots.
+
+Never report the full TCG database, full effect coverage, or rules-complete play as finished until each is actually delivered and validated.
