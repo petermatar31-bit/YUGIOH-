@@ -29,6 +29,21 @@ function listsDarkMagician(card) {
   return typeof cardText(card) === "string" && cardText(card).includes('"Dark Magician"');
 }
 
+function isDarkMagicianSearchTarget(card) {
+  const type = card.card_type ?? card.type;
+  return (type === "monster" && card.name === "Dark Magician") ||
+    (["spell", "trap"].includes(type) && listsDarkMagician(card));
+}
+
+function wasDarkMagicianSummonedThisTurn(state, controllerId) {
+  return state.eventLog.some((event) =>
+    event.type === "MONSTER_SUMMONED" &&
+    event.playerId === controllerId &&
+    event.turnNumber === state.turnNumber &&
+    event.cardName === "Dark Magician"
+  );
+}
+
 function wasNormalSummonedThisTurn(state, cardId, controllerId) {
   return state.eventLog.some((event) =>
     event.type === "MONSTER_SUMMONED" &&
@@ -104,6 +119,47 @@ export function registerDarkMagicianEffects(registry) {
     const [added] = controller.deck.splice(index, 1);
     controller.hand.push(added);
     return { addedCardId: added.id };
+  });
+
+  // Dark Magical Circle: on activation, inspect only the top three cards.
+  registry.register("dark_magical_circle_activation_search", ({ state, controllerId, parameters }) => {
+    const controller = playerFor(state, controllerId);
+    const topThree = controller.deck.slice(0, 3);
+    const chosenId = parameters.selectedCardId;
+    const chosenIndex = topThree.findIndex((card) => card.id === chosenId && isDarkMagicianSearchTarget(card));
+    if (chosenIndex < 0) return { addedCardId: null, inspectedCardIds: topThree.map((card) => card.id) };
+
+    const [chosen] = controller.deck.splice(chosenIndex, 1);
+    controller.hand.push(chosen);
+    const remaining = topThree.filter((card) => card.id !== chosenId);
+    const requestedOrder = parameters.remainingOrderCardIds;
+    if (Array.isArray(requestedOrder)) {
+      const validOrder = requestedOrder.length === remaining.length &&
+        new Set(requestedOrder).size === remaining.length &&
+        requestedOrder.every((id) => remaining.some((card) => card.id === id));
+      if (!validOrder) throw new Error("Remaining top-card order must contain each unchosen inspected card exactly once.");
+      const ordered = requestedOrder.map((id) => remaining.find((card) => card.id === id));
+      controller.deck.splice(0, remaining.length, ...ordered);
+    }
+    return { addedCardId: chosen.id, inspectedCardIds: topThree.map((card) => card.id) };
+  });
+
+  // Dark Magical Circle: after Dark Magician is summoned, target an opponent
+  // card and banish it. Trigger scheduling is still driven by the caller.
+  registry.register("dark_magical_circle_summon_banish", ({ state, controllerId, sourceCardId, targets }) => {
+    const controller = playerFor(state, controllerId);
+    const circle = controller.field.find((card) => card.id === sourceCardId &&
+      card.name === "Dark Magical Circle" && isFaceUp(card));
+    if (!circle || !wasDarkMagicianSummonedThisTurn(state, controllerId)) {
+      throw new Error("Dark Magical Circle must be face-up when Dark Magician is summoned to your field this turn.");
+    }
+    const targetId = targets[0]?.cardId;
+    const opponent = state.players.find((entry) => entry.id !== controllerId);
+    const target = opponent?.field.find((card) => card.id === targetId);
+    if (!target) throw new Error("Select one card your opponent controls.");
+    opponent.field = opponent.field.filter((card) => card.id !== target.id);
+    opponent.banished.push(target);
+    return { banishedCardId: target.id };
   });
 
   // Navigation: banish this card as cost; select a face-up opposing S/T.
