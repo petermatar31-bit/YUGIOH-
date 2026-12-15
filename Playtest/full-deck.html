@@ -305,13 +305,28 @@ header{backdrop-filter:blur(14px);background:linear-gradient(180deg,#03101deF,#0
 }
 @media(prefers-reduced-motion:reduce){.zone.monster-zone:not(.empty){animation:none}}
 
+
+/* Integrated arena action presentation — layered onto the current gameplay build. */
+.duel-field{position:relative;isolation:isolate}
+.arena-fx-layer{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden;display:grid;place-items:center}
+.arena-fx{font-size:clamp(20px,6vw,42px);font-weight:1000;letter-spacing:.12em;color:#eafaff;text-shadow:0 0 8px #fff,0 0 20px #46dfff,0 0 38px #286bff;animation:fxRise 1.15s ease-out forwards}
+.arena-fx.summon{color:#fff0bd;text-shadow:0 0 9px #fff,0 0 22px #ffcb55,0 0 44px #f26c26;animation:summonBurst 1.25s ease-out forwards}
+.arena-fx.attack{color:#fff;text-shadow:0 0 10px #fff,0 0 25px #ff4d66,0 0 50px #ff8b25;animation:attackBurst .8s ease-out forwards}
+.arena-fx.spell{color:#c7faff;text-shadow:0 0 10px #fff,0 0 28px #35eaff,0 0 55px #3578ff}
+.arena-fx.trap{color:#f4d5ff;text-shadow:0 0 10px #fff,0 0 28px #bf57ff,0 0 55px #6c35ff}
+@keyframes fxRise{0%{opacity:0;transform:scale(.35) translateY(30px)}25%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1.35) translateY(-45px)}}
+@keyframes summonBurst{0%{opacity:0;transform:scale(.15) rotate(-12deg)}35%{opacity:1;transform:scale(1.2) rotate(2deg)}100%{opacity:0;transform:scale(1.65) translateY(-28px)}}
+@keyframes attackBurst{0%{opacity:0;transform:translateX(-45vw) skewX(-25deg) scale(.6)}30%{opacity:1;transform:translateX(0) skewX(0) scale(1.2)}100%{opacity:0;transform:translateX(45vw) skewX(25deg) scale(1.4)}}
+.card::after{content:"";position:absolute;inset:-60% -30%;background:linear-gradient(115deg,transparent 42%,#ffffff1b 49%,#9df4ff38 51%,transparent 58%);transform:translateX(-70%) rotate(8deg);transition:transform .5s;pointer-events:none}
+.card.selected::after{transform:translateX(65%) rotate(8deg)}
+@media(prefers-reduced-motion:reduce){.arena-fx{animation:none;opacity:1}.card::after{transition:none}}
 </style></head>
 <body>
 <header><div><h1>REALISTIC DUEL · FULL DECK TEST</h1><small>40-CARD STARTER DECKS · PHONE PLAYTEST</small></div><div class="stats"><div class="stat">YOU <b id="lpYou">8000</b></div><div class="stat">CPU <b id="lpCpu">8000</b></div></div></header>
 <main>
 <div class="stats"><div class="stat">Your Deck <b id="deckYou">40</b></div><div class="stat">Your Graveyard <b id="gyYou">0</b></div><div class="stat">CPU Deck <b id="deckCpu">40</b></div><div class="stat">CPU Graveyard <b id="gyCpu">0</b></div><div class="stat">Turn <b id="turn">1 · YOU</b></div></div>
 <div id="phases"><span class="phase active" data-p="DRAW">DRAW</span><span class="phase" data-p="STANDBY">STANDBY</span><span class="phase" data-p="MAIN1">MAIN 1</span><span class="phase" data-p="BATTLE">BATTLE</span><span class="phase" data-p="MAIN2">MAIN 2</span><span class="phase" data-p="END">END</span></div>
-<section class="section"><b>DUEL FIELD</b><div class="field-legend">Both players have separate zones. The two Extra Monster Zones are shared spaces.</div><div class="duel-field">
+<section class="section"><b>DUEL FIELD</b><div class="field-legend">Both players have separate zones. The two Extra Monster Zones are shared spaces.</div><div class="duel-field"><div class="arena-fx-layer" id="arenaFxLayer" aria-hidden="true"></div>
 <section class="field-side" id="cpuSide"><h2>OPPONENT FIELD</h2>
 <div class="zone-row utility-row"><div class="zone utility" id="cpuDeckZone"><span class="zone-name">Main Deck</span><span class="zone-card" id="cpuDeckCount">40</span></div><div class="zone utility" id="cpuExtraZone"><span class="zone-name">Extra Deck</span><span class="zone-card" id="cpuExtraCount">0</span></div><div class="zone utility" id="cpuGyZone"><span class="zone-name">Graveyard</span><span class="zone-card" id="cpuGyCount">0</span></div><div class="zone utility" id="cpuBanishedZone"><span class="zone-name">Banished</span><span class="zone-card" id="cpuBanishedCount">0</span></div></div>
 <div class="zone-row-label">SPELL &amp; TRAP ZONES</div><div class="zone-row" id="cpuSpellRow"></div><div class="zone-row-label">MONSTER ZONES</div><div class="zone-row" id="cpuMonsterRow"></div>
@@ -360,6 +375,7 @@ const effectRegistry=createDefaultEffectRegistry();
 const phases=["DRAW","STANDBY","MAIN1","BATTLE","MAIN2","END"];
 const me=()=>state.players.find(p=>p.id==="player"),cpu=()=>state.players.find(p=>p.id==="cpu");
 function say(s){$("log").textContent=s;}
+function playArenaEffect(kind,label){const layer=$("arenaFxLayer");if(!layer)return;const fx=document.createElement("div");fx.className="arena-fx "+kind;fx.textContent=label;layer.appendChild(fx);setTimeout(()=>fx.remove(),1400);}
 function startPlayerTurn(drawAtStart=!firstPlayerTurn){
  const token=++phaseSequenceToken;
  turnOwner="player";phaseIndex=0;state.phase="DRAW";
@@ -434,7 +450,7 @@ function render(){
  renderChainPanel();
 }
 $("summon").onclick=()=>{
- try{const ev=normalSummon(state,{playerId:"player",cardId:selected});selected=null;normalUsed=true;say(ev.summonType+": "+ev.cardId+" placed in "+ev.zone+".");render();}
+ try{const ev=normalSummon(state,{playerId:"player",cardId:selected});playArenaEffect("summon","SUMMON!");selected=null;normalUsed=true;say(ev.summonType+": "+ev.cardId+" placed in "+ev.zone+".");render();}
  catch(e){say("Summon rejected: "+e.message);}
 };
 
@@ -471,6 +487,7 @@ $("activateSpell").onclick=()=>{
  me().hand.splice(i,1);me().graveyard.push(card);selected=null;selectedLocation="hand";
  try{
   createChainWindow(state,{effectId,controllerId:"player",spellSpeed:1,handlerId,parameters});
+  playArenaEffect("spell","SPELL ACTIVATED");
   passChainPriority(state,"cpu");
   say(card.name+" activated as Chain Link 1. CPU passed. You may chain a Set Trap or pass.");
   render();
@@ -482,6 +499,7 @@ $("chainTrap").onclick=()=>{
  const link={effectId:"trap-"+trap.id,controllerId:"player",spellSpeed:2,handlerId:"gain_life_points",parameters:{amount:500}};
  try{
   addChainResponse(state,link);
+  playArenaEffect("trap","TRAP ACTIVATED");
   me().field=me().field.filter(c=>c.id!==trap.id);
   me().graveyard.push({...trap,position:"face_up",face_up:true});
   passChainPriority(state,"cpu");
@@ -497,8 +515,8 @@ $("chainPass").onclick=()=>{
   else {say("CPU passed. You have the next response window.");render();}
  }catch(e){say("Chain response error: "+e.message);render();}
 };
-$("activateFieldSpell").onclick=()=>{try{const card=me().hand.find(c=>c.id===selected);if(!card)return;const r=activateFieldSpell(state,{playerId:"player",cardId:card.id});selected=null;selectedLocation="hand";say(card.name+" activated in the Field Spell Zone."+ (r.replacedCardId?" Previous Field Spell sent to the Graveyard.":""));render();}catch(e){say("Field Spell rejected: "+e.message);}};
-$("extraSummon").onclick=()=>{try{const card=me().extraDeck[0];if(!card)throw new Error("Your Extra Deck is empty.");const r=specialSummonExtraDeckPrototype(state,{playerId:"player",cardId:card.id,canSpecialSummon:({card:c})=>c.prototypeExtraSummon===true});say(card.name+" prototype-summoned to "+r.zone+". This is a zone test, not its official summon procedure.");render();}catch(e){say("Extra Deck summon rejected: "+e.message);}};
+$("activateFieldSpell").onclick=()=>{try{const card=me().hand.find(c=>c.id===selected);if(!card)return;const r=activateFieldSpell(state,{playerId:"player",cardId:card.id});selected=null;selectedLocation="hand";playArenaEffect("spell","FIELD SPELL!");say(card.name+" activated in the Field Spell Zone."+ (r.replacedCardId?" Previous Field Spell sent to the Graveyard.":""));render();}catch(e){say("Field Spell rejected: "+e.message);}};
+$("extraSummon").onclick=()=>{try{const card=me().extraDeck[0];if(!card)throw new Error("Your Extra Deck is empty.");const r=specialSummonExtraDeckPrototype(state,{playerId:"player",cardId:card.id,canSpecialSummon:({card:c})=>c.prototypeExtraSummon===true});playArenaEffect("summon","EXTRA DECK SUMMON!");say(card.name+" prototype-summoned to "+r.zone+". This is a zone test, not its official summon procedure.");render();}catch(e){say("Extra Deck summon rejected: "+e.message);}};
 $("sendToGY").onclick=()=>{try{const r=moveFieldCard(state,{playerId:"player",cardId:selected,destination:"graveyard"});selected=null;selectedLocation="hand";say("Selected card moved to the Graveyard.");render();}catch(e){say("Move rejected: "+e.message);}};
 $("banishCard").onclick=()=>{try{moveFieldCard(state,{playerId:"player",cardId:selected,destination:"banished"});selected=null;selectedLocation="hand";say("Selected card moved to the Banished Zone.");render();}catch(e){say("Banish rejected: "+e.message);}};
 $("recoverGY").onclick=()=>{try{const r=recoverTopCard(state,{playerId:"player",fromZone:"graveyard"});say("Recovered "+r.cardId+" from the Graveyard to your hand.");render();}catch(e){say("Recovery rejected: "+e.message);}};
@@ -509,7 +527,7 @@ $("setTrap").onclick=()=>{
  const card=me().hand[i];
  if(card.card_type!=="trap"||!["MAIN1","MAIN2"].includes(state.phase))return;
  setSpellTrap(state,{playerId:"player",cardId:card.id});selected=null;selectedLocation="hand";
- say(card.name+" was Set face-down in your Spell & Trap Zone. It can respond to an attack or an eligible Spell chain in this prototype.");render();
+ playArenaEffect("trap","TRAP SET");say(card.name+" was Set face-down in your Spell & Trap Zone. It can respond to an attack or an eligible Spell chain in this prototype.");render();
 };
 $("attack").onclick=()=>{
  try{
@@ -526,10 +544,10 @@ $("attack").onclick=()=>{
   const cpuTrap=cpu().field.find(c=>c.card_type==="trap"&&c.position==="set"&&c.face_up===false);
   if(cpuTrap){
    const response=activateTrapAgainstAttack(state,{defenderId:"cpu",trapCardId:cpuTrap.id,attack:a});
-   say("CPU activated "+cpuTrap.name+" in response! The attack was cancelled; the Trap went to the CPU Graveyard.");
+   playArenaEffect("trap","TRAP ACTIVATED");say("CPU activated "+cpuTrap.name+" in response! The attack was cancelled; the Trap went to the CPU Graveyard.");
   }else{
    const r=resolveBattle(state,a);
-   say("Battle: "+r.type.replaceAll("_"," ")+".");
+   playArenaEffect("attack","ATTACK!");say("Battle: "+r.type.replaceAll("_"," ")+".");
   }
   render();
  }catch(e){say("Attack rejected: "+e.message);}
