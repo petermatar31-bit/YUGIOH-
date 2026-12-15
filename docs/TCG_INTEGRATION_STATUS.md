@@ -48,3 +48,11 @@ Never report the full TCG database, full effect coverage, or rules-complete play
 - Corrected the Soul Servant Graveyard effect's qualifying-name set to Dark Magician and Dark Magician Girl only; Palladium monsters are not counted.
 - Corrected Dark Magical Circle's top-three search eligibility to include Dark Magician Girl and Spell/Trap records that specifically list either named card.
 - Added regression tests for both corrections. These tests validate the current modular prototype only; full official TCG timing and in-game UI wiring remain separate work.
+
+
+## Browser card-effect playtest
+- Added `Playtest/effects.html` and its module `Playtest/effects.js`, linked from the phone playtest landing page.
+- The page runs five repeatable browser scenarios against the actual modular duel-core handlers: Soul Servant, Magician's Rod, Dark Magical Circle's top-three search, Dark Magical Circle's summon trigger, and Magician's Navigation.
+- The page displays PASS/FAIL and resulting hand, field, Graveyard, and Banished Zone state.
+- The GitHub Pages workflow now accepts pushes from the dedicated `YUGIOH-REALISTIC-DUEL` branch so this branch's playtest can be deployed for manual phone testing.
+- Browser execution on an Android device is still pending user-side verification; automated Node tests are not a substitute for that visual/manual test.
