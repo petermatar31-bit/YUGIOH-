@@ -26,7 +26,11 @@ This update adds email/password account registration and login to the existing g
 - Players can create an account with email, password and display name, or log in.
 - Email confirmation is handled according to the Supabase project's Auth settings.
 - Signed-in players can view their unique player tag and update their display name.
-- The screen clearly states that cloud-save transfer and live ranked matchmaking are not yet enabled.
+- Players can explicitly upload the current local campaign save or restore the cloud save.
+- After the first upload/restore choice, local campaign saves automatically upload after a short debounce.
+- If the cloud save is newer than this device's last sync, automatic upload pauses to avoid silently overwriting another device's progress.
+- Before restoring, the current local save is backed up in localStorage under a timestamped backup key.
+- Live ranked matchmaking is not enabled.
 
 ## Test checklist
 1. Open the 12.23 launcher from the GitHub Pages site with sibling assets available.
@@ -40,8 +44,8 @@ This update adds email/password account registration and login to the existing g
 
 ## Remaining work
 - Verify the account flow in a real browser and on Android.
-- Implement upload/download of the existing local campaign save to game_saves, with versioning and conflict handling.
-- Test recovery on a second device.
+- Verify the manual upload/restore and automatic sync flow in a real browser and on Android.
+- Test recovery on a second device, including the newer-cloud-save conflict path.
 - Only after save sync is verified, design authoritative multiplayer separately.
 
 
@@ -49,3 +53,13 @@ This update adds email/password account registration and login to the existing g
 - GitHub Actions core test workflow completed successfully for commit 258aaaca084f8838ae82facbf721fd192a5dbca4. This includes node --check on player-account.js and the existing npm test suite.
 - GitHub Pages artifact build completed successfully, but the deploy job failed. The deployment logs were not retrievable from the connected GitHub endpoint, so no live test URL is claimed.
 - No real account has been registered and no Android browser test has been performed yet.
+
+
+## Cloud-save implementation notes
+- Local campaign save key: yrd_campaign_v32.
+- Cloud slot: main.
+- Uploads write the existing campaign JSON to public.game_saves.save_data for the signed-in user.
+- The first sync is deliberately user-selected; the game does not guess whether local or cloud progress should win.
+- Later local saves trigger automatic uploads only after the user has selected an initial upload or restore.
+- A newer remote updated_at value pauses automatic upload. The player must explicitly restore the cloud copy or confirm replacing it with this device's copy.
+- Restores preserve a local backup before replacing the active campaign key.
