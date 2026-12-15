@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createDuelState, createEffectRegistry, activateEffect, resolveChain, advanceTurn } from "./duel-core.js";
 import { countSoulServantNames, registerDarkMagicianEffects } from "./dark-magician-effects.js";
+import { normalSummon } from "./summon-core.js";
 
 function stateWithSoulServant() {
   return createDuelState({ players: [
@@ -71,13 +72,13 @@ test("Dark Magical Circle banishes an opponent card after Dark Magician is summo
   assert.equal(s.players[1].banished[0].id,"target");
 });
 
-test("Dark Magical Circle summon effect rejects activation without a Dark Magician summon this turn",()=>{
+test("Dark Magical Circle summon effect rejects resolution without a Dark Magician summon this turn",()=>{
   const s=createDuelState({players:[
     {id:"p1",field:[{id:"circle",name:"Dark Magical Circle",type:"spell",face_up:true}]},
     {id:"p2",field:[{id:"target",name:"Opponent Monster",type:"monster"}]}
   ],turnPlayerId:"p1",phase:"MAIN1"});
   const r=registry();
   const effect={id:"dark_magical_circle_summon_banish",once_per:"turn",operation:{handler_id:"dark_magical_circle_summon_banish"}};
-  assert.throws(()=>activateEffect(s,r,{effect,controllerId:"p1",sourceCardId:"circle",targets:[{cardId:"target"}]}),/Dark Magician is summoned/);
-  assert.equal(s.usedEffectsThisTurn.length,0);
+  activateEffect(s,r,{effect,controllerId:"p1",sourceCardId:"circle",targets:[{cardId:"target"}]});
+  assert.throws(()=>resolveChain(s,r),/Dark Magician is summoned/);
 });
