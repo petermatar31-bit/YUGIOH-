@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDuelState, createEffectRegistry, activateEffect, resolveChain, advanceTurn } from "./duel-core.js";
-import { countSoulServantNames, registerDarkMagicianEffects } from "./dark-magician-effects.js";
+import { countSoulServantNames, registerDarkMagicianEffects, scheduleDarkMagicianTriggers, activateScheduledDarkMagicianTrigger, passScheduledDarkMagicianTrigger } from "./dark-magician-effects.js";
 import { normalSummon } from "./summon-core.js";
 
 function stateWithSoulServant() {
@@ -165,4 +165,62 @@ test("Magician's Rod search cannot resolve if Rod was not Normal Summoned this t
   activateEffect(s, r, { effect, controllerId: "p1", sourceCardId: "rod" });
   assert.throws(() => resolveChain(s, r), /Normal Summoned this turn/);
   assert.equal(s.players[0].hand.length, 0);
+});
+
+
+test("Dark Magical Circle automatically queues a player choice after Dark Magician is summoned", () => {
+  const s = createDuelState({ players: [
+    { id: "p1", hand: [{ id: "dm", name: "Dark Magician", type: "monster", level: 7 }],
+      field: [
+        { id: "circle", name: "Dark Magical Circle", type: "spell", face_up: true },
+        { id: "t1", name: "Tribute 1", type: "monster", level: 4 },
+        { id: "t2", name: "Tribute 2", type: "monster", level: 4 }
+      ] },
+    { id: "p2", field: [{ id: "target", name: "Opponent card", type: "monster" }] }
+  ], turnPlayerId: "p1" });
+  const summonEvent = normalSummon(s, { playerId: "p1", cardId: "dm", tributeIds: ["t1", "t2"] });
+  const pending = scheduleDarkMagicianTriggers(s, summonEvent);
+  assert.equal(pending.length, 1);
+  assert.equal(s.pendingTriggers[0].sourceCardId, "circle");
+  assert.equal(s.pendingTriggers[0].handlerId, "dark_magical_circle_summon_banish");
+  const r = registry();
+  activateScheduledDarkMagicianTrigger(s, r, { triggerId: pending[0].id, targetCardId: "target" });
+  assert.equal(s.pendingTriggers.length, 0);
+  const [resolved] = resolveChain(s, r);
+  assert.equal(resolved.result.banishedCardId, "target");
+  assert.equal(s.players[1].banished[0].id, "target");
+});
+
+test("Dark Magical Circle does not queue from face-down Circle or another player's summon", () => {
+  const s = createDuelState({ players: [
+    { id: "p1", field: [{ id: "circle", name: "Dark Magical Circle", type: "spell", face_up: false }] },
+    { id: "p2" }
+  ], turnPlayerId: "p1" });
+  const event = { type: "MONSTER_SUMMONED", playerId: "p2", cardId: "dm", cardName: "Dark Magician", turnNumber: 1 };
+  assert.deepEqual(scheduleDarkMagicianTriggers(s, event), []);
+  assert.equal(s.pendingTriggers.length, 0);
+});
+
+test("Magician's Rod queues its optional search trigger only after its Normal Summon", () => {
+  const s = createDuelState({ players: [
+    { id: "p1", hand: [{ id: "rod", name: "Magician's Rod", type: "monster", level: 3 }],
+      deck: [{ id: "support", name: "Support", type: "spell", text: "Lists 'Dark Magician'." }] },
+    { id: "p2" }
+  ], turnPlayerId: "p1" });
+  const event = normalSummon(s, { playerId: "p1", cardId: "rod" });
+  const [pending] = scheduleDarkMagicianTriggers(s, event);
+  assert.equal(pending.handlerId, "magicians_rod_normal_summon_search");
+  const r = registry();
+  activateScheduledDarkMagicianTrigger(s, r, { triggerId: pending.id });
+  const [resolved] = resolveChain(s, r);
+  assert.equal(resolved.result.addedCardId, "support");
+  assert.equal(s.players[0].hand.some((card) => card.id === "support"), true);
+});
+
+test("A pending optional trigger can be passed and is removed from the queue", () => {
+  const s = createDuelState({ players: [{ id: "p1" }, { id: "p2" }], turnPlayerId: "p1" });
+  s.pendingTriggers.push({ id: "optional-1", status: "pending" });
+  assert.equal(passScheduledDarkMagicianTrigger(s, "optional-1"), true);
+  assert.equal(s.pendingTriggers.length, 0);
+  assert.equal(passScheduledDarkMagicianTrigger(s, "missing"), false);
 });
