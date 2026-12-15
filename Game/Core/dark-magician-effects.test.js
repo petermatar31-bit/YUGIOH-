@@ -100,10 +100,14 @@ test("Dark Magical Circle does not search a matching card below the top three",(
 
 test("Dark Magical Circle banishes an opponent card after Dark Magician is summoned",()=>{
   const s=createDuelState({players:[
-    {id:"p1",hand:[{id:"dm",name:"Dark Magician",type:"monster",level:7}],field:[{id:"circle",name:"Dark Magical Circle",type:"spell",face_up:true}]},
+    {id:"p1",hand:[{id:"dm",name:"Dark Magician",type:"monster",level:7}],field:[
+      {id:"circle",name:"Dark Magical Circle",type:"spell",face_up:true},
+      {id:"tribute1",name:"Tribute One",type:"monster",level:4},
+      {id:"tribute2",name:"Tribute Two",type:"monster",level:4}
+    ]},
     {id:"p2",field:[{id:"target",name:"Opponent Monster",type:"monster"}]}
   ],turnPlayerId:"p1",phase:"MAIN1"});
-  normalSummon(s,{playerId:"p1",cardId:"dm",tributeIds:[]});
+  normalSummon(s,{playerId:"p1",cardId:"dm",tributeIds:["tribute1","tribute2"]});
   const r=registry();
   const effect={id:"dark_magical_circle_summon_banish",once_per:"turn",operation:{handler_id:"dark_magical_circle_summon_banish"}};
   activateEffect(s,r,{effect,controllerId:"p1",sourceCardId:"circle",targets:[{cardId:"target"}]});
