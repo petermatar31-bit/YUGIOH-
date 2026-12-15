@@ -108,6 +108,7 @@ function recordSummon(state, type, playerId, card, details = {}) {
     type: "MONSTER_SUMMONED",
     summonType: type,
     playerId,
+    turnNumber: state.turnNumber,
     cardId: card.id,
     zone: card.zone,
     ...details
