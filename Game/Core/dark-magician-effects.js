@@ -11,9 +11,7 @@ function playerFor(state, playerId) {
 }
 
 function isQualifyingName(name) {
-  return name === "Dark Magician" ||
-    name === "Dark Magician Girl" ||
-    (typeof name === "string" && name.includes("Palladium"));
+  return name === "Dark Magician" || name === "Dark Magician Girl";
 }
 
 function isFaceUp(card) {
@@ -25,14 +23,24 @@ function cardText(card) {
   return card.text ?? card.effectText ?? card.effect_text ?? card.description ?? card.card_text ?? "";
 }
 
+function listsCardName(card, name) {
+  const text = cardText(card);
+  if (typeof text !== "string") return false;
+  return text.includes('"'+name+'"') || text.includes("'"+name+"'");
+}
+
 function listsDarkMagician(card) {
-  return typeof cardText(card) === "string" && cardText(card).includes('"Dark Magician"');
+  return listsCardName(card, "Dark Magician");
+}
+
+function listsDarkMagicianOrGirl(card) {
+  return listsDarkMagician(card) || listsCardName(card, "Dark Magician Girl");
 }
 
 function isDarkMagicianSearchTarget(card) {
   const type = card.card_type ?? card.type;
-  return (type === "monster" && card.name === "Dark Magician") ||
-    (["spell", "trap"].includes(type) && listsDarkMagician(card));
+  return (type === "monster" && ["Dark Magician", "Dark Magician Girl"].includes(card.name)) ||
+    (["spell", "trap"].includes(type) && listsDarkMagicianOrGirl(card));
 }
 
 function wasDarkMagicianSummonedThisTurn(state, controllerId) {
@@ -123,7 +131,8 @@ export function registerDarkMagicianEffects(registry) {
     return { addedCardId: added.id };
   });
 
-  // Dark Magical Circle: on activation, inspect only the top three cards.
+  // Dark Magical Circle: inspect the top three; eligible monsters are Dark Magician
+  // or Dark Magician Girl, while Spell/Traps must list either exact card name.
   registry.register("dark_magical_circle_activation_search", ({ state, controllerId, parameters }) => {
     const controller = playerFor(state, controllerId);
     const topThree = controller.deck.slice(0, 3);
