@@ -32,7 +32,8 @@ function renderCards(list){
   const im=make('img',{src:c.card_images?.[0]?.image_url_small||c.card_images?.[0]?.image_url||'',alt:c.name||'Card'});im.style.cssText='width:76px;height:auto;object-fit:contain;border-radius:5px;background:#10233a';
   const info=make('div');info.style.cssText='min-width:0;flex:1;font-size:12px;line-height:1.45';
   const stats=[c.type,c.race,c.attribute,c.level!=null?'Level/Rank/Link: '+c.level:null,c.atk!=null?'ATK '+c.atk:null,c.def!=null?'DEF '+c.def:null].filter(Boolean).join(' · ');
-  const ban=c.misc_info?.[0]?.banlist_info?.ban_tcg||'Not listed in returned TCG status';\n  info.innerHTML='<b style="color:#ffe39a;font-size:14px">'+esc(c.name)+'</b><div style="color:#a9d5ed">'+esc(stats)+'</div><div style="color:#a9d5ed">TCG status: '+esc(ban)+'</div><div style="margin-top:5px;color:#ffcf83">Effect implementation: NOT IMPLEMENTED / NOT VERIFIED</div><div style="color:#9fb5c8">This catalogue record does not make its effect playable. Each effect needs an audited handler, legal timing/cost/target checks, and passing interaction tests.</div>';
+  const ban=c.misc_info?.[0]?.banlist_info?.ban_tcg||'Not listed in returned TCG status';
+  info.innerHTML='<b style="color:#ffe39a;font-size:14px">'+esc(c.name)+'</b><div style="color:#a9d5ed">'+esc(stats)+'</div><div style="color:#a9d5ed">TCG status: '+esc(ban)+'</div><div style="margin-top:5px;color:#ffcf83">Effect implementation: NOT IMPLEMENTED / NOT VERIFIED</div><div style="color:#9fb5c8">This catalogue record does not make its effect playable. Each effect needs an audited handler, legal timing/cost/target checks, and passing interaction tests.</div>';
   box.append(im,info);results.append(box);
  });
 }
