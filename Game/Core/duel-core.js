@@ -34,6 +34,7 @@ export function createDuelState({ players, turnPlayerId, phase = "MAIN1" }) {
     chain: [],
     eventLog: [],
     usedEffectsThisTurn: [],
+    effectNegations: [],
     normalSummonUsedByPlayer: Object.fromEntries(players.map((player) => [player.id, false])),
   };
 }
@@ -177,6 +178,12 @@ export function resolveChain(state, registry) {
     const link = state.chain.pop();
     const handler = registry.get(link.handlerId);
     if (!handler) throw new Error(`Missing handler: ${link.handlerId}`);
+    const negated = link.sourceCardId && state.effectNegations.some((entry) => entry.cardId === link.sourceCardId && entry.expiresAtTurn >= state.turnNumber);
+    if (negated) {
+      state.eventLog.push({ type: "EFFECT_NEGATED", effectId: link.effectId, sourceCardId: link.sourceCardId });
+      results.push({ effectId: link.effectId, negated: true });
+      continue;
+    }
     const result = handler({
       state,
       controllerId: link.controllerId,
@@ -202,6 +209,7 @@ export function advanceTurn(state, nextPlayerId) {
   state.turnNumber += 1;
   state.phase = "DRAW";
   state.usedEffectsThisTurn = [];
+  state.effectNegations = state.effectNegations.filter((entry) => entry.expiresAtTurn > state.turnNumber);
   state.normalSummonUsedByPlayer[nextPlayerId] = false;
   state.eventLog.push({ type: "TURN_STARTED", playerId: nextPlayerId, turnNumber: state.turnNumber });
 }
