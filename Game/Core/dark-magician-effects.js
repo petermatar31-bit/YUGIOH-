@@ -153,7 +153,7 @@ export function registerDarkMagicianEffects(registry) {
       card.name === "Dark Magical Circle" && isFaceUp(card));
     if (!circle) throw new Error("Dark Magical Circle must be face-up to activate this effect.");
     if (!wasDarkMagicianSummonedThisTurn(state, controllerId)) {
-      throw new Error("Dark Magical Circle requires Dark Magician to be summoned this turn.");
+      throw new Error("Dark Magical Circle can only activate after Dark Magician is summoned this turn.");
     }
     const targetId = targets[0]?.cardId;
     const opponent = state.players.find((entry) => entry.id !== controllerId);
