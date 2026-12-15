@@ -51,3 +51,20 @@ Never mark a card as fully supported merely because its effect data exists. Impl
 - See [Arena Scene Specification](../../docs/ARENA_SCENE_SPEC.md) for the physical arena layout, camera modes, Android graphics tiers, and vertical-slice acceptance criteria.
 - See [Rendering Layer Contract](../Rendering/README.md) for the engine-neutral adapter boundary and command-handling requirements.
 - These documents are specifications only. A real 3D scene, renderer adapter, and Android build remain unimplemented.
+
+
+## Dark Magician effect port
+- `dark-magician-effects.js` — first modular card-specific effect port: Soul Servant's Graveyard effect. Register it on an effect registry with `registerDarkMagicianEffects(registry)`, then activate it through the existing `activateEffect()` chain API using handler ID `soul_servant_gy_draw`.
+- `dark-magician-effects.test.js` — tests distinct-name counting across both players' fields and Graveyards, face-down/non-monster exclusions, source-card availability, Deck capacity, banishment, and drawing.
+
+Example setup:
+
+```js
+import { createDefaultEffectRegistry } from "./duel-core.js";
+import { registerDarkMagicianEffects } from "./dark-magician-effects.js";
+
+const registry = createDefaultEffectRegistry();
+registerDarkMagicianEffects(registry);
+```
+
+The Soul Servant handler is a focused first port, not a claim that the full Dark Magician card suite or all official TCG timing/rulings are implemented. It expects card objects in the modular core's zones and uses the core's existing once-per-turn activation mechanism.
