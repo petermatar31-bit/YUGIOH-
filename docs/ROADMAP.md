@@ -112,3 +112,19 @@ A task is complete only when the relevant files exist and the feature has been t
 - [ ] Select the engine based on measured Android performance and practical development workflow.
 - [ ] Implement the first real renderer adapter and connect it to validated presentation events.
 - [ ] Verify that animation skip/failure cannot change duel state.
+
+
+## TCG integration implementation tracker
+- [x] Add an on-demand TCG card catalogue search panel to Game Update.
+- [x] Add TCG rules overview and official Konami rulebook link.
+- [x] Add API-fed TCG Forbidden & Limited panel and official Konami list link.
+- [x] Add Game Update effect-engine status panel with explicit coverage caveats.
+- [x] Add safe declarative effect registry with trusted-handler gating.
+- [x] Add tests for registry safety, timing checks, effect coverage, and metadata normalization.
+- [ ] Establish and document permitted data source/redistribution rights for the complete card pool.
+- [ ] Build full card metadata synchronization with version/date tracking and offline cache.
+- [ ] Map every card effect into declarative definitions.
+- [ ] Implement and test every individual effect and all required interactions.
+- [ ] Encode and validate the complete official TCG rules and tournament policy.
+- [ ] Make banlist snapshots reproducible and validate effective dates against Konami.
+- [ ] Connect the modular effect registry to the actual duel runtime.
