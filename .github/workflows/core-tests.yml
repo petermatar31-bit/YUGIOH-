@@ -21,6 +21,7 @@ jobs:
           node --check tcg-integration.js
           node --check tcg-local-catalogue-ui.js
           node --check tcg-coverage-panel.js
+          node --check player-account.js
           node --check Game/Data/tcg-catalogue-sync.js
       - name: Run core tests
         run: npm test
