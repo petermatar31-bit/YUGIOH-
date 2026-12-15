@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>YUGIOH REALISTIC DUEL — Version 12.21</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020812}
+#game{display:block;width:100%;height:100%;border:0}
+#loadError{position:fixed;inset:0;display:none;place-items:center;padding:24px;background:#020812;color:#fff;font:16px system-ui;text-align:center}
+</style>
+</head>
+<body>
+<iframe id="game" title="YUGIOH REALISTIC DUEL" src="./YUGIOH_REALISTIC_DUEL_12_20.html" allow="autoplay; fullscreen"></iframe>
+<div id="loadError">The game could not be loaded from this location. Open this launcher and the game files from the same GitHub Pages site or folder.</div>
+<script>
+(function(){
+ const frame=document.getElementById('game');
+ frame.addEventListener('load',function(){
+  try{
+   const d=frame.contentDocument;
+   if(!d || !d.getElementById('gameUpdateScreen')) throw new Error('Game page not available');
+   if(d.querySelector('script[data-tcg-loader]')) return;
+   const s=d.createElement('script');
+   s.src='./tcg-integration.js';
+   s.dataset.tcgLoader='1';
+   s.onerror=function(){document.getElementById('loadError').style.display='grid';};
+   d.body.appendChild(s);
+  }catch(e){document.getElementById('loadError').style.display='grid';}
+ });
+ frame.addEventListener('error',function(){document.getElementById('loadError').style.display='grid';});
+})();
+</script>
+</body>
+</html>
