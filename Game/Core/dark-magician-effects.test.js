@@ -130,3 +130,39 @@ test("Dark Magical Circle recognizes a Spell/Trap listing Dark Magician Girl", (
   const [resolved] = resolveChain(s, r);
   assert.equal(resolved.result.addedCardId, "girl-spell");
 });
+
+
+test("Magician's Rod searches a Spell/Trap that specifically lists Dark Magician after its Normal Summon", () => {
+  const s = createDuelState({ players: [
+    { id: "p1", hand: [{ id: "rod", name: "Magician's Rod", type: "monster", level: 3 }],
+      deck: [
+        { id: "girl-only", name: "Girl Support", type: "spell", text: "Mentions 'Dark Magician Girl' only." },
+        { id: "dm-support", name: "Dark Magician Support", type: "trap", text: "This card lists 'Dark Magician'." }
+      ] },
+    { id: "p2" }
+  ], turnPlayerId: "p1", phase: "MAIN1" });
+  normalSummon(s, { playerId: "p1", cardId: "rod" });
+  const r = registry();
+  const effect = { id: "rod-normal-search", once_per: "turn",
+    operation: { handler_id: "magicians_rod_normal_summon_search" } };
+  activateEffect(s, r, { effect, controllerId: "p1", sourceCardId: "rod" });
+  const [resolved] = resolveChain(s, r);
+  assert.equal(resolved.result.addedCardId, "dm-support");
+  assert.equal(s.players[0].hand.some((card) => card.id === "dm-support"), true);
+  assert.equal(s.players[0].deck.some((card) => card.id === "girl-only"), true);
+});
+
+test("Magician's Rod search cannot resolve if Rod was not Normal Summoned this turn", () => {
+  const s = createDuelState({ players: [
+    { id: "p1", field: [{ id: "rod", name: "Magician's Rod", type: "monster", face_up: true }],
+      deck: [{ id: "support", type: "spell", text: "Lists 'Dark Magician'." }] },
+    { id: "p2" }
+  ], turnPlayerId: "p1", phase: "MAIN1" });
+  const r = registry();
+  const effect = { id: "rod-normal-search", operation: {
+    handler_id: "magicians_rod_normal_summon_search"
+  } };
+  activateEffect(s, r, { effect, controllerId: "p1", sourceCardId: "rod" });
+  assert.throws(() => resolveChain(s, r), /Normal Summoned this turn/);
+  assert.equal(s.players[0].hand.length, 0);
+});
