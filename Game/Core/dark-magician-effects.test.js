@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createDuelState, createEffectRegistry, activateEffect, resolveChain, advanceTurn } from "./duel-core.js";
 import { countSoulServantNames, registerDarkMagicianEffects } from "./dark-magician-effects.js";
+import { normalSummon } from "./summon-core.js";
 
 function stateWithSoulServant() {
   return createDuelState({ players: [
