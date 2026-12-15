@@ -34,12 +34,10 @@ function setup() {
 test("Eternal Soul Special Summons Dark Magician from the hand", () => {
   const state = makeState({ hand: [{ id: "dm-hand", name: "Dark Magician", type: "monster", atk: 2500 }] });
   const registry = setup();
+  const targetedEffect = { ...effect, operation: { ...effect.operation, parameters: { targetCardId: "dm-hand" } } };
   activateEffect(state, registry, {
-    effect, controllerId: "p1", sourceCardId: "eternal",
-    parameters: undefined
+    effect: targetedEffect, controllerId: "p1", sourceCardId: "eternal"
   });
-  // Supply the target through the effect definition's parameters.
-  state.chain[0].parameters = { targetCardId: "dm-hand" };
   const [resolved] = resolveChain(state, registry);
   assert.deepEqual(resolved.result, { cardId: "dm-hand", zone: "monster_1", fromZone: "hand" });
   assert.equal(state.players[0].hand.length, 0);
