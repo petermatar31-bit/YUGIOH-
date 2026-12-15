@@ -34,7 +34,8 @@ function wasNormalSummonedThisTurn(state, cardId, controllerId) {
     event.type === "MONSTER_SUMMONED" &&
     event.summonType === "NORMAL_SUMMON" &&
     event.cardId === cardId &&
-    event.playerId === controllerId
+    event.playerId === controllerId &&
+    event.turnNumber === state.turnNumber
   );
 }
 
