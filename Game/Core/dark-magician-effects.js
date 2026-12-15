@@ -1,3 +1,5 @@
+import { activateEffect } from "./duel-core.js";
+
 /**
  * Dark Magician strategy effects for the modular duel core.
  * Trigger scheduling is explicit and player-choice driven; full TCG timing remains out of scope.
