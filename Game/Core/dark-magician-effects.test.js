@@ -8,7 +8,7 @@ function makeState(overrides = {}) {
     players: [
       {
         id: "p1",
-        deck: [{ id: "d1" }, { id: "d2" }, { id: "d3" }],
+        deck: [{ id: "d1" }, { id: "d2" }, { id: "d3" }, { id: "d4" }],
         graveyard: [{ id: "ss", name: "Soul Servant", type: "spell" }],
         field: [
           { id: "dm", name: "Dark Magician", type: "monster" },
@@ -68,10 +68,10 @@ test("Soul Servant banishes itself and draws one card per distinct qualifying na
   const [resolution] = resolveChain(state, registry);
 
   assert.equal(resolution.result.drawCount, 4);
-  assert.deepEqual(resolution.result.drawnCardIds, ["d1", "d2", "d3", "d4"].slice(0, 3));
+  assert.deepEqual(resolution.result.drawnCardIds, ["d1", "d2", "d3", "d4"]);
   assert.equal(state.players[0].graveyard.some((card) => card.id === "ss"), false);
   assert.equal(state.players[0].banished[0].id, "ss");
-  assert.deepEqual(state.players[0].hand.map((card) => card.id), ["d1", "d2", "d3"]);
+  assert.deepEqual(state.players[0].hand.map((card) => card.id), ["d1", "d2", "d3", "d4"]);
 });
 
 test("Soul Servant does not resolve if its source left the Graveyard", () => {
