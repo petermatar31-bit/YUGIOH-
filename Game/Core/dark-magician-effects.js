@@ -20,6 +20,24 @@ function isFaceUp(card) {
   return card && card.faceDown !== true && card.face_down !== true && card.face_up !== false;
 }
 
+
+function cardText(card) {
+  return card.text ?? card.effectText ?? card.effect_text ?? card.description ?? card.card_text ?? "";
+}
+
+function listsDarkMagician(card) {
+  return typeof cardText(card) === "string" && cardText(card).includes('"Dark Magician"');
+}
+
+function wasNormalSummonedThisTurn(state, cardId, controllerId) {
+  return state.eventLog.some((event) =>
+    event.type === "MONSTER_SUMMONED" &&
+    event.summonType === "NORMAL_SUMMON" &&
+    event.cardId === cardId &&
+    event.playerId === controllerId
+  );
+}
+
 function findNavigationTarget(state, controllerId, targets) {
   const targetId = targets[0]?.cardId;
   if (!targetId) throw new Error("Select one face-up opponent Spell/Trap.");
@@ -67,6 +85,24 @@ export function registerDarkMagicianEffects(registry) {
     const drawn = controller.deck.splice(0, drawCount);
     controller.hand.push(...drawn);
     return { drawnCardIds: drawn.map((card) => card.id), drawCount: drawn.length };
+  });
+
+  // Magician's Rod: after its Normal Summon, search a Spell/Trap that
+  // specifically mentions "Dark Magician" in its rules text.
+  registry.register("magicians_rod_normal_summon_search", ({ state, controllerId, sourceCardId }) => {
+    const controller = playerFor(state, controllerId);
+    const rod = controller.field.find((card) => card.id === sourceCardId &&
+      card.name === "Magician's Rod" && isFaceUp(card));
+    if (!rod || !wasNormalSummonedThisTurn(state, sourceCardId, controllerId)) {
+      throw new Error("Magician's Rod must be face-up after being Normal Summoned this turn.");
+    }
+    const index = controller.deck.findIndex((card) =>
+      ["spell", "trap"].includes(card.card_type ?? card.type) && listsDarkMagician(card)
+    );
+    if (index < 0) return { addedCardId: null };
+    const [added] = controller.deck.splice(index, 1);
+    controller.hand.push(added);
+    return { addedCardId: added.id };
   });
 
   // Navigation: banish this card as cost; select a face-up opposing S/T.
