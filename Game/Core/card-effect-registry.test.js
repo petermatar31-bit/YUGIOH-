@@ -65,3 +65,38 @@ test("metadata normalization excludes rules text and artwork", () => {
   assert.equal("desc" in card, false);
   assert.equal("card_images" in card, false);
 });
+
+
+test("metadata normalizer classifies Xyz, Link, and Pendulum data without mixing fields", () => {
+  const xyz = normalizeCardMetadata({
+    id: 1, name: "Xyz Test", type: "XYZ Monster", frameType: "xyz",
+    level: 4, linkval: 2, scale: 8, atk: 2000, def: 1500,
+  });
+  assert.equal(xyz.cardCategory, "monster");
+  assert.equal(xyz.rank, 4);
+  assert.equal(xyz.linkRating, null);
+  assert.equal(xyz.pendulumScale, null);
+  assert.equal(xyz.isExtraDeckMonster, true);
+
+  const link = normalizeCardMetadata({
+    id: 2, name: "Link Test", type: "Link Monster", frame_type: "link",
+    level: 3, linkval: 3, linkmarkers: ["Top", "Bottom-Left", 7],
+  });
+  assert.equal(link.rank, null);
+  assert.equal(link.linkRating, 3);
+  assert.deepEqual(link.linkMarkers, ["Top", "Bottom-Left"]);
+  assert.equal(link.isExtraDeckMonster, true);
+
+  const pendulum = normalizeCardMetadata({
+    id: 3, name: "Pendulum Test", type: "Pendulum Effect Monster",
+    frameType: "effect_pendulum", level: 4, scale: 7,
+  });
+  assert.equal(pendulum.isPendulum, true);
+  assert.equal(pendulum.pendulumScale, 7);
+});
+
+test("metadata normalizer identifies Spell and Trap categories and rejects blank identity", () => {
+  assert.equal(normalizeCardMetadata({ id: 4, name: "Spell", type: "Spell Card" }).cardCategory, "spell");
+  assert.equal(normalizeCardMetadata({ id: 5, name: "Trap", type: "Trap Card" }).cardCategory, "trap");
+  assert.throws(() => normalizeCardMetadata({ id: 6, name: " " }), /ID and name/);
+});
