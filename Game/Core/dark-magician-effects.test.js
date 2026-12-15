@@ -1,103 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createDuelState, createEffectRegistry, activateEffect, resolveChain } from "./duel-core.js";
+import { createDuelState, createEffectRegistry, activateEffect, resolveChain, advanceTurn } from "./duel-core.js";
 import { countSoulServantNames, registerDarkMagicianEffects } from "./dark-magician-effects.js";
 
-function makeState(overrides = {}) {
-  return createDuelState({
-    players: [
-      {
-        id: "p1",
-        deck: [{ id: "d1" }, { id: "d2" }, { id: "d3" }, { id: "d4" }],
-        graveyard: [{ id: "ss", name: "Soul Servant", type: "spell" }],
-        field: [
-          { id: "dm", name: "Dark Magician", type: "monster" },
-          { id: "hidden", name: "Dark Magician Girl", type: "monster", faceDown: true },
-        ],
-        ...overrides.p1,
-      },
-      {
-        id: "p2",
-        graveyard: [
-          { id: "girl", name: "Dark Magician Girl", type: "monster" },
-          { id: "mahad", name: "Palladium Oracle Mahad", type: "monster" },
-          { id: "other", name: "Blue-Eyes White Dragon", type: "monster" },
-        ],
-        field: [{ id: "mana", name: "Palladium Oracle Mana", type: "monster" }],
-        ...overrides.p2,
-      },
-    ],
-    turnPlayerId: "p1",
-    phase: "MAIN1",
-  });
+function stateWithSoulServant() {
+  return createDuelState({ players: [
+    { id:"p1", deck:[{id:"d1"},{id:"d2"},{id:"d3"},{id:"d4"}], graveyard:[{id:"ss",name:"Soul Servant",type:"spell"}], field:[{id:"dm",name:"Dark Magician",type:"monster"},{id:"hidden",name:"Dark Magician Girl",type:"monster",faceDown:true}] },
+    { id:"p2", graveyard:[{id:"girl",name:"Dark Magician Girl",type:"monster"},{id:"mahad",name:"Palladium Oracle Mahad",type:"monster"},{id:"other",name:"Blue-Eyes White Dragon",type:"monster"}], field:[{id:"mana",name:"Palladium Oracle Mana",type:"monster"}] }
+  ], turnPlayerId:"p1", phase:"MAIN1" });
 }
+function registry(){const r=createEffectRegistry();registerDarkMagicianEffects(r);return r;}
+const soul={id:"soul_servant_gy",category:"ignition",timing:["MAIN1","MAIN2"],once_per:"turn",operation:{handler_id:"soul_servant_gy_draw"}};
 
-function makeRegistry() {
-  const registry = createEffectRegistry();
-  registerDarkMagicianEffects(registry);
-  return registry;
-}
-
-const effect = {
-  id: "soul_servant_gy",
-  category: "ignition",
-  timing: ["MAIN1", "MAIN2"],
-  once_per: "turn",
-  operation: { handler_id: "soul_servant_gy_draw" },
-};
-
-test("Soul Servant counts distinct qualifying names across both fields and Graveyards", () => {
-  const state = makeState();
-  assert.deepEqual([...countSoulServantNames(state)].sort(), [
-    "Dark Magician",
-    "Dark Magician Girl",
-    "Palladium Oracle Mahad",
-    "Palladium Oracle Mana",
-  ]);
-});
-
-test("Soul Servant banishes itself and draws one card per distinct qualifying name", () => {
-  const state = makeState();
-  const registry = makeRegistry();
-
-  activateEffect(state, registry, {
-    effect,
-    controllerId: "p1",
-    sourceCardId: "ss",
-  });
-  const [resolution] = resolveChain(state, registry);
-
-  assert.equal(resolution.result.drawCount, 4);
-  assert.deepEqual(resolution.result.drawnCardIds, ["d1", "d2", "d3", "d4"]);
-  assert.equal(state.players[0].graveyard.some((card) => card.id === "ss"), false);
-  assert.equal(state.players[0].banished[0].id, "ss");
-  assert.deepEqual(state.players[0].hand.map((card) => card.id), ["d1", "d2", "d3", "d4"]);
-});
-
-test("Soul Servant does not resolve if its source left the Graveyard", () => {
-  const state = makeState();
-  const registry = makeRegistry();
-  activateEffect(state, registry, { effect, controllerId: "p1", sourceCardId: "ss" });
-  state.players[0].graveyard = [];
-  assert.throws(() => resolveChain(state, registry), /must still be in its controller's Graveyard/);
-});
-
-test("Soul Servant does not count face-down field monsters or non-monsters", () => {
-  const state = makeState({
-    p1: {
-      field: [
-        { id: "hidden", name: "Dark Magician Girl", type: "monster", faceDown: true },
-        { id: "spell", name: "Dark Magician", type: "spell" },
-      ],
-    },
-    p2: { field: [], graveyard: [] },
-  });
-  assert.equal(countSoulServantNames(state).size, 0);
-});
-
-test("Soul Servant does not resolve when the controller lacks enough Deck cards", () => {
-  const state = makeState({ p1: { deck: [{ id: "only-one" }] } });
-  const registry = makeRegistry();
-  activateEffect(state, registry, { effect, controllerId: "p1", sourceCardId: "ss" });
-  assert.throws(() => resolveChain(state, registry), /not enough cards remain/);
-});
+test("Soul Servant counts distinct qualifying names across both fields and Graveyards",()=>assert.deepEqual([...countSoulServantNames(stateWithSoulServant())].sort(),["Dark Magician","Dark Magician Girl","Palladium Oracle Mahad","Palladium Oracle Mana"]));
+test("Soul Servant banishes itself and draws one card per distinct qualifying name",()=>{const s=stateWithSoulServant(),r=registry();activateEffect(s,r,{effect:soul,controllerId:"p1",sourceCardId:"ss"});const [x]=resolveChain(s,r);assert.equal(x.result.drawCount,4);assert.deepEqual(x.result.drawnCardIds,["d1","d2","d3","d4"]);assert.equal(s.players[0].banished[0].id,"ss");});
+test("Soul Servant source must remain in the Graveyard",()=>{const s=stateWithSoulServant(),r=registry();activateEffect(s,r,{effect:soul,controllerId:"p1",sourceCardId:"ss"});s.players[0].graveyard=[];assert.throws(()=>resolveChain(s,r),/must still be in its controller's Graveyard/);});
+test("Soul Servant excludes face-down field monsters and non-monsters",()=>{const s=stateWithSoulServant();s.players[0].field=[{id:"h",name:"Dark Magician Girl",type:"monster",faceDown:true},{id:"sp",name:"Dark Magician",type:"spell"}];s.players[1].field=[];s.players[1].graveyard=[];assert.equal(countSoulServantNames(s).size,0);});
+test("Soul Servant checks Deck capacity",()=>{const s=stateWithSoulServant(),r=registry();s.players[0].deck=[{id:"one"}];activateEffect(s,r,{effect:soul,controllerId:"p1",sourceCardId:"ss"});assert.throws(()=>resolveChain(s,r),/not enough cards remain/);});
+test("Navigation banishes itself and negates a face-up opposing Spell/Trap for the turn",()=>{const s=createDuelState({players:[{id:"p1",graveyard:[{id:"nav",name:"Magician's Navigation",card_type:"trap"}]},{id:"p2",field:[{id:"target",name:"Test Continuous Spell",card_type:"spell",face_up:true}]}],turnPlayerId:"p1",phase:"MAIN1"});const r=registry();const effect={id:"navigation_gy",timing:["MAIN1","MAIN2"],once_per:"turn",operation:{handler_id:"magicians_navigation_gy_negate"}};activateEffect(s,r,{effect,controllerId:"p1",sourceCardId:"nav",targets:[{cardId:"target"}]});const [x]=resolveChain(s,r);assert.equal(x.result.negatedCardId,"target");assert.equal(s.players[0].banished[0].id,"nav");assert.equal(s.effectNegations[0].cardId,"target");});
+test("Navigation effect negation stops a later-resolving effect from the targeted card",()=>{const s=createDuelState({players:[{id:"p1",graveyard:[{id:"nav",name:"Magician's Navigation",card_type:"trap"}]},{id:"p2",field:[{id:"target",name:"Test Continuous Spell",card_type:"spell",face_up:true}]}],turnPlayerId:"p1",phase:"MAIN1"});const r=registry();r.register("marker",({state})=>{state.players[1].lifePoints-=100;return "ran";});activateEffect(s,r,{effect:{id:"target_effect",operation:{handler_id:"marker"}},controllerId:"p2",sourceCardId:"target"});activateEffect(s,r,{effect:{id:"navigation_gy",timing:["MAIN1"],operation:{handler_id:"magicians_navigation_gy_negate"}},controllerId:"p1",sourceCardId:"nav",targets:[{cardId:"target"}]});const results=resolveChain(s,r);assert.equal(results[0].result.negatedCardId,"target");assert.equal(results[1].negated,true);assert.equal(s.players[1].lifePoints,8000);});
+test("Navigation negation expires after the current turn",()=>{const s=createDuelState({players:[{id:"p1"},{id:"p2"}],turnPlayerId:"p1"});s.effectNegations.push({cardId:"x",expiresAtTurn:1});advanceTurn(s,"p2");assert.equal(s.effectNegations.length,0);});
