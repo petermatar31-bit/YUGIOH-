@@ -19,6 +19,7 @@ jobs:
       - name: Check TCG integration and phone playtest scripts
         run: |
           node --check tcg-integration.js
+          node --check tcg-local-catalogue-ui.js
           node --check Playtest/effects.js
           node --test Playtest/index.test.js
       - name: Run core tests
