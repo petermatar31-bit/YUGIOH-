@@ -33,6 +33,7 @@ export function createDuelState({ players, turnPlayerId, phase = "MAIN1" }) {
     turnNumber: 1,
     chain: [],
     eventLog: [],
+    pendingTriggers: [],
     usedEffectsThisTurn: [],
     effectNegations: [],
     normalSummonUsedByPlayer: Object.fromEntries(players.map((player) => [player.id, false])),
@@ -49,12 +50,8 @@ export function createEffectRegistry() {
       if (handlers.has(id)) throw new Error(`Handler already registered: ${id}`);
       handlers.set(id, handler);
     },
-    get(id) {
-      return handlers.get(id);
-    },
-    has(id) {
-      return handlers.has(id);
-    },
+    get(id) { return handlers.get(id); },
+    has(id) { return handlers.has(id); },
     registerActivationCheck(id, checkActivation) {
       if (!id || typeof checkActivation !== "function") throw new Error("Invalid activation check.");
       if (activationChecks.has(id)) throw new Error(`Activation check already registered: ${id}`);
@@ -71,8 +68,7 @@ export function createEffectRegistry() {
     },
     payActivationCost(id, context) {
       const payCost = activationCosts.get(id);
-      if (payCost) return payCost(context);
-      return null;
+      return payCost ? payCost(context) : null;
     },
   };
 }
@@ -95,18 +91,14 @@ function findCard(state, cardId) {
 
 export function createDefaultEffectRegistry() {
   const registry = createEffectRegistry();
-
   registry.register("draw", ({ state, controllerId, parameters }) => {
     const amount = parameters.amount ?? 1;
-    if (!Number.isInteger(amount) || amount < 1 || amount > 10) {
-      throw new Error("draw amount must be an integer from 1 to 10.");
-    }
+    if (!Number.isInteger(amount) || amount < 1 || amount > 10) throw new Error("draw amount must be an integer from 1 to 10.");
     const player = playerFor(state, controllerId);
     const drawn = player.deck.splice(0, amount);
     player.hand.push(...drawn);
     return { drawnCardIds: drawn.map((card) => card.id) };
   });
-
   registry.register("gain_life_points", ({ state, controllerId, parameters }) => {
     const amount = parameters.amount;
     if (!Number.isInteger(amount) || amount < 1) throw new Error("Invalid LP amount.");
@@ -114,7 +106,6 @@ export function createDefaultEffectRegistry() {
     player.lifePoints += amount;
     return { playerId: player.id, lifePoints: player.lifePoints };
   });
-
   registry.register("change_life_points", ({ state, controllerId, parameters }) => {
     const amount = parameters.amount;
     if (!Number.isInteger(amount) || amount === 0) throw new Error("Invalid LP change.");
@@ -122,7 +113,6 @@ export function createDefaultEffectRegistry() {
     player.lifePoints = Math.max(0, player.lifePoints + amount);
     return { playerId: player.id, lifePoints: player.lifePoints };
   });
-
   registry.register("destroy_card", ({ state, parameters }) => {
     const found = findCard(state, parameters.cardId);
     if (!found || found.zone !== "field") throw new Error("Target is not on the field.");
@@ -130,88 +120,54 @@ export function createDefaultEffectRegistry() {
     found.player.graveyard.push(found.card);
     return { destroyedCardId: found.card.id, ownerId: found.player.id };
   });
-
   registry.register("modify_monster_stats", ({ state, parameters }) => {
     const found = findCard(state, parameters.cardId);
-    if (!found || found.zone !== "field" || found.card.type !== "monster") {
-      throw new Error("Target must be a monster on the field.");
-    }
+    if (!found || found.zone !== "field" || found.card.type !== "monster") throw new Error("Target must be a monster on the field.");
     const atk = parameters.atk ?? 0;
     const def = parameters.def ?? 0;
-    if (!Number.isInteger(atk) || !Number.isInteger(def)) {
-      throw new Error("ATK and DEF changes must be integers.");
-    }
+    if (!Number.isInteger(atk) || !Number.isInteger(def)) throw new Error("ATK and DEF changes must be integers.");
     found.card.currentAtk = (found.card.currentAtk ?? found.card.atk ?? 0) + atk;
     found.card.currentDef = (found.card.currentDef ?? found.card.def ?? 0) + def;
-    return {
-      cardId: found.card.id,
-      currentAtk: found.card.currentAtk,
-      currentDef: found.card.currentDef,
-    };
+    return { cardId: found.card.id, currentAtk: found.card.currentAtk, currentDef: found.card.currentDef };
   });
-
   return registry;
 }
 
-export function activateEffect(state, registry, {
-  effect,
-  controllerId,
-  sourceCardId,
-  targets = [],
-}) {
-  if (!registry.has(effect?.operation?.handler_id)) {
-    throw new Error(`Unknown effect handler: ${effect?.operation?.handler_id}`);
-  }
+export function activateEffect(state, registry, { effect, controllerId, sourceCardId, targets = [] }) {
+  if (!registry.has(effect?.operation?.handler_id)) throw new Error(`Unknown effect handler: ${effect?.operation?.handler_id}`);
   playerFor(state, controllerId);
-  if (effect.timing?.length && !effect.timing.includes(state.phase)) {
-    throw new Error("Effect cannot be activated in this phase.");
-  }
-  if (effect.once_per === "turn" &&
-      state.usedEffectsThisTurn.includes(`${controllerId}:${effect.id}`)) {
+  if (effect.timing?.length && !effect.timing.includes(state.phase)) throw new Error("Effect cannot be activated in this phase.");
+  if (effect.once_per === "turn" && state.usedEffectsThisTurn.includes(`${controllerId}:${effect.id}`)) {
     throw new Error("Once-per-turn effect already used.");
   }
-
   const activationContext = {
-    state,
-    controllerId,
-    sourceCardId: sourceCardId ?? null,
-    targets: clone(targets),
-    parameters: clone(effect.operation.parameters ?? {}),
+    state, controllerId, sourceCardId: sourceCardId ?? null,
+    targets: clone(targets), parameters: clone(effect.operation.parameters ?? {}),
   };
   const activationCheckResult = registry.checkActivation?.(effect.operation.handler_id, activationContext);
   if (activationCheckResult === false || activationCheckResult?.ok === false) {
     throw new Error(activationCheckResult?.reason ?? "Effect activation conditions are not met.");
   }
-
   const activationCostResult = registry.payActivationCost(effect.operation.handler_id, {
-    state,
-    controllerId,
-    sourceCardId: sourceCardId ?? null,
-    targets: clone(targets),
-    parameters: clone(effect.operation.parameters ?? {}),
+    state, controllerId, sourceCardId: sourceCardId ?? null,
+    targets: clone(targets), parameters: clone(effect.operation.parameters ?? {}),
   });
-
   const link = {
-    effectId: effect.id,
-    controllerId,
-    sourceCardId: sourceCardId ?? null,
-    targets: clone(targets),
-    handlerId: effect.operation.handler_id,
+    effectId: effect.id, controllerId, sourceCardId: sourceCardId ?? null,
+    targets: clone(targets), handlerId: effect.operation.handler_id,
     parameters: clone(effect.operation.parameters ?? {}),
   };
   state.chain.push(link);
-  if (effect.once_per === "turn") {
-    state.usedEffectsThisTurn.push(`${controllerId}:${effect.id}`);
-  }
+  if (effect.once_per === "turn") state.usedEffectsThisTurn.push(`${controllerId}:${effect.id}`);
   state.eventLog.push({ type: "EFFECT_ACTIVATED", effectId: effect.id, controllerId, activationCostResult: clone(activationCostResult ?? null) });
   return clone(link);
 }
 
 /**
  * Prototype chain resolution: links resolve last-in, first-out.
- * Full TCG chain rules, activation negation, priority, costs, target
- * revalidation, simultaneous events, and mandatory triggers are not yet
- * implemented here.
+ * Full TCG chain rules, activation negation, priority/timing, target
+ * revalidation, simultaneous event ordering and mandatory trigger rules
+ * are not yet implemented here.
  */
 export function resolveChain(state, registry) {
   const results = [];
@@ -225,19 +181,8 @@ export function resolveChain(state, registry) {
       results.push({ effectId: link.effectId, negated: true });
       continue;
     }
-    const result = handler({
-      state,
-      controllerId: link.controllerId,
-      sourceCardId: link.sourceCardId,
-      targets: clone(link.targets),
-      parameters: clone(link.parameters),
-    });
-    state.eventLog.push({
-      type: "EFFECT_RESOLVED",
-      effectId: link.effectId,
-      controllerId: link.controllerId,
-      result: clone(result ?? null),
-    });
+    const result = handler({ state, controllerId: link.controllerId, sourceCardId: link.sourceCardId, targets: clone(link.targets), parameters: clone(link.parameters) });
+    state.eventLog.push({ type: "EFFECT_RESOLVED", effectId: link.effectId, controllerId: link.controllerId, result: clone(result ?? null) });
     results.push({ effectId: link.effectId, result: clone(result ?? null) });
   }
   return results;
@@ -246,6 +191,7 @@ export function resolveChain(state, registry) {
 export function advanceTurn(state, nextPlayerId) {
   playerFor(state, nextPlayerId);
   if (state.chain.length) throw new Error("Cannot change turn while a chain is open.");
+  if (state.pendingTriggers?.length) throw new Error("Resolve or pass pending trigger opportunities before changing turn.");
   state.turnPlayerId = nextPlayerId;
   state.turnNumber += 1;
   state.phase = "DRAW";
