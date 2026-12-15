@@ -29,7 +29,7 @@ npm test
 - Deck, hand, field, graveyard, banished, and Extra Deck zones.
 - Initial generic handlers: draw, gain/change Life Points, destroy a field card, and modify a monster's ATK/DEF.
 - Effect activation and a basic last-in-first-out chain queue.
-- A once-per-turn activation flag.
+- A once-per-turn activation flag and handler-specific activation-cost hooks.
 - Turn advance and per-player Normal Summon/Set allowance tracking.
 - Initial summoning support: five Main Monster Zone slots, Level-based tribute requirements for the basic prototype, face-up Normal Summon, face-down Defense Position Set, and a trusted Special Summon legality hook.
 - Advanced summon framework with trusted method-specific validators for Ritual, Fusion, Synchro, Xyz, Link, and Pendulum; validated material movement to Graveyard, banishment, face-up Extra Deck, or Xyz overlay materials.
@@ -38,7 +38,7 @@ npm test
 - Monster presentation commands for idle, movement, summon, attack, reactions, victory, defeat, and destruction.
 
 ## Important limitations
-This is not yet a complete official Yu-Gi-Oh! TCG rules engine and is not yet a complete playable 3D game. The current chain implementation is a deliberately simplified prototype. It does not yet implement the full priority/timing framework, costs, full target legality and revalidation, activation/effect negation, simultaneous trigger ordering, all summoning procedures, battle rules, or authoritative card rulings. The battle prototype still omits the complete official response/priority timing framework, effect-based battle modifications, battle-damage replacement/prevention, and many official edge cases. The new generic attack-negation Trap is a test mechanic only; it is not a card-specific ruling or full Counter Trap implementation. The battle resolver explicitly refuses to resolve an attack once this prototype response has cancelled it. It is a foundation for further implementation, not a rules-complete battle simulator.
+This is not yet a complete official Yu-Gi-Oh! TCG rules engine and is not yet a complete playable 3D game. The current chain implementation is a deliberately simplified prototype. It does not yet implement the full priority/timing framework, complete costs, full target legality and revalidation, activation/effect negation, simultaneous trigger ordering, all summoning procedures, battle rules, or authoritative card rulings. The battle prototype still omits the complete official response/priority timing framework, effect-based battle modifications, battle-damage replacement/prevention, and many official edge cases. The new generic attack-negation Trap is a test mechanic only; it is not a card-specific ruling or full Counter Trap implementation. The battle resolver explicitly refuses to resolve an attack once this prototype response has cancelled it. It is a foundation for further implementation, not a rules-complete battle simulator.
 
 The summoning system is still incomplete: it does not yet implement all official summon restrictions and exceptions, Flip Summons, complete Ritual/Fusion/Synchro/Xyz/Link/Pendulum procedures, Link-arrow and Extra Monster Zone legality, or card-specific summon effects. The advanced summon framework only executes a method when a trusted rules validator is registered; it does not contain all official material recipes or summon restrictions yet. Its generic Special Summon callback is only an integration hook and must be supplied by trusted rules code.
 
@@ -74,3 +74,9 @@ The Soul Servant handler is a focused first port, not a claim that the full Dark
 - `dark-magician-effects.js` now also registers `magicians_navigation_gy_negate`: it checks that Magician's Navigation is still in its controller's Graveyard, revalidates a face-up opponent Spell/Trap target at resolution, banishes Navigation, and records a turn-scoped effect negation.
 - `duel-core.js` now records effect negations and skips resolution of later chain links whose source card is currently negated. Turn advance clears expired negations.
 - Tests were added for Navigation's target validation path, banishment, chain-link negation, and expiry. This is still a simplified prototype: it does not yet model every continuous effect, activation negation, or all official Spell Speed/timing rules.
+
+
+### Dark Magician card-effect progress
+- The effect registry supports handler-specific activation-cost hooks. Soul Servant's Graveyard effect and Magician's Navigation's Graveyard effect banish their source cards at activation; their effects are processed later during chain resolution.
+- Magician's Rod has a focused Normal Summon search handler. It checks that the face-up Rod was Normal Summoned this turn, then searches the Deck for a Spell/Trap whose stored rules-text field contains the exact quoted card name "Dark Magician". The selected card is moved to the hand.
+- These are prototype handlers, not full card implementations: the engine still needs complete trigger scheduling, official timing/chain rules, robust card-text data, and broader interaction tests. The Rod search is currently invoked through the effect API after the Normal Summon event; automatic trigger placement is not implemented.
