@@ -1,5 +1,6 @@
 /**
  * Dark Magician strategy effects for the modular duel core.
+ * Trigger scheduling is explicit and player-choice driven; full TCG timing remains out of scope.
  * Activation costs are paid when an effect is activated; effects are
  * rechecked and applied when their chain links resolve.
  */
@@ -209,4 +210,90 @@ export function registerDarkMagicianEffects(registry) {
   });
 
   return registry;
+}
+
+
+/**
+ * Queue the currently supported optional triggers created by a summon event.
+ * The caller invokes this immediately after the summon is recorded. This
+ * creates player-facing choices; it does not silently activate effects.
+ */
+export function scheduleDarkMagicianTriggers(state, summonEvent) {
+  if (!summonEvent || summonEvent.type !== "MONSTER_SUMMONED" ||
+      summonEvent.turnNumber !== state.turnNumber) return [];
+  const candidates = [];
+  for (const player of state.players) {
+    if (player.id !== summonEvent.playerId) continue;
+    if (summonEvent.cardName === "Dark Magician") {
+      for (const card of player.field) {
+        if (card.name === "Dark Magical Circle" && isFaceUp(card)) {
+          candidates.push({
+            id: `circle:${state.turnNumber}:${summonEvent.cardId}:${card.id}`,
+            effectId: "dark_magical_circle_summon_banish",
+            handlerId: "dark_magical_circle_summon_banish",
+            controllerId: player.id,
+            sourceCardId: card.id,
+            summonEventCardId: summonEvent.cardId,
+            status: "pending"
+          });
+        }
+      }
+    }
+    if (summonEvent.cardName === "Magician's Rod" && summonEvent.summonType === "NORMAL_SUMMON") {
+      const rod = player.field.find((card) => card.id === summonEvent.cardId &&
+        card.name === "Magician's Rod" && isFaceUp(card));
+      if (rod) {
+        candidates.push({
+          id: `rod:${state.turnNumber}:${summonEvent.cardId}`,
+          effectId: "magicians_rod_normal_summon_search",
+          handlerId: "magicians_rod_normal_summon_search",
+          controllerId: player.id,
+          sourceCardId: rod.id,
+          summonEventCardId: summonEvent.cardId,
+          status: "pending"
+        });
+      }
+    }
+  }
+  state.pendingTriggers ??= [];
+  const known = new Set(state.pendingTriggers.map((entry) => entry.id));
+  const added = candidates.filter((entry) => !known.has(entry.id));
+  state.pendingTriggers.push(...added);
+  return added.map((entry) => ({ ...entry }));
+}
+
+/**
+ * Activate a queued trigger after the player has made any required choice.
+ * The pending item is removed only after activation succeeds.
+ */
+export function activateScheduledDarkMagicianTrigger(state, registry, {
+  triggerId,
+  targetCardId = null
+}) {
+  const index = (state.pendingTriggers ?? []).findIndex((entry) =>
+    entry.id === triggerId && entry.status === "pending"
+  );
+  if (index < 0) throw new Error("Pending card trigger was not found.");
+  const trigger = state.pendingTriggers[index];
+  const targets = targetCardId ? [{ cardId: targetCardId }] : [];
+  const link = activateEffect(state, registry, {
+    effect: {
+      id: trigger.id,
+      category: "trigger",
+      operation: { handler_id: trigger.handlerId }
+    },
+    controllerId: trigger.controllerId,
+    sourceCardId: trigger.sourceCardId,
+    targets
+  });
+  state.pendingTriggers.splice(index, 1);
+  return link;
+}
+
+/** Pass an optional trigger opportunity without activating it. */
+export function passScheduledDarkMagicianTrigger(state, triggerId) {
+  const index = (state.pendingTriggers ?? []).findIndex((entry) => entry.id === triggerId);
+  if (index < 0) return false;
+  state.pendingTriggers.splice(index, 1);
+  return true;
 }
