@@ -1,7 +1,7 @@
 /**
  * Dark Magician strategy effects for the modular duel core.
- * Includes Soul Servant's GY draw effect and Magician's Navigation's
- * GY effect-negation application.
+ * Activation costs are paid when an effect is activated; effects are
+ * rechecked and applied when their chain links resolve.
  */
 
 function playerFor(state, playerId) {
@@ -20,6 +20,17 @@ function isFaceUp(card) {
   return card && card.faceDown !== true && card.face_down !== true && card.face_up !== false;
 }
 
+function findNavigationTarget(state, controllerId, targets) {
+  const targetId = targets[0]?.cardId;
+  if (!targetId) throw new Error("Select one face-up opponent Spell/Trap.");
+  const opponent = state.players.find((entry) => entry.id !== controllerId);
+  const target = opponent?.field.find((card) => card.id === targetId);
+  if (!target || !["spell", "trap"].includes(target.card_type ?? target.type) || !isFaceUp(target)) {
+    throw new Error("Target must be a face-up Spell/Trap controlled by the opponent.");
+  }
+  return target;
+}
+
 export function countSoulServantNames(state) {
   const names = new Set();
   for (const player of state.players) {
@@ -34,39 +45,46 @@ export function countSoulServantNames(state) {
 }
 
 export function registerDarkMagicianEffects(registry) {
-  if (!registry || typeof registry.register !== "function") throw new Error("A valid effect registry is required.");
+  if (!registry || typeof registry.register !== "function" || typeof registry.registerActivationCost !== "function") {
+    throw new Error("A duel effect registry with activation-cost support is required.");
+  }
 
-  registry.register("soul_servant_gy_draw", ({ state, controllerId, sourceCardId }) => {
+  // Soul Servant: banish this card from the GY as the activation cost.
+  registry.registerActivationCost("soul_servant_gy_draw", ({ state, controllerId, sourceCardId }) => {
     if (!sourceCardId) throw new Error("Soul Servant sourceCardId is required.");
     const controller = playerFor(state, controllerId);
-    const sourceIndex = controller.graveyard.findIndex((card) => card.id === sourceCardId && card.name === "Soul Servant");
-    if (sourceIndex < 0) throw new Error("Soul Servant must still be in its controller's Graveyard.");
+    const index = controller.graveyard.findIndex((card) => card.id === sourceCardId && card.name === "Soul Servant");
+    if (index < 0) throw new Error("Soul Servant must be in its controller's Graveyard to activate this effect.");
+    const [card] = controller.graveyard.splice(index, 1);
+    controller.banished.push(card);
+    return { paid: true, banishedCardId: card.id };
+  });
+
+  registry.register("soul_servant_gy_draw", ({ state, controllerId }) => {
+    const controller = playerFor(state, controllerId);
     const drawCount = countSoulServantNames(state).size;
-    if (drawCount < 1) throw new Error("Soul Servant cannot resolve: no qualifying monster names are present.");
-    if (controller.deck.length < drawCount) throw new Error("Soul Servant cannot resolve: not enough cards remain in the Deck.");
-    const [soulServant] = controller.graveyard.splice(sourceIndex, 1);
-    controller.banished.push(soulServant);
+    if (drawCount < 1) return { drawCount: 0, drawnCardIds: [] };
     const drawn = controller.deck.splice(0, drawCount);
     controller.hand.push(...drawn);
-    return { banishedCardId: soulServant.id, drawnCardIds: drawn.map((card) => card.id), drawCount };
+    return { drawnCardIds: drawn.map((card) => card.id), drawCount: drawn.length };
+  });
+
+  // Navigation: banish this card as cost; select a face-up opposing S/T.
+  registry.registerActivationCost("magicians_navigation_gy_negate", ({ state, controllerId, sourceCardId, targets }) => {
+    if (!sourceCardId) throw new Error("Magician's Navigation sourceCardId is required.");
+    const controller = playerFor(state, controllerId);
+    const index = controller.graveyard.findIndex((card) => card.id === sourceCardId && card.name === "Magician's Navigation");
+    if (index < 0) throw new Error("Magician's Navigation must be in its controller's Graveyard to activate this effect.");
+    const target = findNavigationTarget(state, controllerId, targets);
+    const [card] = controller.graveyard.splice(index, 1);
+    controller.banished.push(card);
+    return { paid: true, banishedCardId: card.id, targetedCardId: target.id };
   });
 
   registry.register("magicians_navigation_gy_negate", ({ state, controllerId, sourceCardId, targets }) => {
-    if (!sourceCardId) throw new Error("Magician's Navigation sourceCardId is required.");
-    const controller = playerFor(state, controllerId);
-    const sourceIndex = controller.graveyard.findIndex((card) => card.id === sourceCardId && card.name === "Magician's Navigation");
-    if (sourceIndex < 0) throw new Error("Magician's Navigation must still be in its controller's Graveyard.");
-    const targetId = targets[0]?.cardId;
-    if (!targetId) throw new Error("Select one face-up opponent Spell/Trap.");
-    const opponent = state.players.find((entry) => entry.id !== controllerId);
-    const target = opponent.field.find((card) => card.id === targetId);
-    if (!target || !["spell", "trap"].includes(target.card_type ?? target.type) || !isFaceUp(target)) {
-      throw new Error("Target must still be a face-up Spell/Trap controlled by the opponent.");
-    }
-    const [navigation] = controller.graveyard.splice(sourceIndex, 1);
-    controller.banished.push(navigation);
-    state.effectNegations.push({ cardId: targetId, byCardId: sourceCardId, expiresAtTurn: state.turnNumber });
-    return { banishedCardId: navigation.id, negatedCardId: targetId, expiresAtTurn: state.turnNumber };
+    const target = findNavigationTarget(state, controllerId, targets);
+    state.effectNegations.push({ cardId: target.id, byCardId: sourceCardId, expiresAtTurn: state.turnNumber });
+    return { negatedCardId: target.id, expiresAtTurn: state.turnNumber };
   });
 
   return registry;
