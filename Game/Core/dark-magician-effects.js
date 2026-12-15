@@ -65,6 +65,17 @@ function findNavigationTarget(state, controllerId, targets) {
   return target;
 }
 
+function freeMonsterZone(player) {
+  const occupied = new Set(player.field
+    .filter((card) => (card.card_type ?? card.type) === "monster")
+    .map((card) => card.zone)
+    .filter((zone) => /^monster_[1-5]$/.test(String(zone))));
+  for (let slot = 1; slot <= 5; slot += 1) {
+    if (!occupied.has(`monster_${slot}`)) return `monster_${slot}`;
+  }
+  return null;
+}
+
 export function countSoulServantNames(state) {
   const names = new Set();
   for (const player of state.players) {
@@ -160,6 +171,47 @@ export function registerDarkMagicianEffects(registry) {
     opponent.field = opponent.field.filter((card) => card.id !== target.id);
     opponent.banished.push(target);
     return { banishedCardId: target.id };
+  });
+
+  // Eternal Soul: Special Summon 1 "Dark Magician" from the hand or GY.
+  // This is a Trap effect, so it is not restricted to the controller's Main Phase.
+  registry.register("eternal_soul_special_summon_dark_magician", ({ state, controllerId, sourceCardId, parameters }) => {
+    const controller = playerFor(state, controllerId);
+    const eternalSoul = controller.field.find((card) => card.id === sourceCardId &&
+      card.name === "Eternal Soul" && isFaceUp(card));
+    if (!eternalSoul) throw new Error("Eternal Soul must be face-up in its controller's Spell & Trap Zone.");
+    const fromZone = parameters.fromZone;
+    if (!["hand", "graveyard"].includes(fromZone)) {
+      throw new Error("Choose Dark Magician from the hand or Graveyard.");
+    }
+    const source = controller[fromZone];
+    const cardId = parameters.selectedCardId;
+    const index = source.findIndex((card) => card.id === cardId &&
+      card.name === "Dark Magician" && (card.card_type ?? card.type) === "monster");
+    if (index < 0) throw new Error("Choose a Dark Magician in the selected zone.");
+    const zone = freeMonsterZone(controller);
+    if (!zone) throw new Error("No free Main Monster Zone for Dark Magician.");
+    const [card] = source.splice(index, 1);
+    const summoned = {
+      ...card,
+      ownerId: card.ownerId ?? controllerId,
+      zone,
+      position: "attack",
+      face_up: true,
+      hasAttackedThisTurn: false
+    };
+    controller.field.push(summoned);
+    state.eventLog.push({
+      type: "MONSTER_SUMMONED",
+      summonType: "SPECIAL_SUMMON",
+      playerId: controllerId,
+      turnNumber: state.turnNumber,
+      cardId: summoned.id,
+      cardName: summoned.name,
+      zone,
+      fromZone
+    });
+    return { summonedCardId: summoned.id, fromZone, zone };
   });
 
   // Navigation: banish this card as cost; select a face-up opposing S/T.
