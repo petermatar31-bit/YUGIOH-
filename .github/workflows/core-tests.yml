@@ -2,9 +2,9 @@ name: Core prototype tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, YUGIOH-REALISTIC-DUEL]
   pull_request:
-    branches: [main]
+    branches: [main, YUGIOH-REALISTIC-DUEL]
 
 jobs:
   test:
@@ -16,5 +16,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check existing JavaScript modules
+        run: |
+          node --check tcg-integration.js
+          node --check tcg-local-catalogue-ui.js
+          node --check tcg-coverage-panel.js
+          node --check player-account.js
+          node --check Game/Data/tcg-catalogue-sync.js
       - name: Run core tests
         run: npm test

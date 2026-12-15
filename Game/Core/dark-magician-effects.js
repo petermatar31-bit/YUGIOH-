@@ -1,5 +1,8 @@
+import { activateEffect } from "./duel-core.js";
+
 /**
  * Dark Magician strategy effects for the modular duel core.
+ * Trigger scheduling is explicit and player-choice driven; full TCG timing remains out of scope.
  * Activation costs are paid when an effect is activated; effects are
  * rechecked and applied when their chain links resolve.
  */
@@ -11,9 +14,7 @@ function playerFor(state, playerId) {
 }
 
 function isQualifyingName(name) {
-  return name === "Dark Magician" ||
-    name === "Dark Magician Girl" ||
-    (typeof name === "string" && name.includes("Palladium"));
+  return name === "Dark Magician" || name === "Dark Magician Girl";
 }
 
 function isFaceUp(card) {
@@ -25,14 +26,24 @@ function cardText(card) {
   return card.text ?? card.effectText ?? card.effect_text ?? card.description ?? card.card_text ?? "";
 }
 
+function listsCardName(card, name) {
+  const text = cardText(card);
+  if (typeof text !== "string") return false;
+  return text.includes('"'+name+'"') || text.includes("'"+name+"'");
+}
+
 function listsDarkMagician(card) {
-  return typeof cardText(card) === "string" && cardText(card).includes('"Dark Magician"');
+  return listsCardName(card, "Dark Magician");
+}
+
+function listsDarkMagicianOrGirl(card) {
+  return listsDarkMagician(card) || listsCardName(card, "Dark Magician Girl");
 }
 
 function isDarkMagicianSearchTarget(card) {
   const type = card.card_type ?? card.type;
-  return (type === "monster" && card.name === "Dark Magician") ||
-    (["spell", "trap"].includes(type) && listsDarkMagician(card));
+  return (type === "monster" && ["Dark Magician", "Dark Magician Girl"].includes(card.name)) ||
+    (["spell", "trap"].includes(type) && listsDarkMagicianOrGirl(card));
 }
 
 function wasDarkMagicianSummonedThisTurn(state, controllerId) {
@@ -79,8 +90,10 @@ export function countSoulServantNames(state) {
 }
 
 export function registerDarkMagicianEffects(registry) {
-  if (!registry || typeof registry.register !== "function" || typeof registry.registerActivationCost !== "function") {
-    throw new Error("A duel effect registry with activation-cost support is required.");
+  if (!registry || typeof registry.register !== "function" ||
+      typeof registry.registerActivationCost !== "function" ||
+      typeof registry.registerActivationCheck !== "function") {
+    throw new Error("A duel effect registry with activation-check and activation-cost support is required.");
   }
 
   // Soul Servant: banish this card from the GY as the activation cost.
@@ -121,7 +134,8 @@ export function registerDarkMagicianEffects(registry) {
     return { addedCardId: added.id };
   });
 
-  // Dark Magical Circle: on activation, inspect only the top three cards.
+  // Dark Magical Circle: inspect the top three; eligible monsters are Dark Magician
+  // or Dark Magician Girl, while Spell/Traps must list either exact card name.
   registry.register("dark_magical_circle_activation_search", ({ state, controllerId, parameters }) => {
     const controller = playerFor(state, controllerId);
     const topThree = controller.deck.slice(0, 3);
@@ -142,6 +156,23 @@ export function registerDarkMagicianEffects(registry) {
       controller.deck.splice(0, remaining.length, ...ordered);
     }
     return { addedCardId: chosen.id, inspectedCardIds: topThree.map((card) => card.id) };
+  });
+
+  // Validate the trigger condition and target before placing the effect on the Chain.
+  registry.registerActivationCheck("dark_magical_circle_summon_banish", ({ state, controllerId, sourceCardId, targets }) => {
+    const controller = playerFor(state, controllerId);
+    const circle = controller.field.find((card) => card.id === sourceCardId &&
+      card.name === "Dark Magical Circle" && isFaceUp(card));
+    if (!circle) throw new Error("Dark Magical Circle must be face-up to activate this effect.");
+    if (!wasDarkMagicianSummonedThisTurn(state, controllerId)) {
+      throw new Error("Dark Magical Circle can only activate after Dark Magician is summoned this turn.");
+    }
+    const targetId = targets[0]?.cardId;
+    const opponent = state.players.find((entry) => entry.id !== controllerId);
+    if (!opponent?.field.some((card) => card.id === targetId)) {
+      throw new Error("Select one card your opponent controls.");
+    }
+    return { ok: true };
   });
 
   // Dark Magical Circle: after Dark Magician is summoned, target an opponent
@@ -181,4 +212,90 @@ export function registerDarkMagicianEffects(registry) {
   });
 
   return registry;
+}
+
+
+/**
+ * Queue the currently supported optional triggers created by a summon event.
+ * The caller invokes this immediately after the summon is recorded. This
+ * creates player-facing choices; it does not silently activate effects.
+ */
+export function scheduleDarkMagicianTriggers(state, summonEvent) {
+  if (!summonEvent || summonEvent.type !== "MONSTER_SUMMONED" ||
+      summonEvent.turnNumber !== state.turnNumber) return [];
+  const candidates = [];
+  for (const player of state.players) {
+    if (player.id !== summonEvent.playerId) continue;
+    if (summonEvent.cardName === "Dark Magician") {
+      for (const card of player.field) {
+        if (card.name === "Dark Magical Circle" && isFaceUp(card)) {
+          candidates.push({
+            id: `circle:${state.turnNumber}:${summonEvent.cardId}:${card.id}`,
+            effectId: "dark_magical_circle_summon_banish",
+            handlerId: "dark_magical_circle_summon_banish",
+            controllerId: player.id,
+            sourceCardId: card.id,
+            summonEventCardId: summonEvent.cardId,
+            status: "pending"
+          });
+        }
+      }
+    }
+    if (summonEvent.cardName === "Magician's Rod" && summonEvent.summonType === "NORMAL_SUMMON") {
+      const rod = player.field.find((card) => card.id === summonEvent.cardId &&
+        card.name === "Magician's Rod" && isFaceUp(card));
+      if (rod) {
+        candidates.push({
+          id: `rod:${state.turnNumber}:${summonEvent.cardId}`,
+          effectId: "magicians_rod_normal_summon_search",
+          handlerId: "magicians_rod_normal_summon_search",
+          controllerId: player.id,
+          sourceCardId: rod.id,
+          summonEventCardId: summonEvent.cardId,
+          status: "pending"
+        });
+      }
+    }
+  }
+  state.pendingTriggers ??= [];
+  const known = new Set(state.pendingTriggers.map((entry) => entry.id));
+  const added = candidates.filter((entry) => !known.has(entry.id));
+  state.pendingTriggers.push(...added);
+  return added.map((entry) => ({ ...entry }));
+}
+
+/**
+ * Activate a queued trigger after the player has made any required choice.
+ * The pending item is removed only after activation succeeds.
+ */
+export function activateScheduledDarkMagicianTrigger(state, registry, {
+  triggerId,
+  targetCardId = null
+}) {
+  const index = (state.pendingTriggers ?? []).findIndex((entry) =>
+    entry.id === triggerId && entry.status === "pending"
+  );
+  if (index < 0) throw new Error("Pending card trigger was not found.");
+  const trigger = state.pendingTriggers[index];
+  const targets = targetCardId ? [{ cardId: targetCardId }] : [];
+  const link = activateEffect(state, registry, {
+    effect: {
+      id: trigger.id,
+      category: "trigger",
+      operation: { handler_id: trigger.handlerId }
+    },
+    controllerId: trigger.controllerId,
+    sourceCardId: trigger.sourceCardId,
+    targets
+  });
+  state.pendingTriggers.splice(index, 1);
+  return link;
+}
+
+/** Pass an optional trigger opportunity without activating it. */
+export function passScheduledDarkMagicianTrigger(state, triggerId) {
+  const index = (state.pendingTriggers ?? []).findIndex((entry) => entry.id === triggerId);
+  if (index < 0) return false;
+  state.pendingTriggers.splice(index, 1);
+  return true;
 }

@@ -50,6 +50,7 @@ Never mark a card as fully supported merely because its effect data exists. Impl
 ## Arena and renderer documentation
 - See [Arena Scene Specification](../../docs/ARENA_SCENE_SPEC.md) for the physical arena layout, camera modes, Android graphics tiers, and vertical-slice acceptance criteria.
 - See [Rendering Layer Contract](../Rendering/README.md) for the engine-neutral adapter boundary and command-handling requirements.
+- The browser playtest now has a CSS perspective arena, holographic placeholder silhouettes, 3D card tilt/shine, and short summon/attack/spell/trap overlays. These are presentation effects only, not actual 3D monster meshes or a native 3D engine.
 - These documents are specifications only. A real 3D scene, renderer adapter, and Android build remain unimplemented.
 
 
@@ -85,3 +86,19 @@ The Soul Servant handler is a focused first port, not a claim that the full Dark
 - `dark_magical_circle_activation_search` models Dark Magical Circle's activation search over the top three cards only. The caller supplies the selected eligible card ID and may supply the order of the two remaining inspected cards.
 - `dark_magical_circle_summon_banish` models its follow-up trigger after a Dark Magician summon: it targets one card on the opponent's field and moves it to the Banished Zone. Summon events now include the summoned card name and turn number for this check.
 - Trigger scheduling and automatic selection UI are not implemented. These handlers must be invoked by trusted game logic at the correct event window; this is not a complete official timing/rulings implementation.
+
+
+### Browser card-effect test lab
+- Open `Playtest/effects.html` from the GitHub Pages playtest site, or use the link on `Playtest/index.html`.
+- The lab executes the current five Dark Magician-family prototype scenarios against the same modular rules modules used by automated tests and reports resulting zones.
+- It is a focused effect test harness, not a complete TCG duel UI. Trigger placement is invoked explicitly in the harness where automatic event scheduling is not implemented.
+
+
+### Summon-trigger queue (new)
+- `duel-core.js` now initializes `pendingTriggers` for each duel. Optional trigger choices can be held there instead of being silently activated.
+- `scheduleDarkMagicianTriggers(state, summonEvent)` queues a face-up Dark Magical Circle trigger after its controller summons Dark Magician, and queues Magician's Rod's search after Rod is Normal Summoned.
+- `activateScheduledDarkMagicianTrigger(state, registry, { triggerId, targetCardId })` activates a queued effect through the existing chain API. Circle requires a selected opposing card; Rod does not.
+- `passScheduledDarkMagicianTrigger(state, triggerId)` removes an optional trigger the player chooses not to activate.
+- These functions are an explicit integration point: the duel UI must call the scheduler after recording each summon event and display the pending choices. They do not yet implement the full official trigger ordering, response windows, or automatic scheduler wiring across every summon source.
+- `advanceTurn` now refuses to advance while pending trigger choices remain, preventing the prototype from silently dropping an unresolved opportunity.
+- New automated tests cover Circle scheduling and resolution, Rod scheduling and search, invalid/face-down trigger sources, and passing an optional trigger.

@@ -74,3 +74,7 @@ Do not copy artwork, card images, or other protected assets into the repository 
 - `verified`: reviewed against an authoritative rules interpretation and regression suite.
 
 A large card count is not evidence of complete rules support. Report coverage by cards and effects, with clear status.
+
+
+## Activation validation hook
+The modular duel core now supports trusted handler-specific activation checks through `registerActivationCheck(handlerId, check)`. These checks run before activation costs are paid and before the Chain Link is created. A failed check rejects activation without consuming the effect's once-per-turn allowance. The Dark Magical Circle summon-trigger prototype uses this hook to check its source, summon event, and target at activation; its resolution handler still revalidates the relevant game state.
