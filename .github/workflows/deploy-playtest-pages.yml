@@ -7,6 +7,11 @@ on:
       - "Playtest/**"
       - "Game/Core/**"
       - "Game/Rendering/**"
+      - "Game/Data/**"
+      - "YUGIOH_REALISTIC_DUEL_12_23.html"
+      - "tcg-integration.js"
+      - "tcg-local-catalogue-ui.js"
+      - "tcg-coverage-panel.js"
       - ".github/workflows/deploy-playtest-pages.yml"
   workflow_dispatch:
 
