@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#080d1b">
+<title>YUGIOH REALISTIC DUEL — Card Effect Test Lab</title>
+<style>
+:root{color-scheme:dark;--gold:#e2c27b;--cyan:#7ce6f2;--green:#77dfa1;--red:#ff8585;--panel:#111d30}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#293b59,#080d18 68%);color:#eef4ff;font:14px system-ui,Arial}
+header{position:sticky;top:0;z-index:3;background:#070c16ee;border-bottom:1px solid #ffffff24;padding:12px 14px}
+h1{margin:0;color:var(--gold);font-size:16px;letter-spacing:.1em}header p{margin:4px 0 0;color:#9eacc4;font-size:11px}
+main{max-width:900px;margin:auto;padding:12px}
+.notice{border:1px solid #987a42;background:#3a2a164d;border-radius:12px;padding:11px;color:#f3dfb6;font-size:12px;line-height:1.5}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button,a.btn{border:1px solid #ffffff35;border-radius:10px;padding:11px 13px;color:#fff;background:linear-gradient(145deg,#263b58,#142238);font-weight:750;text-decoration:none;min-height:42px}
+button.primary{background:linear-gradient(145deg,#8c6a2e,#59411d);border-color:#e8c77b}
+button:disabled{opacity:.4}
+#summary{padding:10px 12px;border:1px solid #ffffff22;border-radius:10px;background:#0b1423;color:#b9c8dd;font-size:12px;margin:10px 0}
+.test{background:#101a2b;border:1px solid #ffffff25;border-radius:13px;padding:12px;margin:10px 0}
+.test h2{font-size:14px;color:var(--gold);margin:0 0 5px}
+.test p{font-size:12px;color:#aebbd0;margin:0 0 9px;line-height:1.5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.status{font-size:11px;color:#9eacc4}.status.pass{color:var(--green)}.status.fail{color:var(--red)}
+.detail{margin-top:9px;padding:9px;border-radius:9px;background:#080f1c;border:1px solid #ffffff17;color:#cbd8ee;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:#ffe2a0}footer{padding:18px 4px;text-align:center;color:#8493aa;font-size:11px}
+</style>
+</head>
+<body>
+<header><h1>REALISTIC DUEL · CARD EFFECT TEST LAB</h1><p>Live browser tests using the repository's actual modular duel core</p></header>
+<main>
+<div class="notice"><b>Testing note:</b> This lab executes the current prototype handlers and displays their game-state changes. Passing here means the tested scenario works in this modular core; it does not certify complete official TCG timing, all card rulings, or integration into the main duel screen.</div>
+<div class="toolbar"><button class="primary" id="runAll">RUN ALL CARD TESTS</button><button id="resetAll">RESET RESULTS</button><a class="btn" href="./index.html">BACK TO PHONE PLAYTEST</a></div>
+<div id="summary">Ready. Run all tests or test a card individually.</div>
+<section class="test" id="test-soul"><h2>1 · Soul Servant</h2><p>Graveyard effect: banish Soul Servant as the activation cost, then draw according to the distinct qualifying names on the field and in the Graveyards.</p><div class="row"><button data-run="soul">TEST SOUL SERVANT</button><span class="status" id="status-soul">Not tested</span></div><div class="detail" id="detail-soul">Waiting for test.</div></section>
+<section class="test" id="test-rod"><h2>2 · Magician's Rod</h2><p>After a Normal Summon, search the Deck for a Spell/Trap that specifically lists “Dark Magician”. The test also checks that a “Dark Magician Girl” only mention is not incorrectly treated as the exact name.</p><div class="row"><button data-run="rod">TEST MAGICIAN'S ROD</button><span class="status" id="status-rod">Not tested</span></div><div class="detail" id="detail-rod">Waiting for test.</div></section>
+<section class="test" id="test-circle-search"><h2>3 · Dark Magical Circle — top-three search</h2><p>Inspect the top three and add an eligible Dark Magician / Dark Magician Girl monster or a Spell/Trap that lists either exact card name.</p><div class="row"><button data-run="circleSearch">TEST CIRCLE SEARCH</button><span class="status" id="status-circleSearch">Not tested</span></div><div class="detail" id="detail-circleSearch">Waiting for test.</div></section>
+<section class="test" id="test-circle-banish"><h2>4 · Dark Magical Circle — summon trigger</h2><p>After Dark Magician is Normal or Tribute Summoned to your field, target an opponent's card and banish it.</p><div class="row"><button data-run="circleBanish">TEST CIRCLE TRIGGER</button><span class="status" id="status-circleBanish">Not tested</span></div><div class="detail" id="detail-circleBanish">Waiting for test.</div></section>
+<section class="test" id="test-navigation"><h2>5 · Magician's Navigation</h2><p>Graveyard effect: banish Navigation as cost, target a face-up opposing Spell/Trap, and record the prototype's turn-scoped effect negation.</p><div class="row"><button data-run="navigation">TEST MAGICIAN'S NAVIGATION</button><span class="status" id="status-navigation">Not tested</span></div><div class="detail" id="detail-navigation">Waiting for test.</div></section>
+<footer>YUGIOH REALISTIC DUEL · Experimental rules test harness · No card artwork or copied card database is bundled here.</footer>
+</main>
+<script type="module">
+import { createDuelState, createEffectRegistry, activateEffect, resolveChain } from "../Game/Core/duel-core.js";
+import { normalSummon } from "../Game/Core/summon-core.js";
+import { countSoulServantNames, registerDarkMagicianEffects } from "../Game/Core/dark-magician-effects.js";
+
+const $ = (id) => document.getElementById(id);
+const makeRegistry = () => { const r=createEffectRegistry(); registerDarkMagicianEffects(r); return r; };
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const describe = (state) => state.players.map(p => p.id+
+  " | Hand: "+p.hand.map(c=>c.name).join(", ")+
+  " | Field: "+p.field.map(c=>c.name).join(", ")+
+  " | GY: "+p.graveyard.map(c=>c.name).join(", ")+
+  " | Banished: "+p.banished.map(c=>c.name).join(", ")).join("\n");
+
+const tests = {
+ soul() {
+  const state=createDuelState({players:[
+   {id:"you",graveyard:[{id:"ss",name:"Soul Servant",type:"spell"}],
+    field:[{id:"dm",name:"Dark Magician",type:"monster"}],
+    deck:[{id:"d1",name:"Draw 1"},{id:"d2",name:"Draw 2"},{id:"d3",name:"Draw 3"}]},
+   {id:"opponent",graveyard:[
+    {id:"girl",name:"Dark Magician Girl",type:"monster"},
+    {id:"mahad",name:"Palladium Oracle Mahad",type:"monster"}],
+    field:[{id:"mana",name:"Palladium Oracle Mana",type:"monster"}]}
+  ],turnPlayerId:"you",phase:"MAIN1"});
+  assert(countSoulServantNames(state).size===2,"Expected only Dark Magician and Dark Magician Girl to count.");
+  const r=makeRegistry();
+  activateEffect(state,r,{effect:{id:"soul_servant_gy",once_per:"turn",timing:["MAIN1","MAIN2"],operation:{handler_id:"soul_servant_gy_draw"}},controllerId:"you",sourceCardId:"ss"});
+  assert(state.players[0].banished.some(c=>c.id==="ss"),"Soul Servant should be banished as activation cost.");
+  const [resolved]=resolveChain(state,r);
+  assert(resolved.result.drawCount===2,"Expected to draw exactly 2 cards.");
+  assert(state.players[0].hand.length===2,"Two cards should be in hand.");
+  return "PASS — Soul Servant banished; drew 2 cards. Palladium monsters correctly excluded.\n"+describe(state);
+ },
+ rod() {
+  const state=createDuelState({players:[
+   {id:"you",hand:[{id:"rod",name:"Magician's Rod",type:"monster",level:3}],
+    deck:[
+     {id:"girl-only",name:"Girl-only support",type:"spell",text:"Mentions 'Dark Magician Girl' only."},
+     {id:"dm-support",name:"Dark Magician support",type:"trap",text:"Lists 'Dark Magician'."}]},
+   {id:"opponent"}
+  ],turnPlayerId:"you",phase:"MAIN1"});
+  normalSummon(state,{playerId:"you",cardId:"rod"});
+  const r=makeRegistry();
+  activateEffect(state,r,{effect:{id:"rod-search",once_per:"turn",operation:{handler_id:"magicians_rod_normal_summon_search"}},controllerId:"you",sourceCardId:"rod"});
+  const [resolved]=resolveChain(state,r);
+  assert(resolved.result.addedCardId==="dm-support","Rod should add the exact Dark Magician support card.");
+  assert(state.players[0].deck.some(c=>c.id==="girl-only"),"Girl-only mention should not be selected by Rod.");
+  return "PASS — Rod Normal Summoned; exact Dark Magician Spell/Trap added.\n"+describe(state);
+ },
+ circleSearch() {
+  const state=createDuelState({players:[
+   {id:"you",deck:[
+    {id:"top1",name:"Dark Magician Girl",type:"monster"},
+    {id:"top2",name:"Girl support",type:"spell",text:"Lists 'Dark Magician Girl'."},
+    {id:"top3",name:"Unrelated card",type:"monster"},
+    {id:"deep",name:"Dark Magician",type:"monster"}]},
+   {id:"opponent"}
+  ],turnPlayerId:"you",phase:"MAIN1"});
+  const r=makeRegistry();
+  activateEffect(state,r,{effect:{id:"circle-search",operation:{handler_id:"dark_magical_circle_activation_search",parameters:{selectedCardId:"top2",remainingOrderCardIds:["top3","top1"]}}},controllerId:"you",sourceCardId:"circle"});
+  const [resolved]=resolveChain(state,r);
+  assert(resolved.result.addedCardId==="top2","Circle should add the eligible Spell/Trap among the top three.");
+  assert(state.players[0].deck[0].id==="top3"&&state.players[0].deck[1].id==="top1","Remaining inspected cards should be placed in requested order.");
+  return "PASS — eligible Dark Magician Girl support added; remaining top cards reordered.\n"+describe(state);
+ },
+ circleBanish() {
+  const state=createDuelState({players:[
+   {id:"you",hand:[{id:"dm",name:"Dark Magician",type:"monster",level:7}],
+    field:[
+     {id:"circle",name:"Dark Magical Circle",type:"spell",face_up:true},
+     {id:"tribute1",name:"Training Monster 1",type:"monster",level:4},
+     {id:"tribute2",name:"Training Monster 2",type:"monster",level:4}]},
+   {id:"opponent",field:[{id:"target",name:"Opponent card",type:"monster"}]}
+  ],turnPlayerId:"you",phase:"MAIN1"});
+  normalSummon(state,{playerId:"you",cardId:"dm",tributeIds:["tribute1","tribute2"]});
+  const r=makeRegistry();
+  activateEffect(state,r,{effect:{id:"circle-banish",once_per:"turn",operation:{handler_id:"dark_magical_circle_summon_banish"}},controllerId:"you",sourceCardId:"circle",targets:[{cardId:"target"}]});
+  const [resolved]=resolveChain(state,r);
+  assert(resolved.result.banishedCardId==="target","Circle should banish the targeted opposing card.");
+  assert(state.players[1].banished.some(c=>c.id==="target"),"Target should be in the Banished Zone.");
+  return "PASS — Dark Magician Tribute Summoned; opponent's target banished.\n"+describe(state);
+ },
+ navigation() {
+  const state=createDuelState({players:[
+   {id:"you",graveyard:[{id:"nav",name:"Magician's Navigation",type:"trap"}]},
+   {id:"opponent",field:[{id:"target",name:"Face-up Continuous Spell",type:"spell",face_up:true}]}
+  ],turnPlayerId:"you",phase:"MAIN1"});
+  const r=makeRegistry();
+  activateEffect(state,r,{effect:{id:"navigation-gy",once_per:"turn",operation:{handler_id:"magicians_navigation_gy_negate"}},controllerId:"you",sourceCardId:"nav",targets:[{cardId:"target"}]});
+  assert(state.players[0].banished.some(c=>c.id==="nav"),"Navigation should be banished as cost.");
+  const [resolved]=resolveChain(state,r);
+  assert(resolved.result.negatedCardId==="target","Navigation should mark the target effect as negated.");
+  assert(state.effectNegations.some(e=>e.cardId==="target"),"Negation record should be stored.");
+  return "PASS — Navigation banished; opposing face-up Spell/Trap negation recorded.\n"+describe(state);
+ }
+};
+
+function runOne(name) {
+ const status=$("status-"+name),detail=$("detail-"+name);
+ try { const result=tests[name]();status.textContent="PASS";status.className="status pass";detail.textContent=result; }
+ catch(error) { status.textContent="FAIL";status.className="status fail";detail.textContent="FAIL — "+error.message; }
+ updateSummary();
+}
+function updateSummary() {
+ const statuses=["soul","rod","circleSearch","circleBanish","navigation"].map(k=>$("status-"+k).textContent);
+ const passed=statuses.filter(x=>x==="PASS").length,failed=statuses.filter(x=>x==="FAIL").length,untested=statuses.length-passed-failed;
+ $("summary").textContent=passed+" passed · "+failed+" failed · "+untested+" not tested";
+}
+document.querySelectorAll("[data-run]").forEach(button=>button.addEventListener("click",()=>runOne(button.dataset.run)));
+$("runAll").addEventListener("click",()=>Object.keys(tests).forEach(runOne));
+$("resetAll").addEventListener("click",()=>{
+ ["soul","rod","circleSearch","circleBanish","navigation"].forEach(k=>{$("status-"+k).textContent="Not tested";$("status-"+k).className="status";$("detail-"+k).textContent="Waiting for test.";});
+ $("summary").textContent="Ready. Run all tests or test a card individually.";
+});
+</script>
+</body>
+</html>
