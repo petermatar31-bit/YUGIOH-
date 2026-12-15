@@ -55,6 +55,7 @@ footer{padding:14px;color:#93a1b9;font-size:11px;text-align:center}
 <button class="primary" id="summon">Tribute Summon Dark Magician</button>
 <button id="battle">Enter Battle Phase</button>
 <button id="attack">Attack CPU Monster</button>
+<button id="circleEffect" hidden>Activate Dark Magical Circle</button>
 <button id="direct">Direct Attack (when clear)</button>
 <button id="camera">Camera: Tactical</button>
 <button id="reset">Reset Duel</button>
@@ -62,16 +63,18 @@ footer{padding:14px;color:#93a1b9;font-size:11px;text-align:center}
 <footer>Prototype rules only — not complete official TCG rules. Monster artwork is an original CSS placeholder, not the finished 3D character. Best-effort mobile preview; full Unity 3D build is separate.</footer>
 </main>
 <script type="module">
-import { createDuelState } from "../Game/Core/duel-core.js";
+import { createDuelState, createEffectRegistry, resolveChain } from "../Game/Core/duel-core.js";
+import { registerDarkMagicianEffects, scheduleDarkMagicianTriggers, activateScheduledDarkMagicianTrigger } from "../Game/Core/dark-magician-effects.js";
 import { normalSummon } from "../Game/Core/summon-core.js";
 import { declareAttack, resolveBattle } from "../Game/Core/battle-core.js";
 const $=id=>document.getElementById(id);
-let state, camera=0, attack;
+let state, camera=0, attack, effectRegistry;
 function card(id,name,level,atk,def){return {id,name,type:"monster",card_type:"monster",level,atk,def,currentAtk:atk,currentDef:def,position:"attack",face_up:true};}
 function reset(){
- const p1={id:"player",lifePoints:8000,hand:[card("dark-magician","Dark Magician",7,2500,2100)],field:[{...card("tribute-a","Training Adept A",4,1000,1000),zone:"monster_1"},{...card("tribute-b","Training Adept B",4,1200,900),zone:"monster_2"}],deck:[],graveyard:[],banished:[],extraDeck:[]};
+ const p1={id:"player",lifePoints:8000,hand:[card("dark-magician","Dark Magician",7,2500,2100)],field:[{...card("tribute-a","Training Adept A",4,1000,1000),zone:"monster_1"},{...card("tribute-b","Training Adept B",4,1200,900),zone:"monster_2"},{id:"circle",name:"Dark Magical Circle",type:"spell",card_type:"spell",face_up:true}],deck:[],graveyard:[],banished:[],extraDeck:[]};
  const p2={id:"cpu",lifePoints:8000,hand:[],field:[{...card("cpu-guard","CPU Training Monster",4,1800,1500),zone:"monster_3"}],deck:[],graveyard:[],banished:[],extraDeck:[]};
  state=createDuelState({players:[p1,p2],turnPlayerId:"player",phase:"MAIN1"});
+ effectRegistry=createEffectRegistry();registerDarkMagicianEffects(effectRegistry);
  state.normalSummonUsedByPlayer.player=false;attack=null;
  $("playerActor").style.left="50%";$("playerActor").style.top="60%";$("playerActor").style.transform="translate(-50%,-50%) scale(.82)";
  $("enemyActor").style.display="block";$("actorLabel").textContent="DARK MAGICIAN · PLACEHOLDER";
@@ -84,12 +87,13 @@ function render(){
  $("lp1").textContent=me().lifePoints;$("lp2").textContent=cpu().lifePoints;
  $("hand").innerHTML=me().hand.map(c=>'<div class="card"><b>'+c.name+'</b><span>LV '+c.level+' · ATK '+c.atk+' / DEF '+c.def+'</span></div>').join("")||'<small>Hand empty</small>';
  $("summon").disabled=!me().hand.some(c=>c.id==="dark-magician")||state.phase!=="MAIN1"||state.normalSummonUsedByPlayer.player;
+ $("circleEffect").hidden=!(state.pendingTriggers||[]).some(t=>t.handlerId==="dark_magical_circle_summon_banish");
  $("battle").disabled=state.phase!=="MAIN1";
  $("attack").disabled=state.phase!=="BATTLE"||!me().field.some(c=>c.type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn)||!cpu().field.some(c=>c.type==="monster");
  $("direct").disabled=state.phase!=="BATTLE"||cpu().field.some(c=>c.type==="monster")||!me().field.some(c=>c.type==="monster"&&c.position==="attack"&&!c.hasAttackedThisTurn);
 }
 $("summon").onclick=()=>{
- try{const ev=normalSummon(state,{playerId:"player",cardId:"dark-magician",tributeIds:["tribute-a","tribute-b"]});$("actorLabel").textContent="DARK MAGICIAN · 2500 ATK";$("playerActor").style.left=slotX(ev.zone);$("playerActor").style.top="57%";$("scene").classList.remove("summoning");void $("scene").offsetWidth;$("scene").classList.add("summoning");setTimeout(()=>$("scene").classList.remove("summoning"),1550);log("TRIBUTE SUMMON successful: Dark Magician enters "+ev.zone+". Two training monsters were tributed.");render();}
+ try{const ev=normalSummon(state,{playerId:"player",cardId:"dark-magician",tributeIds:["tribute-a","tribute-b"]});scheduleDarkMagicianTriggers(state,ev);$("actorLabel").textContent="DARK MAGICIAN · 2500 ATK";$("playerActor").style.left=slotX(ev.zone);$("playerActor").style.top="57%";$("scene").classList.remove("summoning");void $("scene").offsetWidth;$("scene").classList.add("summoning");setTimeout(()=>$("scene").classList.remove("summoning"),1550);log("TRIBUTE SUMMON successful: Dark Magician enters "+ev.zone+". Two training monsters were tributed.");render();}
  catch(e){log("Summon rejected: "+e.message);}
 };
 $("battle").onclick=()=>{state.phase="BATTLE";log("Battle Phase started. Select the CPU monster as your attack target.");render();};
@@ -98,6 +102,7 @@ function doAttack(targetId){
  catch(e){log("Attack rejected: "+e.message);}
 }
 $("attack").onclick=()=>{const target=cpu().field.find(c=>c.type==="monster");if(target)doAttack(target.id);};
+$("circleEffect").onclick=()=>{try{const trigger=state.pendingTriggers.find(t=>t.handlerId==="dark_magical_circle_summon_banish");const target=cpu().field[0];if(!trigger||!target)throw new Error("No valid Circle trigger or opponent target.");activateScheduledDarkMagicianTrigger(state,effectRegistry,{triggerId:trigger.id,targetCardId:target.id});const [result]=resolveChain(state,effectRegistry);$("circleEffect").hidden=true;log("DARK MAGICAL CIRCLE resolved: "+target.name+" was banished. The trigger was queued after the Dark Magician Tribute Summon.");render();}catch(e){log("Circle effect not activated: "+e.message);}};
 $("direct").onclick=()=>doAttack(null);
 $("camera").onclick=()=>{camera=(camera+1)%3;const names=["Tactical","Cinematic","First Person"];$("scene").className=["","cinematic","firstperson"][camera];$("camera").textContent="Camera: "+names[camera];};
 $("reset").onclick=reset;
