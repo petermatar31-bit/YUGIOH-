@@ -34,3 +34,11 @@ Working branch: `YUGIOH-REALISTIC-DUEL`
 7. Add a reproducible update process for card metadata, rule references, and banlist snapshots.
 
 Never report the full TCG database, full effect coverage, or rules-complete play as finished until each is actually delivered and validated.
+
+
+## Metadata normalization update
+- Normalized catalogue records now classify Monster, Spell, and Trap card categories separately from the provider's detailed type string.
+- Xyz rank, Link Rating and Link Markers, Pendulum scale, Pendulum status, and Extra Deck monster status are kept in distinct fields.
+- Provider rules text and card artwork remain excluded from local normalized metadata.
+- Regression tests cover Xyz/Link/Pendulum field separation, Spell/Trap classification, and blank identity rejection.
+- These fields describe catalogue metadata only; they do not implement summoning legality or card effects.
