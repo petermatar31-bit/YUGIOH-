@@ -43,3 +43,9 @@ This update adds email/password account registration and login to the existing g
 - Implement upload/download of the existing local campaign save to game_saves, with versioning and conflict handling.
 - Test recovery on a second device.
 - Only after save sync is verified, design authoritative multiplayer separately.
+
+
+## Validation recorded
+- GitHub Actions core test workflow completed successfully for commit 258aaaca084f8838ae82facbf721fd192a5dbca4. This includes node --check on player-account.js and the existing npm test suite.
+- GitHub Pages artifact build completed successfully, but the deploy job failed. The deployment logs were not retrievable from the connected GitHub endpoint, so no live test URL is claimed.
+- No real account has been registered and no Android browser test has been performed yet.
