@@ -42,6 +42,7 @@ export function createDuelState({ players, turnPlayerId, phase = "MAIN1" }) {
 export function createEffectRegistry() {
   const handlers = new Map();
   const activationCosts = new Map();
+  const activationChecks = new Map();
   return {
     register(id, handler) {
       if (!id || typeof handler !== "function") throw new Error("Invalid handler.");
@@ -53,6 +54,15 @@ export function createEffectRegistry() {
     },
     has(id) {
       return handlers.has(id);
+    },
+    registerActivationCheck(id, checkActivation) {
+      if (!id || typeof checkActivation !== "function") throw new Error("Invalid activation check.");
+      if (activationChecks.has(id)) throw new Error(`Activation check already registered: ${id}`);
+      activationChecks.set(id, checkActivation);
+    },
+    checkActivation(id, context) {
+      const check = activationChecks.get(id);
+      return check ? check(context) : null;
     },
     registerActivationCost(id, payCost) {
       if (!id || typeof payCost !== "function") throw new Error("Invalid activation cost.");
@@ -159,6 +169,18 @@ export function activateEffect(state, registry, {
   if (effect.once_per === "turn" &&
       state.usedEffectsThisTurn.includes(`${controllerId}:${effect.id}`)) {
     throw new Error("Once-per-turn effect already used.");
+  }
+
+  const activationContext = {
+    state,
+    controllerId,
+    sourceCardId: sourceCardId ?? null,
+    targets: clone(targets),
+    parameters: clone(effect.operation.parameters ?? {}),
+  };
+  const activationCheckResult = registry.checkActivation?.(effect.operation.handler_id, activationContext);
+  if (activationCheckResult === false || activationCheckResult?.ok === false) {
+    throw new Error(activationCheckResult?.reason ?? "Effect activation conditions are not met.");
   }
 
   const activationCostResult = registry.payActivationCost(effect.operation.handler_id, {
