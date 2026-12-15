@@ -110,6 +110,7 @@ function recordSummon(state, type, playerId, card, details = {}) {
     playerId,
     turnNumber: state.turnNumber,
     cardId: card.id,
+    cardName: card.name,
     zone: card.zone,
     ...details
   };
