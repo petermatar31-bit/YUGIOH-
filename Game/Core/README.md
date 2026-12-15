@@ -80,3 +80,8 @@ The Soul Servant handler is a focused first port, not a claim that the full Dark
 - The effect registry supports handler-specific activation-cost hooks. Soul Servant's Graveyard effect and Magician's Navigation's Graveyard effect banish their source cards at activation; their effects are processed later during chain resolution.
 - Magician's Rod has a focused Normal Summon search handler. It checks that the face-up Rod was Normal Summoned this turn, then searches the Deck for a Spell/Trap whose stored rules-text field contains the exact quoted card name "Dark Magician". The selected card is moved to the hand.
 - These are prototype handlers, not full card implementations: the engine still needs complete trigger scheduling, official timing/chain rules, robust card-text data, and broader interaction tests. The Rod search is currently invoked through the effect API after the Normal Summon event; automatic trigger placement is not implemented.
+
+
+- `dark_magical_circle_activation_search` models Dark Magical Circle's activation search over the top three cards only. The caller supplies the selected eligible card ID and may supply the order of the two remaining inspected cards.
+- `dark_magical_circle_summon_banish` models its follow-up trigger after a Dark Magician summon: it targets one card on the opponent's field and moves it to the Banished Zone. Summon events now include the summoned card name and turn number for this check.
+- Trigger scheduling and automatic selection UI are not implemented. These handlers must be invoked by trusted game logic at the correct event window; this is not a complete official timing/rulings implementation.
