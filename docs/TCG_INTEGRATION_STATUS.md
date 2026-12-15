@@ -42,3 +42,9 @@ Never report the full TCG database, full effect coverage, or rules-complete play
 - Provider rules text and card artwork remain excluded from local normalized metadata.
 - Regression tests cover Xyz/Link/Pendulum field separation, Spell/Trap classification, and blank identity rejection.
 - These fields describe catalogue metadata only; they do not implement summoning legality or card effects.
+
+
+## Card-effect correctness pass
+- Corrected the Soul Servant Graveyard effect's qualifying-name set to Dark Magician and Dark Magician Girl only; Palladium monsters are not counted.
+- Corrected Dark Magical Circle's top-three search eligibility to include Dark Magician Girl and Spell/Trap records that specifically list either named card.
+- Added regression tests for both corrections. These tests validate the current modular prototype only; full official TCG timing and in-game UI wiring remain separate work.
