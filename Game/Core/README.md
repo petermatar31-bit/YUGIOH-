@@ -91,3 +91,13 @@ The Soul Servant handler is a focused first port, not a claim that the full Dark
 - Open `Playtest/effects.html` from the GitHub Pages playtest site, or use the link on `Playtest/index.html`.
 - The lab executes the current five Dark Magician-family prototype scenarios against the same modular rules modules used by automated tests and reports resulting zones.
 - It is a focused effect test harness, not a complete TCG duel UI. Trigger placement is invoked explicitly in the harness where automatic event scheduling is not implemented.
+
+
+### Summon-trigger queue (new)
+- `duel-core.js` now initializes `pendingTriggers` for each duel. Optional trigger choices can be held there instead of being silently activated.
+- `scheduleDarkMagicianTriggers(state, summonEvent)` queues a face-up Dark Magical Circle trigger after its controller summons Dark Magician, and queues Magician's Rod's search after Rod is Normal Summoned.
+- `activateScheduledDarkMagicianTrigger(state, registry, { triggerId, targetCardId })` activates a queued effect through the existing chain API. Circle requires a selected opposing card; Rod does not.
+- `passScheduledDarkMagicianTrigger(state, triggerId)` removes an optional trigger the player chooses not to activate.
+- These functions are an explicit integration point: the duel UI must call the scheduler after recording each summon event and display the pending choices. They do not yet implement the full official trigger ordering, response windows, or automatic scheduler wiring across every summon source.
+- `advanceTurn` now refuses to advance while pending trigger choices remain, preventing the prototype from silently dropping an unresolved opportunity.
+- New automated tests cover Circle scheduling and resolution, Rod scheduling and search, invalid/face-down trigger sources, and passing an optional trigger.
