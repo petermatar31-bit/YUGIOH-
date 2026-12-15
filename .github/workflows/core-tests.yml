@@ -2,7 +2,7 @@ name: Core prototype tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, YUGIOH-REALISTIC-DUEL]
   pull_request:
     branches: [main]
 
@@ -16,5 +16,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check TCG integration script syntax
+        run: node --check tcg-integration.js
       - name: Run core tests
         run: npm test
