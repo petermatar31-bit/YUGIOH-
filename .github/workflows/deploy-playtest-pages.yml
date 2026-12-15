@@ -9,6 +9,7 @@ on:
       - "Game/Rendering/**"
       - "Game/Data/**"
       - "YUGIOH_REALISTIC_DUEL_12_23.html"
+      - "player-account.js"
       - "tcg-integration.js"
       - "tcg-local-catalogue-ui.js"
       - "tcg-coverage-panel.js"
