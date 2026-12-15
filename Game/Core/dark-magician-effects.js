@@ -79,8 +79,10 @@ export function countSoulServantNames(state) {
 }
 
 export function registerDarkMagicianEffects(registry) {
-  if (!registry || typeof registry.register !== "function" || typeof registry.registerActivationCost !== "function") {
-    throw new Error("A duel effect registry with activation-cost support is required.");
+  if (!registry || typeof registry.register !== "function" ||
+      typeof registry.registerActivationCost !== "function" ||
+      typeof registry.registerActivationCheck !== "function") {
+    throw new Error("A duel effect registry with activation-check and activation-cost support is required.");
   }
 
   // Soul Servant: banish this card from the GY as the activation cost.
@@ -142,6 +144,23 @@ export function registerDarkMagicianEffects(registry) {
       controller.deck.splice(0, remaining.length, ...ordered);
     }
     return { addedCardId: chosen.id, inspectedCardIds: topThree.map((card) => card.id) };
+  });
+
+  // Validate the trigger condition and target before placing the effect on the Chain.
+  registry.registerActivationCheck("dark_magical_circle_summon_banish", ({ state, controllerId, sourceCardId, targets }) => {
+    const controller = playerFor(state, controllerId);
+    const circle = controller.field.find((card) => card.id === sourceCardId &&
+      card.name === "Dark Magical Circle" && isFaceUp(card));
+    if (!circle) throw new Error("Dark Magical Circle must be face-up to activate this effect.");
+    if (!wasDarkMagicianSummonedThisTurn(state, controllerId)) {
+      throw new Error("Dark Magical Circle requires Dark Magician to be summoned this turn.");
+    }
+    const targetId = targets[0]?.cardId;
+    const opponent = state.players.find((entry) => entry.id !== controllerId);
+    if (!opponent?.field.some((card) => card.id === targetId)) {
+      throw new Error("Select one card your opponent controls.");
+    }
+    return { ok: true };
   });
 
   // Dark Magical Circle: after Dark Magician is summoned, target an opponent
