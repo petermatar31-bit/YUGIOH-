@@ -38,10 +38,11 @@
         <li>Searches card records from an external community card-data API when requested.</li>
         <li>Loads TCG banlist metadata from that same external source when requested.</li>
         <li>Shows a short rules reference in the Game Update page.</li>
-        <li>Does not yet download and retain the complete card pool locally.</li>
+        <li>Includes a full metadata-sync pipeline and IndexedDB local cache; an actual full sync is still required before the catalogue is available offline.</li>
         <li>Does not make every card effect playable in a duel.</li>
       </ul>
     </div>
+    <div id="tcgCoverageLocalStatus" style="padding:11px;border:1px solid #41698c;border-radius:9px;background:#041326;margin-bottom:10px;color:#b8d9ec;font-size:12px;line-height:1.6">Checking local catalogue cache…</div>
     <div style="padding:11px;border:1px solid #41698c;border-radius:9px;background:#041326">
       <h3 style="margin:0 0 7px;color:#ffe39a;font-size:14px">Authoritative references</h3>
       <p style="margin:0 0 7px;color:#b8d9ec;font-size:12px">Use official Konami sources to confirm rules and current list dates. The external catalogue provider is a convenience source, not an official Konami service.</p>
@@ -50,6 +51,17 @@
   const button = el('button', { class: 'game-update-tab', 'data-tab': 'coverage', type: 'button', text: '▤ COVERAGE' });
   tabBar.append(button);
   historyPane.after(pane);
+  const localStatus = pane.querySelector('#tcgCoverageLocalStatus');
+  import('./Game/Data/tcg-catalogue-sync.js').then(module => {
+    const store = module.createTcgCatalogueStore();
+    return Promise.all([store.count(), store.getSyncInfo()]);
+  }).then(([count, syncInfo]) => {
+    localStatus.textContent = count
+      ? 'Local metadata cache: ' + count + ' card records. Last successful sync: ' + (syncInfo?.syncedAt || 'unknown') + '. This is metadata only; no card effects are automatically playable.'
+      : 'Local metadata cache: empty. Open TCG CARDS and use DOWNLOAD / UPDATE FULL CATALOGUE while online. The first complete sync has not yet been recorded.';
+  }).catch(error => {
+    localStatus.textContent = 'Local catalogue status unavailable: ' + error.message + '. Online search may still work.';
+  });
   button.addEventListener('click', () => {
     panel.querySelectorAll('.game-update-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === 'coverage'));
     panel.querySelectorAll('.game-update-pane').forEach(section => { section.hidden = section.dataset.pane !== 'coverage'; });

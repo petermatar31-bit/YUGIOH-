@@ -56,3 +56,15 @@ Never report the full TCG database, full effect coverage, or rules-complete play
 - The page displays PASS/FAIL and resulting hand, field, Graveyard, and Banished Zone state.
 - The GitHub Pages workflow now accepts pushes from the dedicated `YUGIOH-REALISTIC-DUEL` branch so this branch's playtest can be deployed for manual phone testing.
 - Browser execution on an Android device is still pending user-side verification; automated Node tests are not a substitute for that visual/manual test.
+
+
+## Full metadata catalogue foundation (12.23)
+- Added `Game/Data/tcg-catalogue-sync.js` with a full-response metadata importer, stable-ID deduplication, format/TCG banlist metadata fields, and sync timestamps.
+- Added IndexedDB storage for local card metadata, name search, ID lookup, record counts, and sync metadata.
+- The importer intentionally excludes card rules text, artwork, set images, and prices. It does not create executable effects.
+- Added `tcg-local-catalogue-ui.js` to the Game Update card tab: full catalogue download/update, local offline search after a successful sync, and online search fallback before the first sync.
+- Added tests for metadata normalization, Xyz/Link/Pendulum fields, duplicate IDs, missing format data, fetch errors, and sync behavior.
+- The 12.23 launcher embeds the existing 12.20 game page and loads the TCG integration, local catalogue UI, and coverage panel from the same origin.
+- Automated GitHub Actions core tests and JavaScript syntax checks passed for commit `1d3a6bcf2b1d25ecf0d2d21b6fe9d0b65963f82c`.
+- A real browser full-catalogue sync and Android playtest have not yet been performed. The cache must be populated online once before offline search can work.
+- GitHub Pages build/upload succeeded, but the deploy job failed twice. The job logs were not retrievable through the connected GitHub endpoint, so the deployment cause remains unconfirmed.
