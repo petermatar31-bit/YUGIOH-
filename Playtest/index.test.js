@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
-const script = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/)?.[1];
+const openTag = '<script type="module">';
+const start = html.indexOf(openTag);
+const end = html.indexOf("</script>", start + openTag.length);
+const script = start >= 0 && end >= 0 ? html.slice(start + openTag.length, end) : "";
 
 test("phone playtest module script exists and parses as JavaScript", () => {
   assert.ok(script, "Expected a module script in Playtest/index.html");
