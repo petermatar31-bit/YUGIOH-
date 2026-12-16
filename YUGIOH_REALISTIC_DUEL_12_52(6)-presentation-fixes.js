@@ -199,29 +199,38 @@
    const current=handKeys.indexOf('kuriboh');if(current<0)return false;
    handKeys.splice(current,1);playerGraveyard.push(CARD.kuriboh.id);renderHand();updateFieldStations();updateUI();showToast('KURIBOH · DISCARDED');$('message').textContent='Kuriboh was discarded. You take no battle damage from this battle.';return true;
   };
-  // Enemy battle awaits this optional response so its damage calculation remains correct.
-  const originalEnemyBattle=enemyBattle;
+  // Keep enemy battle rules intact while awaiting the custom in-game Kuriboh prompt.
   enemyBattle=async function(){
-   // The original routine is retained verbatim except for the now-asynchronous
-   // Kuriboh decision. Re-entering the original would trigger the old synchronous
-   // call, so defer to the original only when Kuriboh is not in hand.
-   if(!handKeys.includes('kuriboh'))return originalEnemyBattle();
-   const ki=handKeys.indexOf('kuriboh');
-   const askResult=await askYesNo('KURIBOH',"Your opponent's monster is attacking. Discard Kuriboh to take no battle damage from this battle?",'DISCARD KURIBOH','KEEP KURIBOH');
-   // The old enemyBattle flow must not ask the native prompt after this decision.
-   // Temporarily remove the card when declined only for the duration of the original
-   // synchronous decision point; restore it immediately after the original routine.
-   if(askResult){
-    const current=handKeys.indexOf('kuriboh');if(current>=0)handKeys.splice(current,1);
-    const result=await originalEnemyBattle();
-    if(!playerGraveyard.includes(CARD.kuriboh.id))playerGraveyard.push(CARD.kuriboh.id);
-    renderHand();updateFieldStations();updateUI();return result;
+   const attackers=enemyField.map((v,i)=>v&&!v.faceDown&&!v.attackedThisTurn?{v,i}:null).filter(Boolean).sort((a,b)=>aiCardScore(b.v.card,playerField)-aiCardScore(a.v.card,playerField));
+   for(const entry of attackers){
+    const a=entry.v;a.attackedThisTurn=true;
+    const mirrorIndex=playerSpellField.findIndex(v=>v&&v.faceDown&&v.card.name==='Mirror Force'&&turn>(v.setTurn??turn));
+    if(mirrorIndex>=0){
+     const trap=playerSpellField[mirrorIndex];trap.faceDown=false;refreshFieldCardMesh(trap);attachFieldCardImage(trap);updateFieldCardImages();playerSpellField[mirrorIndex]=null;moveToGraveyard(trap,'player','resolve');
+     playerField.forEach((v,i)=>{if(v&&!v.faceDown&&v.position!=='defense'){moveToGraveyard(v,'player','destroy');removeFieldObject(v);playerField[i]=null;}});
+     $('message').textContent='Mirror Force activated in response to the attack declaration. All opponent Attack Position monsters were destroyed.';showToast('MIRROR FORCE · ATTACK NEGATED BY DESTRUCTION');updateUI();if(!enemyField.includes(a))continue;
+    }
+    const kuribohActivated=await offerKuribohDuringOpponentAttack();
+    const targets=playerField.map((v,i)=>v?{v,i}:null).filter(Boolean),chosen=DuelistAI.chooseAttackTarget(a,targets),direct=targets.length===0;
+    const enemyZone=zones.find(v=>v.side==='enemy'&&v.type==='monster'&&v.index===entry.i),playerZone=chosen?zones.find(v=>v.side==='player'&&v.type==='monster'&&v.index===chosen.i):{x:0,z:4.85};
+    if(enemyZone&&playerZone){animateCardAttack(a.mesh,playerZone.x,playerZone.z);spawnCardBurst(a.mesh.position,0xff6d91);}
+    $('message').textContent=chosen?(a.card.name+' targets '+chosen.v.card.name+'!'):direct?(a.card.name+' is launching a direct attack!'):(a.card.name+' evaluates the opposing field and holds its attack.');
+    await waitForCardAnimation(700);
+    if(chosen){
+     const d=chosen.v,attackATK=getCurrentMonsterATK(a.card),defenderATK=getCurrentMonsterATK(d.card),defenseMode=!!d.faceDown,opposingValue=Number(defenseMode?d.card.def:defenderATK)||0,difference=attackATK-opposingValue;
+     if(defenseMode){d.faceDown=false;d.mesh.userData.faceDown=false;attachFieldCardImage(d);updateFieldCardImages();}
+     if(defenseMode&&difference>0){moveToGraveyard(d,'player','battle');removeFieldObject(d);playerField[chosen.i]=null;}
+     else if(!defenseMode&&difference>0){moveToGraveyard(d,'player','battle');removeFieldObject(d);playerField[chosen.i]=null;if(!kuribohActivated)playerLP-=difference;}
+     else if(!defenseMode&&difference<0){moveToGraveyard(a,'enemy','battle');removeFieldObject(a);enemyField[entry.i]=null;enemyLP-=Math.abs(difference);}
+     else if(!defenseMode&&difference===0){moveToGraveyard(d,'player','battle');removeFieldObject(d);playerField[chosen.i]=null;moveToGraveyard(a,'enemy','battle');removeFieldObject(a);enemyField[entry.i]=null;}
+     $('message').textContent=defenseMode?(difference>0?(a.card.name+' destroyed the Defense Position monster '+d.card.name+'.'):(a.card.name+' attacked '+d.card.name+' in Defense Position; no battle damage.')):difference>0?(a.card.name+' defeated '+d.card.name+' in battle. You lost '+difference+' LP.'):difference<0?(d.card.name+' defeated '+a.card.name+'. Opponent lost '+Math.abs(difference)+' LP.'):(a.card.name+' and '+d.card.name+' were both destroyed in battle.');
+     showToast(defenseMode?(difference>0?'OPPONENT DESTROYED A DEFENSE MONSTER':'DEFENSE POSITION BATTLE'):difference>0?'OPPONENT WON THE BATTLE':difference<0?'OPPONENT MONSTER LOST THE BATTLE':'BOTH MONSTERS DESTROYED');
+    }else if(direct){if(!kuribohActivated)playerLP-=a.card.atk||0;$('message').textContent=kuribohActivated?(a.card.name+"'s direct attack was stopped by Kuriboh."):(a.card.name+' made a direct attack!');showToast('DIRECT ATTACK · '+(a.card.atk||0)+' DAMAGE');}
+    else $('message').textContent=a.card.name+' holds its attack rather than attacking a stronger monster.';
+    if(enemyLP<=0){enemyLP=0;gameOver=true;showToast('DUEL WON · OPPONENT DEFEATED');break;}if(playerLP<=0){playerLP=0;gameOver=true;showToast('DUEL LOST · OPPONENT WINS');break;}
    }
-   const current=handKeys.indexOf('kuriboh');if(current>=0)handKeys.splice(current,1);
-   const result=await originalEnemyBattle();
-   handKeys.splice(Math.min(ki,handKeys.length),0,'kuriboh');renderHand();return result;
+   updateUI();
   };
-
   window[resultKey]={passed:true,zoneCount:zones.length,zoneOverlay:'screen-space-svg',hand:'lowered',promptUi:'in-game-modal'};
   console.info('12.52(6) presentation patch ready',window[resultKey]);
  }catch(error){
