@@ -2,7 +2,7 @@ name: Core prototype tests
 
 on:
   push:
-    branches: [main, YUGIOH-REALISTIC-DUEL]
+    branches: [main, YUGIOH-REALISTIC-DUEL, feature/12.53-1-unified-phase-button]
   pull_request:
     branches: [main, YUGIOH-REALISTIC-DUEL]
 
@@ -26,5 +26,7 @@ jobs:
           node --check 'YUGIOH_REALISTIC_DUEL_12_52(3)-effects.js'
           node --check 'YUGIOH_REALISTIC_DUEL_12_52(4)-effects.js'
           node --check Game/Data/tcg-catalogue-sync.js
+          node --check Game/Core/phase-flow.js
+          node --check 'YUGIOH_REALISTIC_DUEL_12_53(1)-phase-button.js'
       - name: Run core tests
         run: npm test
