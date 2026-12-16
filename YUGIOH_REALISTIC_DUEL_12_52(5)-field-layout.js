@@ -51,10 +51,6 @@
 
   for(const z of zones){
    if(!z.group)continue;
-   // The base game hides every static scene object after building its illustrated mat.
-   // Re-enable the actual zone groups before styling them; otherwise added fills/rails
-   // inherit an invisible parent and never reach the camera.
-   z.group.visible=true;
    const pad=z.group.children[0],edge=z.group.children[1],rune=z.group.children[2];
    if(pad?.material){
     pad.material.color.setHex(z.side==='player'?0x80613c:0x705638);
@@ -165,25 +161,9 @@
    .topbar .phase{position:fixed;left:50%;top:8px;transform:translateX(-50%);text-align:center}
    .phasebar{left:auto;right:8px;top:50%;transform:translateY(-50%);flex-direction:column;max-width:110px;gap:5px}
    .phasebar button{min-width:52px;padding:9px 7px}
-   /* Keep the hand below the lower Spell/Trap row, close to the bottom edge. */
-   .handwrap{bottom:12px!important}
-   .handcard{transform:translateY(0)!important}
-   .handcard.selected{transform:translateY(-7px)!important}
+   .handwrap{bottom:62px}
    .actions{left:auto;right:8px;top:50%;bottom:auto;transform:translateY(-50%);width:min(132px,19vw);flex-direction:column;align-items:stretch}
    .actions button{padding:9px 7px;font-size:9px}
-   /* Effect questions and choices stay inside the rotated game viewport. */
-   #rodPicker{position:fixed;inset:0;z-index:10090;padding:clamp(8px,2vw,18px);overflow:hidden}
-   #rodPicker .panel{width:min(560px,94vw);max-height:calc(100dvh - 20px);max-height:calc(100vh - 20px);display:flex;flex-direction:column}
-   #rodPicker .cards{min-height:0;overflow:auto;overscroll-behavior:contain}
-   #rodPicker .yrd-prompt-choice{min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(12px,1.8vw,16px);line-height:1.25;white-space:normal;overflow-wrap:anywhere}
-   #rodPicker .cancel{flex:0 0 auto}
-   #duelConfirmOverlay{position:fixed;inset:0;z-index:10100}
-   #duelConfirmPanel{max-height:calc(100dvh - 20px);overflow:auto}
-   @media(max-height:520px){
-    .handwrap{bottom:12px!important}
-    .handcard{height:clamp(88px,20vh,116px)!important}
-    #rodPicker .panel{max-height:calc(100vh - 12px);padding:9px}
-   }
    #scene{background:radial-gradient(ellipse at 50% 48%,#5b4328 0%,#24180f 72%,#080706 100%)}
    @media(max-height:520px){
     .topbar .lp:first-child{bottom:68px}
@@ -193,83 +173,7 @@
   `;
   document.head.appendChild(style);
   window.addEventListener('resize',()=>{fitFieldCamera();renderer.setSize(innerWidth,innerHeight);updateFieldCardImages();});
-
-  // Replace native browser prompt() dialogs with an in-game choice panel. Browser
-  // prompts are outside the rotated game canvas and can switch the phone UI orientation.
-  function showYRDChoiceDialog(title,subtitle,labels){
-   return new Promise(resolve=>{
-    const picker=document.getElementById('rodPicker');
-    const root=document.getElementById('rodChoices');
-    const cancel=document.getElementById('rodCancel');
-    if(!picker||!root){resolve(null);return;}
-    root.replaceChildren();
-    picker.querySelector('h2').textContent=title;
-    picker.querySelector('p').textContent=subtitle;
-    let settled=false;
-    const finish=value=>{
-     if(settled)return;
-     settled=true;
-     picker.style.display='none';
-     if(cancel)cancel.onclick=null;
-     resolve(value);
-    };
-    labels.forEach((label,index)=>{
-     const button=document.createElement('button');
-     button.type='button';
-     button.className='pick yrd-prompt-choice';
-     button.textContent=label;
-     button.addEventListener('click',()=>finish(index));
-     root.appendChild(button);
-    });
-    if(cancel){
-     cancel.textContent='CANCEL';
-     cancel.onclick=()=>finish(null);
-     cancel.style.display='block';
-    }
-    picker.style.display='flex';
-   });
-  }
-
-  // Graveyard effect selection now uses the same landscape-safe in-game overlays.
-  window.openPlayerGraveyardActions=async function(){
-   const actions=[];
-   if(playerGraveyard.includes(CARD.soulServant.id))actions.push({label:'Soul Servant · Draw effect',run:activateSoulServantFromGY});
-   if(playerGraveyard.includes(CARD.magicianNavigation.id))actions.push({label:'Magician Navigation · Negate face-up Spell/Trap',run:activateMagicianNavigationGY});
-   if(!actions.length){showToast(`Your Graveyard has ${playerGraveyard.length} card(s), but no available Graveyard effect.`);return;}
-   if(actions.length===1){
-    if(await showDuelConfirm('GRAVEYARD EFFECT',actions[0].label+'. Activate now?'))await actions[0].run();
-    return;
-   }
-   const index=await showYRDChoiceDialog('GRAVEYARD EFFECT','Choose an effect to activate.',actions.map((action,i)=>`${i+1}. ${action.label}`));
-   if(index!==null&&actions[index])await actions[index].run();
-  };
-
-  // Magician's Rod's optional response and Tribute choice also remain inside the game.
-  window.offerMagicianRodGYAfterOpponentSpellActivation=async function(){
-   if(activeSide!=='enemy'||gameOver)return;
-   const rodIndex=playerGraveyard.lastIndexOf(CARD.magicianRod.id);
-   if(rodIndex<0||!canUseTurnEffect('magicianRod',2))return;
-   const eligible=playerField.map((obj,index)=>({obj,index})).filter(x=>x.obj&&!x.obj.faceDown&&x.obj.card.race==='Spellcaster');
-   if(!eligible.length)return;
-   const accepted=await showDuelConfirm('MAGICIAN\'S ROD',"Your opponent activated a Spell/Trap. Tribute 1 Spellcaster monster to add Magician's Rod from your Graveyard to your hand?");
-   if(!accepted)return;
-   const choiceIndex=await showYRDChoiceDialog('MAGICIAN\'S ROD · TRIBUTE','Choose 1 Spellcaster monster to Tribute.',eligible.map((x,i)=>`${i+1}. ${x.obj.card.name}`));
-   if(choiceIndex===null||!eligible[choiceIndex])return;
-   const chosen=eligible[choiceIndex],live=playerField[chosen.index];
-   const liveGY=playerGraveyard.lastIndexOf(CARD.magicianRod.id);
-   if(!live||live!==chosen.obj||live.faceDown||live.card.race!=='Spellcaster'||liveGY<0||!canUseTurnEffect('magicianRod',2)){
-    showToast("Magician's Rod effect could not resolve; its cost or source is no longer available.");return;
-   }
-   removeFieldObject(live);playerField[chosen.index]=null;
-   moveToGraveyard(live,'player','tribute');
-   playerGraveyard.splice(liveGY,1);handKeys.push('magicianRod');
-   markTurnEffectUsed('magicianRod',2);
-   renderHand();updateFieldStations();updateUI();
-   $('message').textContent="Magician's Rod was added from your Graveyard to your hand after Tributing "+live.card.name+".";
-   showToast("MAGICIAN'S ROD · RETURNED TO HAND");
-  };
-
-  window[resultKey]={passed:true,camera:'angled-landscape',fieldTheme:'warm-stone-and-gold',zones:zones.length,visibleZoneGroups:zones.filter(z=>z.group.visible).length,handSeparated:true,inGamePromptUI:true};
+  window[resultKey]={passed:true,camera:'angled-landscape',fieldTheme:'warm-stone-and-gold',zones:zones.length};
  }catch(error){
   window[resultKey]={passed:false,error:String(error&&error.message||error)};
   console.error('12.52(5) field layout failed:',error);
