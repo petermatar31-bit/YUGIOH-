@@ -18,11 +18,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030814}
 (function(){
  const frame=document.getElementById('game'),status=document.getElementById('status');
  let lastFrameError='none';
- frame.addEventListener('load',function(){},true);
  function fail(message){status.textContent=message;}
- frame.addEventListener('error',function(event){
-  lastFrameError=String(event.message||event.error||'Unknown iframe script error');
- },true);
  function waitForResult(key,next,attempt=0,path='unknown'){
   const win=frame.contentWindow,value=win[key];
   if(value){if(value.passed)next();else fail(key+' FAILED at '+String(value.stage||'unknown stage')+' — '+String(value.error||'Update check did not pass'));return;}
@@ -42,6 +38,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030814}
  }
  frame.addEventListener('load',function(){
   try{
+   frame.contentWindow.addEventListener('error',function(event){lastFrameError=String(event.message||event.error||'Unknown iframe script error');});
+   frame.contentWindow.addEventListener('unhandledrejection',function(event){lastFrameError='Unhandled rejection: '+String(event.reason||'unknown');});
    loadEffect('YUGIOH_REALISTIC_DUEL_12_52(2)-effects.js','YRD_12_52_2_TEST_RESULT',()=>{
     loadEffect('YUGIOH_REALISTIC_DUEL_12_52(3)-effects.js','YRD_12_52_3_TEST_RESULT',()=>{
      loadEffect('YUGIOH_REALISTIC_DUEL_12_52(4)-effects.js','YRD_12_52_4_TEST_RESULT',()=>{
