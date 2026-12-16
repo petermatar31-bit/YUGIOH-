@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>YUGIOH REALISTIC DUEL 12.52(3)</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030814}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;background:#030814}
+#status{position:fixed;z-index:999999;inset:0;display:grid;place-items:center;background:#030814;color:#f5df9a;font:700 16px Arial;letter-spacing:1px;text-align:center;padding:24px}
+#status small{display:block;margin-top:12px;color:#b8c8da;font-weight:400;letter-spacing:0}
+</style>
+</head>
+<body>
+<div id="status">LOADING YUGIOH REALISTIC DUEL 12.52(3)<small>Loading the protected 12.52(1) game with the 12.52(2) and 12.52(3) effect updates…</small></div>
+<iframe id="game" title="YUGIOH REALISTIC DUEL" src="./YUGIOH_REALISTIC_DUEL_12_52(1).html"></iframe>
+<script>
+(function(){
+ const frame=document.getElementById('game'),status=document.getElementById('status');
+ frame.addEventListener('load',function(){
+  try{
+   const doc=frame.contentDocument;
+   const first=doc.createElement('script');
+   first.src='./YUGIOH_REALISTIC_DUEL_12_52(2)-effects.js';
+   first.onload=function(){
+    const second=doc.createElement('script');
+    second.src='./YUGIOH_REALISTIC_DUEL_12_52(3)-effects.js';
+    second.onload=function(){status.style.display='none';};
+    second.onerror=function(){status.innerHTML='12.52(3) EFFECT UPDATE COULD NOT LOAD<small>Check that the 12.52(3)-effects.js file is present in the same repository.</small>';};
+    doc.body.appendChild(second);
+   };
+   first.onerror=function(){status.innerHTML='12.52(2) EFFECT UPDATE COULD NOT LOAD<small>Check that the 12.52(2)-effects.js file is present in the same repository.</small>';};
+   doc.body.appendChild(first);
+  }catch(error){
+   status.innerHTML='GAME UPDATE COULD NOT START<small>'+String(error&&error.message||error)+'</small>';
+  }
+ });
+})();
+</script>
+</body>
+</html>
