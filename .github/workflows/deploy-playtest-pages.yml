@@ -18,6 +18,8 @@ on:
       - "YUGIOH_REALISTIC_DUEL_12_52(5).html"
       - "YUGIOH_REALISTIC_DUEL_12_52(5)-field.js"
       - "YUGIOH_REALISTIC_DUEL_12_52(5)-field-layout.js"
+      - "YUGIOH_REALISTIC_DUEL_12_52(6).html"
+      - "YUGIOH_REALISTIC_DUEL_12_52(6)-field-ui.js"
       - "player-account.js"
       - "tcg-integration.js"
       - "tcg-local-catalogue-ui.js"
