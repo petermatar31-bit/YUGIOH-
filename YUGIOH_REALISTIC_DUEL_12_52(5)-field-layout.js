@@ -4,10 +4,15 @@
  */
 (function(){
  const resultKey='YRD_12_52_5_FIELD_RESULT';
+ // Publish a synchronous diagnostic sentinel before touching the scene. The loader
+ // can now distinguish a script that ran from one that never executed.
+ let diagnosticStage='entered-field-layout-script';
+ window[resultKey]={passed:false,error:'Field layout started but has not completed.',stage:diagnosticStage};
  try{
   if(typeof camera==='undefined'||typeof scene==='undefined'||typeof zones==='undefined'||typeof renderer==='undefined')
    throw new Error('The existing duel scene was not ready for the field-layout update.');
 
+  diagnosticStage='camera-setup';
   function fitFieldCamera(){
    const landscape=innerWidth>=innerHeight;
    camera.fov=50;
@@ -24,6 +29,7 @@
   fitCamera=fitFieldCamera;
   fitFieldCamera();
 
+  diagnosticStage='board-materials';
   const floor=scene.children.find(o=>o.isMesh&&o.geometry?.type==='PlaneGeometry'&&o.geometry.parameters?.width===18&&o.geometry.parameters?.height===19);
   const board=scene.children.find(o=>o.isMesh&&o.geometry?.type==='BoxGeometry'&&o.geometry.parameters?.width===16.2&&o.geometry.parameters?.height===.32&&o.geometry.parameters?.depth===14.8);
   if(floor){
@@ -49,6 +55,7 @@
    }
   }
 
+  diagnosticStage='zone-surfaces';
   for(const z of zones){
    if(!z.group)continue;
    // The base game hides every static scene object after building its illustrated mat.
@@ -79,6 +86,7 @@
    }
   }
 
+  diagnosticStage='zone-frames';
   // Add high-contrast, independent zone frames. The original thin wireframe
   // edges can disappear against the board under mobile lighting/tone mapping.
   for(const z of zones){
@@ -115,6 +123,7 @@
    z.group.add(frame);
   }
 
+  diagnosticStage='card-image-layout';
   updateFieldCardImages=function(){
    const w=innerWidth,h=innerHeight;
    const playerXs=[.29,.395,.50,.605,.71],enemyXs=[.31,.405,.50,.595,.69];
@@ -163,6 +172,7 @@
   };
   updateFieldCardImages();
 
+  diagnosticStage='ui-styles-and-resize-handler';
   const style=document.createElement('style');
   style.id='yrd-12-52-5-field-ui';
   style.textContent=`
@@ -202,6 +212,7 @@
 
   // Replace native browser prompt() dialogs with an in-game choice panel. Browser
   // prompts are outside the rotated game canvas and can switch the phone UI orientation.
+  diagnosticStage='prompt-dialogs-and-effect-hooks';
   function showYRDChoiceDialog(title,subtitle,labels){
    return new Promise(resolve=>{
     const picker=document.getElementById('rodPicker');
@@ -275,9 +286,10 @@
    showToast("MAGICIAN'S ROD · RETURNED TO HAND");
   };
 
+  diagnosticStage='completed';
   window[resultKey]={passed:true,camera:'angled-landscape',fieldTheme:'warm-stone-and-gold',zones:zones.length,visibleZoneGroups:zones.filter(z=>z.group.visible).length,handSeparated:true,inGamePromptUI:true};
  }catch(error){
-  window[resultKey]={passed:false,error:String(error&&error.message||error)};
+  window[resultKey]={passed:false,error:String(error&&error.message||error),stage:diagnosticStage};
   console.error('12.52(5) field layout failed:',error);
  }
 })();
