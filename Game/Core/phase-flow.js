@@ -3,14 +3,14 @@
  'use strict';
  const MAIN='MAIN PHASE 1',BATTLE='BATTLE PHASE',MAIN2='MAIN PHASE 2',END='END PHASE';
  function nextPlayerPhase(currentPhase,turn){
-  // The first player skips both Battle Phase and Main Phase 2 on Turn 1.
-  if(currentPhase===MAIN)return Number(turn)===1?END:BATTLE;
+  // The first player skips Battle Phase only; Main Phase 2 remains available.
+  if(currentPhase===MAIN)return Number(turn)===1?MAIN2:BATTLE;
   if(currentPhase===BATTLE)return MAIN2;
   if(currentPhase===MAIN2)return END;
   return null;
  }
  function canAdvance(activeSide,gameOver,currentPhase){
-  return activeSide==='player'&&!gameOver&&[MAIN,BATTLE,MAIN2].includes(currentPhase);
+  return activeSide==='player'&&!gameOver&&[MAIN,MAIN2,BATTLE].includes(currentPhase);
  }
  function label(currentPhase){
   const labels={
