@@ -1,0 +1,1 @@
+12.52(6) phone playtest deployment trigger. The playable entry point is YUGIOH_REALISTIC_DUEL_12_52(6).html.
