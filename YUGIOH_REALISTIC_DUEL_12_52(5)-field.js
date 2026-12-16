@@ -50,11 +50,11 @@
  if(typeof oldFit==='function'){
   window.fitCamera=function(){oldFit();cameraAngle();};
  }
- cameraAngle();adjustCards();adjustCounters();
+ const cameraAdjusted=cameraAngle();adjustCards();adjustCounters();
  window.addEventListener('resize',()=>{cameraAngle();adjustCards();adjustCounters();});
  window.YRD_12_52_5_LAYOUT_READY=true;
  window.YRD_12_52_5_LAYOUT_INFO={
-  cameraAdjusted:true,alignedFiveZoneRows:true,opponentRows:[.145,.285],
+  cameraAdjusted:cameraAdjusted,alignedFiveZoneRows:true,opponentRows:[.145,.285],
   playerRows:[.605,.765],fieldSpell:[.875,.285]
  };
  console.info('12.52(5) field layout and camera refinement applied.');
