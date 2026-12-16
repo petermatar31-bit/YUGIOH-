@@ -9,6 +9,7 @@ on:
       - "Game/Rendering/**"
       - "Game/Data/**"
       - "YUGIOH_REALISTIC_DUEL_12_23.html"
+      - "YUGIOH_REALISTIC_DUEL_12_52(1).html"
       - "YUGIOH_REALISTIC_DUEL_12_52(2).html"
       - "YUGIOH_REALISTIC_DUEL_12_52(2)-effects.js"
       - "YUGIOH_REALISTIC_DUEL_12_52(3).html"
@@ -53,11 +54,30 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload playtest site
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      - name: Upload complete phone-test bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: 12.53-1-duel-field-phone-test
+          path: |
+            YUGIOH_REALISTIC_DUEL_12_52(1).html
+            YUGIOH_REALISTIC_DUEL_12_52(2)-effects.js
+            YUGIOH_REALISTIC_DUEL_12_52(3)-effects.js
+            YUGIOH_REALISTIC_DUEL_12_52(4)-effects.js
+            YUGIOH_REALISTIC_DUEL_12_52(5)-field-layout.js
+            YUGIOH_REALISTIC_DUEL_12_52(6)-field-ui.js
+            YUGIOH_REALISTIC_DUEL_12_52(6)-prompt-modal.js
+            YUGIOH_REALISTIC_DUEL_12_52(7)-native-field.js
+            YUGIOH_REALISTIC_DUEL_12_52(8).html
+            YUGIOH_REALISTIC_DUEL_12_52(8)-zone-visibility.js
+            YUGIOH_REALISTIC_DUEL_12_53(1).html
+            YUGIOH_REALISTIC_DUEL_12_53(1)-field-layout.js
+          retention-days: 7
   deploy:
+    if: github.ref != 'refs/heads/work/12.53-step-1-duel-field'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
