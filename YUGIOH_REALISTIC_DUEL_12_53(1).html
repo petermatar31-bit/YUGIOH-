@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>YUGIOH REALISTIC DUEL 12.53(1)</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030814}
+#base{position:fixed;inset:0;width:100%;height:100%;border:0;background:#030814}
+#status{position:fixed;z-index:999999;inset:0;display:grid;place-items:center;background:#030814;color:#f5df9a;font:700 16px Arial;letter-spacing:1px;text-align:center;padding:24px}
+#status small{display:block;margin-top:12px;color:#b8c8da;font-weight:400;letter-spacing:0}
+</style>
+</head>
+<body>
+<div id="status">LOADING YUGIOH REALISTIC DUEL 12.53(1)<small>Restoring the connected field layout and side stations…</small></div>
+<iframe id="base" title="YUGIOH REALISTIC DUEL 12.52(8)" src="./YUGIOH_REALISTIC_DUEL_12_52(8).html"></iframe>
+<script>
+(function(){
+ 'use strict';
+ const base=document.getElementById('base'),status=document.getElementById('status');
+ function fail(message){status.innerHTML=message+'<small>12.52(8) remains unchanged.</small>';}
+ function waitForBase(attempt){
+  attempt=attempt||0;
+  try{
+   const doc=base.contentDocument;
+   const baseStatus=doc&&doc.getElementById('status');
+   if(baseStatus&&baseStatus.style.display==='none'){
+    const game=doc.getElementById('game');
+    if(!game||!game.contentDocument)throw new Error('The underlying 12.52(8) game frame is unavailable.');
+    const script=game.contentDocument.createElement('script');
+    script.src='./YUGIOH_REALISTIC_DUEL_12_53(1)-field-layout.js';
+    script.onload=function(){
+     const result=game.contentWindow.YRD_12_53_1_FIELD_RESULT;
+     if(result&&result.passed){status.style.display='none';}
+     else fail('12.53(1) FIELD CHECK FAILED — '+String(result&&result.error||'No verification result returned.'));
+    };
+    script.onerror=function(){fail('12.53(1) FIELD SCRIPT COULD NOT LOAD.');};
+    game.contentDocument.body.appendChild(script);
+    return;
+   }
+   if(baseStatus&&/FAILED|COULD NOT|TIMED OUT/.test(baseStatus.textContent))throw new Error(baseStatus.textContent);
+   if(attempt>180)throw new Error('Timed out waiting for the 12.52(8) baseline to finish loading.');
+   setTimeout(function(){waitForBase(attempt+1);},100);
+  }catch(error){fail('12.53(1) COULD NOT START — '+String(error&&error.message||error));}
+ }
+ base.addEventListener('load',function(){waitForBase(0);});
+})();
+</script>
+</body>
+</html>
