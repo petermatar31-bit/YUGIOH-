@@ -24,6 +24,7 @@ jobs:
           node --check player-account.js
           node --check 'YUGIOH_REALISTIC_DUEL_12_52(2)-effects.js'
           node --check 'YUGIOH_REALISTIC_DUEL_12_52(3)-effects.js'
+          node --check 'YUGIOH_REALISTIC_DUEL_12_52(4)-effects.js'
           node --check Game/Data/tcg-catalogue-sync.js
       - name: Run core tests
         run: npm test
