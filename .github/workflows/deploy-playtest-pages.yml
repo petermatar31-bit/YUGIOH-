@@ -55,7 +55,26 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      - name: Upload phone-test files
+        uses: actions/upload-artifact@v4
+        with:
+          name: 12.53-1-phone-test-files
+          path: |
+            YUGIOH_REALISTIC_DUEL_12_52(1).html
+            YUGIOH_REALISTIC_DUEL_12_52(2)-effects.js
+            YUGIOH_REALISTIC_DUEL_12_52(3)-effects.js
+            YUGIOH_REALISTIC_DUEL_12_52(4)-effects.js
+            YUGIOH_REALISTIC_DUEL_12_52(5)-field-layout.js
+            YUGIOH_REALISTIC_DUEL_12_52(6)-field-ui.js
+            YUGIOH_REALISTIC_DUEL_12_52(6)-prompt-modal.js
+            YUGIOH_REALISTIC_DUEL_12_52(7)-native-field.js
+            YUGIOH_REALISTIC_DUEL_12_52(8)-zone-visibility.js
+            Game/Core/phase-flow.js
+            YUGIOH_REALISTIC_DUEL_12_53(1)-phase-button.js
+            YUGIOH_REALISTIC_DUEL_12_53(1).html
+          retention-days: 1
   deploy:
+    if: github.ref != 'refs/heads/feature/12.53-1-unified-phase-button'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
