@@ -257,22 +257,22 @@
    if(rodIndex<0||!canUseTurnEffect('magicianRod',2))return;
    const eligible=playerField.map((obj,index)=>({obj,index})).filter(x=>x.obj&&!x.obj.faceDown&&x.obj.card.race==='Spellcaster');
    if(!eligible.length)return;
-   const accepted=await showDuelConfirm('MAGICIAN\'S ROD',\"Your opponent activated a Spell/Trap. Tribute 1 Spellcaster monster to add Magician's Rod from your Graveyard to your hand?\");
+   const accepted=await showDuelConfirm('MAGICIAN\'S ROD',"Your opponent activated a Spell/Trap. Tribute 1 Spellcaster monster to add Magician's Rod from your Graveyard to your hand?");
    if(!accepted)return;
    const choiceIndex=await showYRDChoiceDialog('MAGICIAN\'S ROD · TRIBUTE','Choose 1 Spellcaster monster to Tribute.',eligible.map((x,i)=>`${i+1}. ${x.obj.card.name}`));
    if(choiceIndex===null||!eligible[choiceIndex])return;
    const chosen=eligible[choiceIndex],live=playerField[chosen.index];
    const liveGY=playerGraveyard.lastIndexOf(CARD.magicianRod.id);
    if(!live||live!==chosen.obj||live.faceDown||live.card.race!=='Spellcaster'||liveGY<0||!canUseTurnEffect('magicianRod',2)){
-    showToast(\"Magician's Rod effect could not resolve; its cost or source is no longer available.\");return;
+    showToast("Magician's Rod effect could not resolve; its cost or source is no longer available.");return;
    }
    removeFieldObject(live);playerField[chosen.index]=null;
    moveToGraveyard(live,'player','tribute');
    playerGraveyard.splice(liveGY,1);handKeys.push('magicianRod');
    markTurnEffectUsed('magicianRod',2);
    renderHand();updateFieldStations();updateUI();
-   $('message').textContent=\"Magician's Rod was added from your Graveyard to your hand after Tributing \"+live.card.name+\".\";
-   showToast(\"MAGICIAN'S ROD · RETURNED TO HAND\");
+   $('message').textContent="Magician's Rod was added from your Graveyard to your hand after Tributing "+live.card.name+".";
+   showToast("MAGICIAN'S ROD · RETURNED TO HAND");
   };
 
   window[resultKey]={passed:true,camera:'angled-landscape',fieldTheme:'warm-stone-and-gold',zones:zones.length,visibleZoneGroups:zones.filter(z=>z.group.visible).length,handSeparated:true,inGamePromptUI:true};
