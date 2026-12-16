@@ -4,8 +4,14 @@ import './phase-flow.js';
 
 const flow=globalThis.YRDPhaseFlow;
 
-test('first turn skips Battle Phase when advancing from Main Phase 1',()=>{
- assert.equal(flow.nextPlayerPhase('MAIN PHASE 1',1),'MAIN PHASE 2');
+test('first turn advances from Main Phase 1 directly to End Phase',()=>{
+ assert.equal(flow.nextPlayerPhase('MAIN PHASE 1',1),'END PHASE');
+});
+
+test('first turn does not enter Battle Phase or Main Phase 2',()=>{
+ const next=flow.nextPlayerPhase('MAIN PHASE 1',1);
+ assert.notEqual(next,'BATTLE PHASE');
+ assert.notEqual(next,'MAIN PHASE 2');
 });
 
 test('later turns advance from Main Phase 1 to Battle Phase',()=>{
