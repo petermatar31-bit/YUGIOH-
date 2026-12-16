@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, YUGIOH-REALISTIC-DUEL, preview/12.52-5-field-layout-current-main, fix/12.52-5-visible-field-zones-2, 12.52-7-native-3d-field]
     paths:
+      - "index.html"
       - "Playtest/**"
       - "Game/Core/**"
       - "Game/Rendering/**"
