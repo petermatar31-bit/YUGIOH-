@@ -280,7 +280,7 @@
     var saved = await client.from('game_saves').upsert({
       user_id: userId,
       slot_id: 'main',
-      game_version: '12.23',
+      game_version: '12.53(3)',
       save_data: localSave
     }, { onConflict: 'user_id,slot_id' }).select('updated_at').single();
     if (saved.error) throw saved.error;
@@ -402,4 +402,20 @@
   }
 
   init();
+
+  // Connect the existing Settings > Player Account tab to the real account screen.
+  // The previous local Player ID/export/import foundation remains untouched.
+  var originalShowOptionsSection = window.showOptionsSection;
+  if (typeof originalShowOptionsSection === 'function') {
+    window.showOptionsSection = function (section) {
+      if (section === 'account') {
+        window.showPlayerAccount().catch(function (error) {
+          console.error('Could not open Player Account:', error);
+          render(baseStyles() + '<section class="yrd-account"><h2>Player Account</h2><p>The account screen could not open. Please try again.</p><button type="button" onclick="showMainMenu()">BACK TO MENU</button></section>');
+        });
+        return;
+      }
+      return originalShowOptionsSection.apply(this, arguments);
+    };
+  }
 })();
