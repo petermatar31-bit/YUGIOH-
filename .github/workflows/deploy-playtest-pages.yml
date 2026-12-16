@@ -65,6 +65,7 @@ jobs:
             YUGIOH_REALISTIC_DUEL_12_52(3)-effects.js
             YUGIOH_REALISTIC_DUEL_12_52(4)-effects.js
             YUGIOH_REALISTIC_DUEL_12_52(5)-field-layout.js
+            YUGIOH_REALISTIC_DUEL_12_53(1)-field-layout.js
             YUGIOH_REALISTIC_DUEL_12_52(6)-field-ui.js
             YUGIOH_REALISTIC_DUEL_12_52(6)-prompt-modal.js
             YUGIOH_REALISTIC_DUEL_12_52(7)-native-field.js
