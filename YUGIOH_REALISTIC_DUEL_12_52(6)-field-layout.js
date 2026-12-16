@@ -5,7 +5,7 @@
  'use strict';
  const resultKey='YRD_12_52_6_FIELD_RESULT';
  try{
-  if(!window.scene||!Array.isArray(window.zones)||!window.zones.length) throw new Error('Existing duel field was not ready.');
+  if(typeof scene==='undefined'||typeof zones==='undefined'||!Array.isArray(zones)||!zones.length) throw new Error('Existing duel field was not ready.');
   const old=document.getElementById('yrd-12-52-6-zone-layer'); if(old)old.remove();
   const layer=document.createElement('div'); layer.id='yrd-12-52-6-zone-layer';
   layer.setAttribute('aria-hidden','true');
@@ -63,8 +63,8 @@
   if(typeof window.openPlayerGraveyardActions==='function'){
    window.openPlayerGraveyardActions=function(){
     const actions=[];
-    if(window.playerGraveyard&&window.CARD?.soulServant&&playerGraveyard.includes(CARD.soulServant.id))actions.push({label:'Soul Servant · Draw effect',run:activateSoulServantFromGY});
-    if(window.playerGraveyard&&window.CARD?.magicianNavigation&&playerGraveyard.includes(CARD.magicianNavigation.id))actions.push({label:'Magician Navigation · Negate face-up Spell/Trap',run:activateMagicianNavigationGY});
+    if(typeof playerGraveyard!=='undefined'&&typeof CARD!=='undefined'&&CARD.soulServant&&playerGraveyard.includes(CARD.soulServant.id))actions.push({label:'Soul Servant · Draw effect',run:activateSoulServantFromGY});
+    if(typeof playerGraveyard!=='undefined'&&typeof CARD!=='undefined'&&CARD.magicianNavigation&&playerGraveyard.includes(CARD.magicianNavigation.id))actions.push({label:'Magician Navigation · Negate face-up Spell/Trap',run:activateMagicianNavigationGY});
     if(!actions.length){showToast('No available Graveyard effect.');return}
     if(actions.length===1){choose('GRAVEYARD EFFECT',actions[0].label,[{label:'ACTIVATE',value:0}],v=>{if(v===0)actions[0].run()});return}
     choose('CHOOSE A GRAVEYARD EFFECT','Select an effect to activate.',actions.map((a,i)=>({label:a.label,value:i})),v=>{if(v!==null&&actions[v])actions[v].run()});
