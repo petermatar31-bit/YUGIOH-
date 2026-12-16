@@ -6,10 +6,10 @@
  'use strict';
  const key='YRD_12_52_8_ZONE_REPAIR_RESULT';
  try{
-  if(!Array.isArray(window.zones)||!window.zones.length)throw new Error('Native duel zones array is missing or empty.');
-  if(!window.scene||!window.renderer||!window.camera)throw new Error('Three.js scene, renderer, or camera is unavailable.');
+  if(!Array.isArray(zones)||!zones.length)throw new Error('Native duel zones array is missing or empty.');
+  if(typeof scene==='undefined'||typeof renderer==='undefined'||typeof camera==='undefined')throw new Error('Three.js scene, renderer, or camera is unavailable.');
   let restored=0,missing=[];
-  for(const z of window.zones){
+  for(const z of zones){
    if(!z||!z.group){missing.push('zone group missing');continue;}
    z.group.visible=true;
    z.group.traverse(node=>{
@@ -31,15 +31,15 @@
    const pad=z.group.children[0],edge=z.group.children[1];
    if(pad){pad.visible=true;if(pad.material){pad.material.transparent=false;pad.material.opacity=1;}}
    if(edge){edge.visible=true;if(edge.material){edge.material.visible=true;edge.material.wireframe=true;edge.material.color.setHex(z.side==='player'?0x55e7ff:0xff83d2);}}
-   if(z.group.parent!==window.scene)window.scene.add(z.group);
+   if(z.group.parent!==scene)scene.add(z.group);
    restored++;
   }
   if(restored!==window.zones.length)throw new Error('Only '+restored+' of '+window.zones.length+' native zones were restored. '+missing.join('; '));
-  if(typeof window.updateFieldCardImages==='function')window.updateFieldCardImages();
-  window.scene.updateMatrixWorld(true);
-  window.renderer.render(window.scene,window.camera);
-  const visible=window.zones.filter(z=>z.group.visible&&z.group.children.some(c=>c.visible&&c.material&&c.material.visible!==false)).length;
-  const result={passed:visible===window.zones.length,field:'native-three-js',zonesFound:window.zones.length,zonesRestored:restored,visibleNativeZones:visible,htmlOverlayUsed:false,duelLogicChanged:false};
+  if(typeof updateFieldCardImages==='function')updateFieldCardImages();
+  scene.updateMatrixWorld(true);
+  renderer.render(scene,camera);
+  const visible=zones.filter(z=>z.group.visible&&z.group.children.some(c=>c.visible&&c.material&&c.material.visible!==false)).length;
+  const result={passed:visible===window.zones.length,field:'native-three-js',zonesFound:zones.length,zonesRestored:restored,visibleNativeZones:visible,htmlOverlayUsed:false,duelLogicChanged:false};
   if(!result.passed)throw new Error('Visibility verification failed: '+visible+'/'+window.zones.length+' zones visible.');
   window[key]=result;
  }catch(error){
