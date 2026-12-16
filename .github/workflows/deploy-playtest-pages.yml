@@ -2,7 +2,7 @@ name: Deploy phone playtest to GitHub Pages
 
 on:
   push:
-    branches: [main, YUGIOH-REALISTIC-DUEL, preview/12.52-5-field-layout-current-main]
+    branches: [main, YUGIOH-REALISTIC-DUEL, preview/12.52-5-field-layout-current-main, fix/12.52-5-visible-field-zones-2]
     paths:
       - "Playtest/**"
       - "Game/Core/**"
