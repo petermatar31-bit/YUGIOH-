@@ -28,5 +28,6 @@ jobs:
           node --check Game/Data/tcg-catalogue-sync.js
           node --check Game/Core/phase-flow.js
           node --check 'YUGIOH_REALISTIC_DUEL_12_53(1)-phase-button.js'
+          node --check 'YUGIOH_REALISTIC_DUEL_12_53(1)-field-layout.js'
       - name: Run core tests
         run: npm test
