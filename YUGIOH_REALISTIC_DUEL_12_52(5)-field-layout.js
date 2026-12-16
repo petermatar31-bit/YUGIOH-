@@ -68,6 +68,30 @@
    }
   }
 
+  // Add high-contrast, independent zone frames. The original thin wireframe
+  // edges can disappear against the board under mobile lighting/tone mapping.
+  for(const z of zones){
+   if(!z.group||z.group.getObjectByName('yrd525VisibleFrame'))continue;
+   const frame=new THREE.Group();
+   frame.name='yrd525VisibleFrame';
+   const color=z.side==='player'?0x55ddff:0xffc36b;
+   const railMat=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.98,depthTest:false});
+   const width=1.49,depth=1.84,thick=.045,height=.025,y=.105;
+   const rails=[
+    [0,y,-depth/2,width,thick],
+    [0,y, depth/2,width,thick],
+    [-width/2,y,0,thick,depth],
+    [ width/2,y,0,thick,depth]
+   ];
+   for(const [x,ry,zp,w,d] of rails){
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(w,height,d),railMat);
+    rail.position.set(x,ry,zp);
+    rail.renderOrder=20;
+    frame.add(rail);
+   }
+   z.group.add(frame);
+  }
+
   updateFieldCardImages=function(){
    const w=innerWidth,h=innerHeight;
    const playerXs=[.29,.395,.50,.605,.71],enemyXs=[.31,.405,.50,.595,.69];
