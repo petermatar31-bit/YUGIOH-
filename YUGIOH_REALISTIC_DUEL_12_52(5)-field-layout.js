@@ -1,4 +1,5 @@
 /* YUGIOH REALISTIC DUEL — 12.52(5) FIELD LAYOUT
+ * Visible-zone fix preview: filled surfaces plus high-contrast rails.
  * Presentation-only update. Does not modify duel rules, card effects, or card data.
  */
 (function(){
