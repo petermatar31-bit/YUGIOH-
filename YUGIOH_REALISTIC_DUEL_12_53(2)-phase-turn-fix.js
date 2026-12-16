@@ -3,12 +3,12 @@
  */
 (function(){
  'use strict';
- const resultKey='YRD_12_53_1_PHASE_BUTTON_RESULT';
+ const resultKey='YRD_12_53_2_PHASE_TURN_RESULT';
  try{
   const old=document.getElementById('yrd-phase-control-wrap');
   if(old)old.remove();
   const style=document.createElement('style');
-  style.id='yrd-12-53-1-phase-button-style';
+  style.id='yrd-12-53-2-phase-button-style';
   style.textContent=`
    #phasebar{display:none!important}
    .topbar .phase{display:none!important}
