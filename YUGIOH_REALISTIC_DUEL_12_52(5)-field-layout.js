@@ -57,18 +57,24 @@
    z.group.visible=true;
    const pad=z.group.children[0],edge=z.group.children[1],rune=z.group.children[2];
    if(pad?.material){
-    pad.material.color.setHex(z.side==='player'?0x80613c:0x705638);
-    pad.material.metalness=.30;
-    pad.material.roughness=.64;
+    // High-contrast zone surface: distinct from the warm stone board.
+    pad.material.color.setHex(z.side==='player'?0x123f55:0x4b294f);
+    if(pad.material.emissive){pad.material.emissive.setHex(z.side==='player'?0x07506b:0x5a174c);pad.material.emissiveIntensity=.72;}
+    pad.material.metalness=.38;
+    pad.material.roughness=.42;
+    pad.material.transparent=false;
+    pad.material.opacity=1;
     pad.material.needsUpdate=true;
    }
    if(edge?.material){
-    edge.material.color.setHex(0xe2c17a);
+    edge.material.color.setHex(z.side==='player'?0x55e7ff:0xff83d2);
     edge.material.wireframe=true;
+    edge.material.transparent=false;
+    edge.material.opacity=1;
     edge.material.needsUpdate=true;
    }
    if(rune?.material){
-    rune.material.color.setHex(z.side==='player'?0x65dcff:0xf0c47a);
+    rune.material.color.setHex(z.side==='player'?0x75f0ff:0xffa1e3);
     rune.material.needsUpdate=true;
    }
   }
