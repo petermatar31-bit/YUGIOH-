@@ -123,10 +123,10 @@
    .topbar .lp:first-child{position:fixed;left:10px;bottom:82px;top:auto;min-width:88px}
    .topbar .lp:last-child{position:fixed;right:10px;top:8px;min-width:88px}
    .topbar .phase{position:fixed;left:50%;top:8px;transform:translateX(-50%);text-align:center}
-   .phasebar{left:auto;right:8px;top:50%;transform:translateY(-50%);flex-direction:column;max-width:110px;gap:5px}
+   .phasebar{left:auto;right:8px;top:34%;transform:translateY(-50%);flex-direction:column;max-width:110px;gap:5px}
    .phasebar button{min-width:52px;padding:9px 7px}
    .handwrap{bottom:62px}
-   .actions{left:auto;right:8px;top:50%;bottom:auto;transform:translateY(-50%);width:min(132px,19vw);flex-direction:column;align-items:stretch}
+   .actions{left:auto;right:8px;top:72%;bottom:auto;transform:translateY(-50%);width:min(132px,19vw);flex-direction:column;align-items:stretch}
    .actions button{padding:9px 7px;font-size:9px}
    #scene{background:radial-gradient(ellipse at 50% 48%,#5b4328 0%,#24180f 72%,#080706 100%)}
    @media(max-height:520px){
