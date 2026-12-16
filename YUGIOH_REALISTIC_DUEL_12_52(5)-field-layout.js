@@ -44,6 +44,20 @@
       .topbar .lp { min-width: 82px; padding: 6px 9px; }
       .topbar .lp strong { font-size: clamp(16px, 2.4vw, 22px); }
       .topbar .phase { padding: 7px 10px; }
+      @media (orientation: landscape) {
+        .topbar .lp:first-child {
+          position: fixed; left: 8px; bottom: 8px; top: auto;
+          z-index: 16;
+        }
+        .topbar .lp:last-child {
+          position: fixed; right: 8px; top: 8px;
+          z-index: 16;
+        }
+        .topbar .phase {
+          position: fixed; left: 50%; top: 8px;
+          transform: translateX(-50%); z-index: 16;
+        }
+      }
       .handwrap {
         bottom: max(64px, env(safe-area-inset-bottom)) !important;
         gap: clamp(2px, .8vw, 7px) !important;
