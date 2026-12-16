@@ -23,6 +23,8 @@ on:
       - "YUGIOH_REALISTIC_DUEL_12_52(6)-prompt-modal.js"
       - "YUGIOH_REALISTIC_DUEL_12_52(7).html"
       - "YUGIOH_REALISTIC_DUEL_12_52(7)-native-field.js"
+      - "YUGIOH_REALISTIC_DUEL_12_53(1).html"
+      - "YUGIOH_REALISTIC_DUEL_12_53(1)-phase-button.js"
       - "player-account.js"
       - "tcg-integration.js"
       - "tcg-local-catalogue-ui.js"
