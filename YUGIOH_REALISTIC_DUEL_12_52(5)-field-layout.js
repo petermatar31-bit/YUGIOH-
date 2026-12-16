@@ -75,7 +75,19 @@
    const frame=new THREE.Group();
    frame.name='yrd525VisibleFrame';
    const color=z.side==='player'?0x55ddff:0xffc36b;
-   const railMat=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.98,depthTest:false});
+   // A translucent horizontal plate makes each card zone readable even when
+   // thin wireframe rails are lost against mobile lighting or camera distance.
+   const fillColor=z.type==='fieldSpell'?0xb58cff:color;
+   const fill=new THREE.Mesh(
+    new THREE.PlaneGeometry(z.type==='fieldSpell'?1.62:1.28,z.type==='fieldSpell'?1.72:1.60),
+    new THREE.MeshBasicMaterial({color:fillColor,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide})
+   );
+   fill.name='yrd525ZoneFill';
+   fill.rotation.x=-Math.PI/2;
+   fill.position.set(0,.052,0);
+   fill.renderOrder=18;
+   frame.add(fill);
+   const railMat=new THREE.MeshBasicMaterial({color:fillColor,transparent:true,opacity:1,depthTest:false});
    const width=1.49,depth=1.84,thick=.045,height=.025,y=.105;
    const rails=[
     [0,y,-depth/2,width,thick],
