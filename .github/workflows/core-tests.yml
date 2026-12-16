@@ -2,9 +2,9 @@ name: Core prototype tests
 
 on:
   push:
-    branches: [main, YUGIOH-REALISTIC-DUEL]
+    branches: [main, YUGIOH-REALISTIC-DUEL, work/12.53-step-1-duel-field]
   pull_request:
-    branches: [main, YUGIOH-REALISTIC-DUEL]
+    branches: [main, YUGIOH-REALISTIC-DUEL, work/12.53-step-1-duel-field]
 
 jobs:
   test:
@@ -25,6 +25,7 @@ jobs:
           node --check 'YUGIOH_REALISTIC_DUEL_12_52(2)-effects.js'
           node --check 'YUGIOH_REALISTIC_DUEL_12_52(3)-effects.js'
           node --check 'YUGIOH_REALISTIC_DUEL_12_52(4)-effects.js'
+          node --check 'YUGIOH_REALISTIC_DUEL_12_53(1)-field-layout.js'
           node --check Game/Data/tcg-catalogue-sync.js
       - name: Run core tests
         run: npm test
