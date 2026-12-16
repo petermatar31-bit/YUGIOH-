@@ -199,7 +199,7 @@
     document.getElementById('yrdSignOut').addEventListener('click', async function () {
       var button = document.getElementById('yrdSignOut');
       button.disabled = true;
-      var result = await client.auth.signOut();
+      var result = await client.auth.signOut({ scope: 'local' });
       if (result.error) {
         message(result.error.message || 'Could not log out.', true);
         button.disabled = false;
@@ -372,6 +372,38 @@
     window.showPlayerAccount();
   };
 
+
+  function installSettingsAccountEntry() {
+    if (window.__yrdSettingsAccountEntryInstalled ||
+        typeof window.renderPlayerAccountPanel !== 'function') return;
+    var originalRender = window.renderPlayerAccountPanel;
+    window.renderPlayerAccountPanel = function (root) {
+      var result = originalRender.apply(this, arguments);
+      if (!root || !root.querySelector) return result;
+      var section = root.querySelector('.options-section');
+      if (!section || section.querySelector('#yrdOnlineAccountEntry')) return result;
+      var status = Array.prototype.find.call(section.querySelectorAll('p'), function (node) {
+        return node.textContent.indexOf('CLOUD STATUS: NOT CONNECTED') !== -1;
+      });
+      if (status) {
+        status.innerHTML = '<b style="color:#9ee7bd">ONLINE ACCOUNT: AVAILABLE</b><br>' +
+          'Sign in or create your account to connect this device and enable cloud campaign saves.';
+      }
+      var entry = document.createElement('div');
+      entry.id = 'yrdOnlineAccountEntry';
+      entry.style.cssText = 'margin-top:12px;padding:12px;border:1px solid #65b9df66;border-radius:10px;background:#06182b';
+      entry.innerHTML = '<b style="color:#ffe39a">ONLINE PLAYER ACCOUNT</b>' +
+        '<p style="color:#b9d4e6;font-size:12px;line-height:1.5">Use one account across your devices. Your local Player ID and save export/import remain available as backup tools.</p>' +
+        '<button type="button" id="yrdOpenOnlineAccount" style="padding:10px 14px;border-radius:8px;border:1px solid #e5c77d;background:#b99145;color:#101522;font-weight:800">OPEN ONLINE ACCOUNT</button>';
+      section.appendChild(entry);
+      entry.querySelector('#yrdOpenOnlineAccount').addEventListener('click', function () {
+        if (typeof window.showPlayerAccount === 'function') window.showPlayerAccount();
+      });
+      return result;
+    };
+    window.__yrdSettingsAccountEntryInstalled = true;
+  }
+
   function init() {
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
       window.showOnlineRankedInfo = function () {
@@ -399,6 +431,7 @@
     });
 
     installAutoSync();
+    installSettingsAccountEntry();
   }
 
   init();
