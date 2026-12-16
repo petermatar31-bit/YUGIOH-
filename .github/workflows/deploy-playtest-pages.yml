@@ -2,7 +2,7 @@ name: Deploy phone playtest to GitHub Pages
 
 on:
   push:
-    branches: [main, YUGIOH-REALISTIC-DUEL, preview/12.52-5-field-layout-current-main, fix/12.52-5-visible-field-zones-2, 12.52-7-native-3d-field]
+    branches: [main, YUGIOH-REALISTIC-DUEL, preview/12.52-5-field-layout-current-main, fix/12.52-5-visible-field-zones-2, 12.52-7-native-3d-field, feature/12.53-2-direct-end-turn]
     paths:
       - "Playtest/**"
       - "Game/Core/**"
@@ -23,6 +23,8 @@ on:
       - "YUGIOH_REALISTIC_DUEL_12_52(6)-prompt-modal.js"
       - "YUGIOH_REALISTIC_DUEL_12_52(7).html"
       - "YUGIOH_REALISTIC_DUEL_12_52(7)-native-field.js"
+      - "YUGIOH_REALISTIC_DUEL_12_53(2).html"
+      - "YUGIOH_REALISTIC_DUEL_12_53(2)-phase-turn-fix.js"
       - "player-account.js"
       - "tcg-integration.js"
       - "tcg-local-catalogue-ui.js"
