@@ -431,6 +431,58 @@
     window.__yrdSettingsAccountEntryInstalled = true;
   }
 
+  // Show the signed-in player's saved display name in the main-menu profile.
+  function setMenuPlayerName(name) {
+    var profile = document.querySelector('.nr-profile-live');
+    if (!profile) return;
+    var label = profile.querySelector('.nr-player-name-live');
+    if (!label) {
+      label = document.createElement('div');
+      label.className = 'nr-player-name-live';
+      label.style.cssText = 'display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1em;line-height:1.1;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;letter-spacing:.01em';
+      profile.insertBefore(label, profile.firstChild);
+    }
+    label.textContent = String(name || 'DUELIST').trim().slice(0, 24) || 'DUELIST';
+    label.setAttribute('aria-label', 'Player name: ' + label.textContent);
+  }
+
+  async function refreshMenuPlayerName() {
+    if (!currentSession || !currentSession.user || !client) {
+      setMenuPlayerName('DUELIST');
+      return;
+    }
+    var user = currentSession.user;
+    var name = user.user_metadata && (user.user_metadata.display_name || user.user_metadata.full_name);
+    try {
+      var response = await client.from('player_profiles')
+        .select('display_name')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (!response.error && response.data && response.data.display_name) {
+        name = response.data.display_name;
+      } else if (response.error) {
+        console.warn('Could not load the menu player name:', response.error.message);
+      }
+    } catch (error) {
+      console.warn('Could not load the menu player name:', error);
+    }
+    setMenuPlayerName(name || 'DUELIST');
+  }
+
+  function installMenuPlayerName() {
+    if (window.__yrdMenuPlayerNameInstalled) return;
+    if (typeof window.showMainMenu === 'function') {
+      var originalShowMainMenu = window.showMainMenu;
+      window.showMainMenu = function () {
+        var result = originalShowMainMenu.apply(this, arguments);
+        Promise.resolve().then(refreshMenuPlayerName);
+        return result;
+      };
+    }
+    window.__yrdMenuPlayerNameInstalled = true;
+    Promise.resolve().then(refreshMenuPlayerName);
+  }
+
   function init() {
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
       window.showOnlineRankedInfo = function () {
@@ -439,11 +491,13 @@
       return;
     }
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    installMenuPlayerName();
 
     // Restore the saved session on startup so cloud sync works without reopening Account.
     client.auth.onAuthStateChange(function (event, session) {
       currentSession = session || null;
       if (currentSession) installAutoSync();
+      Promise.resolve().then(refreshMenuPlayerName);
     });
 
     client.auth.getSession().then(function (response) {
@@ -453,6 +507,7 @@
       }
       currentSession = response.data.session || null;
       if (currentSession) installAutoSync();
+      refreshMenuPlayerName();
     }).catch(function (error) {
       console.warn('Could not restore the player session:', error);
     });
