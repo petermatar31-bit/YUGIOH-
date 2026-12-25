@@ -439,28 +439,28 @@
     var profile = document.querySelector('.nr-profile-live');
     if (!profile) return;
 
-    // Give the name a real content area beside the existing avatar artwork.
-    // The old 21.2% panel with 35% left padding left too little room on phones.
-    profile.style.width = '29%';
-    profile.style.paddingLeft = '28%';
+    // Preserve the original avatar reservation and expand the full profile panel.
+    // The name wraps to two lines instead of being silently clipped with an ellipsis.
+    profile.style.width = '34%';
+    profile.style.height = '15.5%';
+    profile.style.padding = '0 1% 0 35%';
     profile.style.boxSizing = 'border-box';
     profile.style.overflow = 'visible';
     profile.style.display = 'flex';
     profile.style.flexDirection = 'column';
     profile.style.alignItems = 'flex-start';
     profile.style.justifyContent = 'center';
-    profile.style.gap = '2px';
+    profile.style.gap = '1px';
 
-    // Keep the dark backing aligned with the widened text column.
-    if (!document.getElementById('yrd-menu-profile-layout-v2')) {
+    if (!document.getElementById('yrd-menu-profile-layout-v3')) {
       var layoutStyle = document.createElement('style');
-      layoutStyle.id = 'yrd-menu-profile-layout-v2';
+      layoutStyle.id = 'yrd-menu-profile-layout-v3';
       layoutStyle.textContent =
-        '.nr-profile-live:before{left:28%!important;width:71%!important}' +
-        '.nr-profile-live .nr-player-name-live{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;font-size:.70em!important;line-height:1.05!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}' +
-        '.nr-profile-live .nr-level-live{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;align-self:flex-start!important;width:100%!important;margin:0!important}' +
-        '.nr-profile-live .nr-exp-track{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;align-self:flex-start!important;max-width:100%!important;margin:0!important}' +
-        '.nr-profile-live small{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;align-self:flex-start!important;width:100%!important;margin:0!important}';
+        '.nr-profile-live:before{left:33%!important;width:66%!important;top:2%!important;height:96%!important}' +
+        '.nr-profile-live .nr-player-name-live{display:-webkit-box!important;width:100%!important;max-width:100%!important;min-width:0!important;font-size:.60em!important;line-height:1.05!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;text-overflow:clip!important}' +
+        '.nr-profile-live .nr-level-live{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;align-self:flex-start!important;width:100%!important;margin:0!important;font-size:.64em!important;line-height:1!important;white-space:nowrap!important}' +
+        '.nr-profile-live .nr-exp-track{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;align-self:flex-start!important;width:94%!important;max-width:100%!important;height:4px!important;margin:0!important}' +
+        '.nr-profile-live small{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;align-self:flex-start!important;width:100%!important;margin:0!important;font-size:.48em!important;line-height:1!important;white-space:nowrap!important}';
       (document.head || document.documentElement).appendChild(layoutStyle);
     }
 
@@ -468,17 +468,17 @@
     var expTrack = profile.querySelector('.nr-exp-track');
     var expText = profile.querySelector('small');
     if (level) {
-      level.style.fontSize = '.72em';
+      level.style.fontSize = '.64em';
       level.style.lineHeight = '1';
       level.style.whiteSpace = 'nowrap';
     }
     if (expTrack) {
-      expTrack.style.height = '5px';
+      expTrack.style.height = '4px';
       expTrack.style.flex = 'none';
       expTrack.style.width = '94%';
     }
     if (expText) {
-      expText.style.fontSize = '.55em';
+      expText.style.fontSize = '.48em';
       expText.style.lineHeight = '1';
       expText.style.whiteSpace = 'nowrap';
     }
@@ -487,11 +487,12 @@
     if (!label) {
       label = document.createElement('div');
       label.className = 'nr-player-name-live';
-      label.style.cssText = 'position:relative;display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 .70em/1.05 Arial,sans-serif;color:#fff;text-shadow:0 2px 4px #000;z-index:4;pointer-events:none;flex:none';
+      label.style.cssText = 'position:relative;display:-webkit-box;width:100%;max-width:100%;min-width:0;overflow:hidden;font:900 .60em/1.05 Arial,sans-serif;color:#fff;text-shadow:0 2px 4px #000;z-index:4;pointer-events:none;flex:none;white-space:normal;overflow-wrap:anywhere;-webkit-box-orient:vertical;-webkit-line-clamp:2';
       profile.insertBefore(label, profile.firstChild);
     }
     label.textContent = menuPlayerName;
     label.setAttribute('aria-label', 'Player name: ' + menuPlayerName);
+    label.setAttribute('title', menuPlayerName);
   }
 
   async function refreshMenuPlayerName() {
