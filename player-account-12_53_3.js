@@ -507,6 +507,7 @@
       }
       currentSession = response.data.session || null;
       if (currentSession) installAutoSync();
+      refreshMenuPlayerName();
     }).catch(function (error) {
       console.warn('Could not restore the player session:', error);
     });
