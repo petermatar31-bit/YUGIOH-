@@ -435,11 +435,23 @@
   function setMenuPlayerName(name) {
     var profile = document.querySelector('.nr-profile-live');
     if (!profile) return;
+    // Give the profile text a little more horizontal room and compact vertical spacing
+    // so the player name has its own readable row above level and EXP.
+    profile.style.width = '25%';
+    profile.style.fontSize = 'clamp(9px,1.1vw,15px)';
+    profile.style.gap = '1px';
+    profile.style.overflow = 'visible';
+    var level = profile.querySelector('.nr-level-live');
+    var expTrack = profile.querySelector('.nr-exp-track');
+    var expText = profile.querySelector('small');
+    if (level) level.style.cssText += ';font-size:.82em;line-height:1.05;white-space:nowrap';
+    if (expTrack) expTrack.style.cssText += ';height:5px;flex:none';
+    if (expText) expText.style.cssText += ';font-size:.58em;line-height:1;white-space:nowrap';
     var label = profile.querySelector('.nr-player-name-live');
     if (!label) {
       label = document.createElement('div');
       label.className = 'nr-player-name-live';
-      label.style.cssText = 'display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1em;line-height:1.1;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;letter-spacing:.01em';
+      label.style.cssText = 'display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1em;line-height:1.1;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;letter-spacing:.01em;flex:none';
       profile.insertBefore(label, profile.firstChild);
     }
     label.textContent = String(name || 'DUELIST').trim().slice(0, 24) || 'DUELIST';
