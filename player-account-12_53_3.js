@@ -438,20 +438,24 @@
     menuPlayerName = String(name || 'DUELIST').trim().slice(0, 24) || 'DUELIST';
     var profile = document.querySelector('.nr-profile-live');
     if (!profile) return;
-    profile.style.width = '25%';
+    profile.style.width = '21.2%';
     profile.style.overflow = 'visible';
+    profile.style.display = 'flex';
+    profile.style.flexDirection = 'column';
+    profile.style.justifyContent = 'center';
+    profile.style.gap = '2px';
     var level = profile.querySelector('.nr-level-live');
     var expTrack = profile.querySelector('.nr-exp-track');
     var expText = profile.querySelector('small');
-    if (level) level.style.cssText += ';font-size:.78em;line-height:1;white-space:nowrap';
+    if (level) level.style.cssText += ';font-size:.72em;line-height:1;white-space:nowrap';
     if (expTrack) expTrack.style.cssText += ';height:5px;flex:none';
-    if (expText) expText.style.cssText += ';font-size:.58em;line-height:1;white-space:nowrap';
+    if (expText) expText.style.cssText += ';font-size:.55em;line-height:1;white-space:nowrap';
     var label = profile.querySelector('.nr-player-name-live');
     if (!label) {
       label = document.createElement('div');
       label.className = 'nr-player-name-live';
-      label.style.cssText = 'position:absolute;left:35%;right:1%;top:0;height:34%;width:auto;display:flex;align-items:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 clamp(8px,1.15vw,16px)/1 Arial,sans-serif;color:#fff;text-shadow:0 2px 4px #000;z-index:6;pointer-events:none';
-      profile.appendChild(label);
+      label.style.cssText = 'position:relative;display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 .82em/1 Arial,sans-serif;color:#fff;text-shadow:0 2px 4px #000;z-index:4;pointer-events:none;flex:none';
+      profile.insertBefore(label, profile.firstChild);
     }
     label.textContent = menuPlayerName;
     label.setAttribute('aria-label', 'Player name: ' + menuPlayerName);
