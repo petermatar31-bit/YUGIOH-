@@ -100,6 +100,7 @@
             options: { data: { display_name: displayName } }
           });
           if (result.error) throw result.error;
+          try { localStorage.setItem('yrd_account_seen_v1', '1'); } catch (storageError) {}
           if (result.data.session) {
             currentSession = result.data.session;
             await showProfile('Account created successfully.');
@@ -109,6 +110,7 @@
         } else {
           result = await client.auth.signInWithPassword({ email: email, password: password });
           if (result.error) throw result.error;
+          try { localStorage.setItem('yrd_account_seen_v1', '1'); } catch (storageError) {}
           currentSession = result.data.session;
           await showProfile('Welcome back.');
         }
@@ -366,6 +368,31 @@
     currentSession = response.data.session;
     if (currentSession) await showProfile('');
     else showAuth('login', '');
+  };
+
+  window.showPlayerAccountOnFirstVisit = async function () {
+    if (!client) {
+      render(baseStyles() + '<section class="yrd-account"><h2>Player Account</h2><p>The account service could not load. Check your connection and reload the game.</p></section>');
+      return;
+    }
+    try {
+      var response = await client.auth.getSession();
+      if (response.error) {
+        showAuth('login', response.error.message || 'Could not check your account session.');
+        return;
+      }
+      currentSession = response.data.session || null;
+      if (currentSession) {
+        installAutoSync();
+        return; // Existing signed-in players go straight into the game.
+      }
+      var hasUsedAccount = false;
+      try { hasUsedAccount = localStorage.getItem('yrd_account_seen_v1') === '1'; } catch (storageError) {}
+      showAuth(hasUsedAccount ? 'login' : 'signup',
+        hasUsedAccount ? 'Log in to continue your game.' : 'Create your player account to get started.');
+    } catch (error) {
+      showAuth('login', error && error.message ? error.message : 'Could not check your account session.');
+    }
   };
 
   window.showOnlineRankedInfo = function () {
