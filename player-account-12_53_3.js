@@ -431,31 +431,30 @@
     window.__yrdSettingsAccountEntryInstalled = true;
   }
 
-  // Show the signed-in player's saved display name in the main-menu profile.
+  // Keep the account name available even when the game recreates its menu DOM.
+  var menuPlayerName = 'DUELIST';
+
   function setMenuPlayerName(name) {
+    menuPlayerName = String(name || 'DUELIST').trim().slice(0, 24) || 'DUELIST';
     var profile = document.querySelector('.nr-profile-live');
     if (!profile) return;
-    // Give the profile text a little more horizontal room and compact vertical spacing
-    // so the player name has its own readable row above level and EXP.
     profile.style.width = '25%';
-    profile.style.fontSize = 'clamp(9px,1.1vw,15px)';
-    profile.style.gap = '1px';
     profile.style.overflow = 'visible';
     var level = profile.querySelector('.nr-level-live');
     var expTrack = profile.querySelector('.nr-exp-track');
     var expText = profile.querySelector('small');
-    if (level) level.style.cssText += ';font-size:.82em;line-height:1.05;white-space:nowrap';
+    if (level) level.style.cssText += ';font-size:.78em;line-height:1;white-space:nowrap';
     if (expTrack) expTrack.style.cssText += ';height:5px;flex:none';
     if (expText) expText.style.cssText += ';font-size:.58em;line-height:1;white-space:nowrap';
     var label = profile.querySelector('.nr-player-name-live');
     if (!label) {
       label = document.createElement('div');
       label.className = 'nr-player-name-live';
-      label.style.cssText = 'display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1em;line-height:1.1;font-weight:900;color:#fff;text-shadow:0 2px 4px #000;letter-spacing:.01em;flex:none';
-      profile.insertBefore(label, profile.firstChild);
+      label.style.cssText = 'position:absolute;left:35%;right:1%;top:0;height:34%;width:auto;display:flex;align-items:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:900 clamp(8px,1.15vw,16px)/1 Arial,sans-serif;color:#fff;text-shadow:0 2px 4px #000;z-index:6;pointer-events:none';
+      profile.appendChild(label);
     }
-    label.textContent = String(name || 'DUELIST').trim().slice(0, 24) || 'DUELIST';
-    label.setAttribute('aria-label', 'Player name: ' + label.textContent);
+    label.textContent = menuPlayerName;
+    label.setAttribute('aria-label', 'Player name: ' + menuPlayerName);
   }
 
   async function refreshMenuPlayerName() {
@@ -483,15 +482,16 @@
 
   function installMenuPlayerName() {
     if (window.__yrdMenuPlayerNameInstalled) return;
-    if (typeof window.showMainMenu === 'function') {
-      var originalShowMainMenu = window.showMainMenu;
-      window.showMainMenu = function () {
-        var result = originalShowMainMenu.apply(this, arguments);
-        Promise.resolve().then(refreshMenuPlayerName);
-        return result;
-      };
-    }
     window.__yrdMenuPlayerNameInstalled = true;
+    // The menu is rendered dynamically inside the game iframe. Observe that DOM
+    // directly instead of depending on wrapping showMainMenu at script-load time.
+    var observer = new MutationObserver(function () {
+      var profile = document.querySelector('.nr-profile-live');
+      if (profile && !profile.querySelector('.nr-player-name-live')) {
+        setMenuPlayerName(menuPlayerName);
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
     Promise.resolve().then(refreshMenuPlayerName);
   }
 
