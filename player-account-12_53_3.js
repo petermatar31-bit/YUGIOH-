@@ -441,9 +441,10 @@
 
     // Preserve the original avatar reservation and expand the full profile panel.
     // The name wraps to two lines instead of being silently clipped with an ellipsis.
-    profile.style.width = '34%';
+    profile.style.width = '64%';
+    profile.style.marginLeft = '35%';
     profile.style.height = '15.5%';
-    profile.style.padding = '0 1% 0 35%';
+    profile.style.padding = '0 1%';
     profile.style.boxSizing = 'border-box';
     profile.style.overflow = 'visible';
     profile.style.display = 'flex';
@@ -456,7 +457,7 @@
       var layoutStyle = document.createElement('style');
       layoutStyle.id = 'yrd-menu-profile-layout-v3';
       layoutStyle.textContent =
-        '.nr-profile-live:before{left:33%!important;width:66%!important;top:2%!important;height:96%!important}' +
+        '.nr-profile-live:before{left:0!important;width:100%!important;top:2%!important;height:96%!important}' +
         '.nr-profile-live .nr-player-name-live{display:-webkit-box!important;width:100%!important;max-width:100%!important;min-width:0!important;font-size:.60em!important;line-height:1.05!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;text-overflow:clip!important}' +
         '.nr-profile-live .nr-level-live{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;align-self:flex-start!important;width:100%!important;margin:0!important;font-size:.64em!important;line-height:1!important;white-space:nowrap!important}' +
         '.nr-profile-live .nr-exp-track{position:relative!important;left:auto!important;right:auto!important;top:auto!important;transform:none!important;align-self:flex-start!important;width:94%!important;max-width:100%!important;height:4px!important;margin:0!important}' +
